@@ -14,7 +14,7 @@ jobs:
     name: Página y app
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: La política de seguridad está al día con los scripts
@@ -25,7 +25,7 @@ jobs:
     name: Sin llaves ni contraseñas en el código
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - run: node herramientas/secretos.mjs
@@ -36,7 +36,7 @@ jobs:
       run:
         working-directory: bot
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Pruebas del bot (firmas, cifrado, permisos, límites, recordatorios y notas de voz)
