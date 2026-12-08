@@ -4,10 +4,13 @@ import { readFileSync } from "node:fs";
 
 const html = readFileSync(new URL("../../app/index.html", import.meta.url), "utf8");
 
-export function nucleo(nombre) {
-  const ini = html.indexOf(`// >>> núcleo de ${nombre}`), fin = html.indexOf(`// <<< núcleo de ${nombre}`);
-  if (ini < 0 || fin < ini) throw new Error(`No encontré el núcleo de ${nombre} en app/index.html`);
-  const codigo = html.slice(ini, fin);
+// Si un núcleo usa otro (la rutina usa las fechas del de pies), pásalos juntos y en orden: nucleo("pies", "rutina").
+export function nucleo(...cuales) {
+  const codigo = cuales.map(nombre => {
+    const ini = html.indexOf(`// >>> núcleo de ${nombre}`), fin = html.indexOf(`// <<< núcleo de ${nombre}`);
+    if (ini < 0 || fin < ini) throw new Error(`No encontré el núcleo de ${nombre} en app/index.html`);
+    return html.slice(ini, fin);
+  }).join("\n");
   const nombres = [...codigo.matchAll(/^(?:const|function)\s+([A-Za-z_$][\w$]*)/gm)].map(m => m[1]);
   return new Function(`${codigo}\nreturn { ${nombres.join(", ")} };`)();
 }

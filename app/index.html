@@ -7,7 +7,7 @@
 <meta name="description" content="Tu glucosa, tus pastillas, tus pies, tus citas y tu familia en uno o dos toques. Se instala en tu teléfono y abre sin internet.">
 <meta name="referrer" content="no-referrer">
 <!-- Política de seguridad: solo corren los scripts de esta página. Si cambias el código de un script de esta página, corre «node herramientas/csp.mjs» para actualizar los sha256. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8a1vADAmXOfwEehRvGNDt1t4ZfMpWxAHpTJohwshyvI=' 'sha256-ELsiK4yS+ip+ukBaI51cLYdJTgcJxCaRyH9iwSOor/A='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8a1vADAmXOfwEehRvGNDt1t4ZfMpWxAHpTJohwshyvI=' 'sha256-ChAdfIPJdZ7HhLeziNwqJ8t9Rcrjvn4LJkILZFPuVVk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22 width=%22256%22 height=%22256%22%3E%3Ctitle%3EPasoSeguro%3C/title%3E%3Cg transform=%22translate%28-26.24 -27.75%29 scale%281.205%29%22%3E%3Cpath fill=%22%232B2F8F%22 fill-rule=%22evenodd%22 d=%22M164 23 C188 23 205 49 205 79 C205 111 200.67 133.51 195 165 C192.34 179.76 184.5 193 172 193 C161 193 152 179 152 163 C152 149 157 137 157 123 C157 103 139 91 139 71 C139 45 149 23 164 23Z M145 69 A17 17 0 1 0 179 69 A17 17 0 1 0 145 69Z%22/%3E%3Cpath fill=%22%232B2F8F%22 d=%22M92 57 C68 57 51 83 51 113 C51 145 55.33 167.51 61 199 C63.66 213.76 71.5 227 84 227 C95 227 104 213 104 197 C104 183 99 171 99 157 C99 137 117 125 117 105 C117 79 107 57 92 57Z%22/%3E%3Cpath fill=%22%23F26B2A%22 d=%22M145 69 A17 17 0 1 1 179 69 A17 17 0 1 1 145 69Z%22/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
 <meta name="theme-color" content="#F1EFE8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13152A" media="(prefers-color-scheme: dark)">
@@ -326,6 +326,64 @@ tr.warm .dif{color:var(--warmink)}
 .seguir-por{margin-top:18px;border-top:1px solid var(--line);padding-top:6px}
 .seguir-por summary{cursor:pointer;font:500 15.5px Lexend,sans-serif;color:var(--brand);min-height:44px;display:flex;align-items:center}
 .seguir-por p{margin-top:8px}
+/* ---------- rutina de pies y tobillos ---------- */
+[data-view=rutina] .stack{gap:16px}
+.rut-etq{font:500 12.5px Lexend,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.rut-sem{font-size:34px;line-height:1.05;margin:0 0 12px}
+.rut-sem span{font-size:22px;font-style:italic;font-weight:400;color:var(--unidad)}
+.rut-puntos{display:flex;gap:10px;margin:0 0 12px}
+.rut-puntos i{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--calmring)}
+.rut-puntos i.si{background:var(--calm);box-shadow:none}
+.rut-lista{margin:6px 0 10px;padding-left:24px;columns:2 13em;column-gap:28px}
+.rut-lista li{break-inside:avoid;margin-bottom:4px}
+.rut-por{margin-top:18px;border-top:1px solid var(--line);padding-top:6px}
+.rut-por summary{cursor:pointer;font:500 15.5px Lexend,sans-serif;color:var(--brand);min-height:44px;display:flex;align-items:center}
+.rut-antes h3,.rut-por h3{margin:16px 0 6px}
+.rut-antes .btns,.rut-revisa .btns,.rut-alto .btns,.rut-fin .btns{margin-top:16px}
+.rut-barra{height:6px;border-radius:3px;background:var(--soft);margin:0 0 14px;overflow:hidden}
+.rut-barra i{display:block;height:100%;background:var(--calm);border-radius:3px}
+.rut-ej .rd{margin:0 0 16px;max-width:460px}
+.rut-dosis{font:600 24px/1.25 Fraunces,Georgia,serif;margin:8px 0 4px}
+.rut-dosis span{display:block;font:500 12.5px Lexend,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.rut-pasos{margin:12px 0;padding-left:24px;display:grid;gap:8px}
+.rut-reloj{display:flex;align-items:center;flex-wrap:wrap;gap:16px;margin:6px 0 14px}
+.rut-cuenta{font:600 40px/1 Fraunces,Georgia,serif;color:var(--brand);min-width:2ch}
+.rut-preg{font:500 16px Lexend,sans-serif;margin:18px 0 8px}
+.rut-como .btn{min-height:54px;font-size:17px}
+.rut-otros{margin-top:10px}
+.rut-todos{list-style:none;padding:0;margin:0;display:grid;gap:24px}
+.rut-todos>li{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:16px;align-items:start}
+.rut-todos figure{margin:0}
+.rut-todos h3{margin:0 0 4px}
+.rut-todos .rut-pasos{margin:8px 0}
+@media(max-width:560px){.rut-todos>li{grid-template-columns:minmax(0,1fr)}.rut-todos figure{max-width:280px}}
+/* dibujos de los ejercicios: el contorno en tinta, la piel en violeta y las cosas en turquesa; cambian con el tema */
+.rd{display:block;width:100%;height:auto;border-radius:22px}
+.rd .fondo{fill:var(--lav)}
+.rd .piso{stroke:var(--icono);stroke-width:3;stroke-linecap:round;opacity:.4}
+.rd .lin,.rd .lin path{fill:var(--icono);stroke:var(--icono);stroke-width:6;stroke-linejoin:round}
+.rd .piel path{fill:#8B8CDB}
+.rd .piel2 path{fill:#6F72C6}
+.rd .mano path{fill:#A3A4E4}
+.rd .fantasma path{fill:none;stroke:var(--icono);stroke-width:2.4;stroke-dasharray:4 6;stroke-linecap:round;opacity:.55}
+.rd .mueble{fill:none;stroke:var(--icono);stroke-width:5;stroke-linecap:round;opacity:.75}
+.rd .flecha{fill:none;stroke:var(--brand);stroke-width:3.6;stroke-linecap:round}
+.rd .punta{fill:var(--brand)}
+.rd .bola,.rd .lapiz{fill:#3EA6B3}
+.rd .brillo{fill:none;stroke:#F2F0EA;stroke-width:2.5;stroke-linecap:round;opacity:.8}
+.rd .tela{fill:var(--calmsoft);stroke:var(--icono);stroke-width:2.6;stroke-linejoin:round}
+.rd .blanco{fill:#FBFAF6}
+.rd .letra{font:600 22px Fraunces,Georgia,serif;fill:var(--brand)}
+.rd .num{font:700 13px Lexend,sans-serif;fill:var(--icono)}
+.rd .rastro{fill:none;stroke:var(--brand);stroke-width:2.4;stroke-dasharray:2 6;stroke-linecap:round}
+.rd .huella{fill:#8B8CDB;stroke:var(--icono);stroke-width:10;stroke-linejoin:round}
+.rd .yema{fill:#C9CAEE}
+.rd .yema.on{fill:#3EA6B3}
+.rd .sep{fill:none;stroke:#3EA6B3;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.rd .sep-d{fill:#3EA6B3;stroke:var(--icono);stroke-width:2}
+.rd .hueco{fill:var(--lav);stroke:none}
+.rd .pliegue{fill:none;stroke:var(--icono);stroke-width:2.2;stroke-linecap:round}
+.rd .golpe{fill:none;stroke:var(--icono);stroke-width:2.6;stroke-linecap:round}
 .carrusel{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;scrollbar-width:none}
 .carrusel::-webkit-scrollbar{display:none}
 .slide{flex:0 0 100%;scroll-snap-align:start;display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:24px;align-items:center;background:var(--surface);border-radius:var(--r);padding:22px}
@@ -970,6 +1028,7 @@ html{scroll-padding-top:76px}
  <nav class="lista-mas" aria-label="Más secciones">
   <a class="fila-mas" href="#medicinas"><svg class="arco" viewBox="0 0 80 110" aria-hidden="true" focusable="false"><path class="marco" d="M8 106V40a32 32 0 0 1 64 0v66z"/><g transform="translate(0 12)"><g transform="rotate(-38 35 38)"><rect x="17" y="30" width="36" height="16" rx="8"/><path d="M35 30v16"/></g><circle cx="52" cy="60" r="10"/><path d="M45 67l14-14"/></g></svg><span><b>Tus medicinas</b><small>Horarios y recordatorios por WhatsApp</small></span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></a>
   <a class="fila-mas" href="#pies"><svg class="arco" viewBox="0 0 80 110" aria-hidden="true" focusable="false"><path class="marco" d="M8 106V40a32 32 0 0 1 64 0v66z"/><g transform="translate(0 12)"><path d="M38.48 36 C43.04 36 46.27 40.94 46.27 46.64 C46.27 52.72 45.45 57 44.37 62.98 C43.87 65.78 42.38 68.3 40 68.3 C37.91 68.3 36.2 65.64 36.2 62.6 C36.2 59.94 37.15 57.66 37.15 55 C37.15 51.2 33.73 48.92 33.73 45.12 C33.73 40.18 35.63 36 38.48 36Z"/></g></svg><span><b>Tus pies y tu báscula</b><small>Tu báscula, medir, fotos y la prueba del tacto</small></span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></a>
+  <a class="fila-mas" href="#rutina"><svg class="arco" viewBox="0 0 80 110" aria-hidden="true" focusable="false"><path class="marco" d="M8 106V40a32 32 0 0 1 64 0v66z"/><g transform="translate(0 12)"><path d="M27 28v24c0 5-5 7-5 13 0 4 3 6 7 6h25c5 0 6-4 2-6-6-3-13-4-18-7-4-2-6-6-6-10V28"/><path d="M46 30a14 14 0 0 1 12 12"/><path d="M58 34v8h-8"/></g></svg><span><b>Rutina para tus pies</b><small>Ejercicios de pies y tobillos, paso a paso</small></span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></a>
   <a class="fila-mas" href="#familia"><svg class="arco" viewBox="0 0 80 110" aria-hidden="true" focusable="false"><path class="marco" d="M8 106V40a32 32 0 0 1 64 0v66z"/><g transform="translate(0 12)"><circle cx="31" cy="34" r="7"/><circle cx="51" cy="39" r="5.5"/><path d="M18 70c1-11 6-17 13-17s12 6 13 17M42 70c1-8 4-12 9-12s8 4 9 12"/></g></svg><span><b>Tu familia</b><small>Qué le llega a quien te acompaña</small></span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></a>
   <a class="fila-mas" href="#asistente"><svg class="arco" viewBox="0 0 80 110" aria-hidden="true" focusable="false"><path class="marco" d="M8 106V40a32 32 0 0 1 64 0v66z"/><g transform="translate(0 12)"><path d="M22 36a18 14 0 1 1 8 12l-9 4 3-8a14 14 0 0 1-2-8z"/><circle class="f" cx="32" cy="37" r="2"/><circle class="f" cx="40" cy="37" r="2"/><circle class="f" cx="48" cy="37" r="2"/></g></svg><span><b>Habla con PasoSeguro</b><small>Por WhatsApp o con tu voz</small></span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></a>
   <a class="fila-mas" href="#aparatos"><svg class="arco" viewBox="0 0 80 110" aria-hidden="true" focusable="false"><path class="marco" d="M8 106V40a32 32 0 0 1 64 0v66z"/><g transform="translate(0 12)"><rect x="37" y="12" width="6" height="12" rx="1"/><rect x="26" y="24" width="28" height="50" rx="10"/><rect x="31" y="30" width="18" height="15" rx="3"/><circle cx="34" cy="60" r="3.5"/><circle cx="46" cy="60" r="3.5"/></g></svg><span><b>Tus aparatos</b><small>Báscula, glucómetro y baumanómetro</small></span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></a>
@@ -1233,7 +1292,7 @@ html{scroll-padding-top:76px}
    <div class="cuerpo">
     <p>SOPeD es un programa de la Universidad de São Paulo con ejercicios de pies y tobillos: calentamiento, fuerza de los músculos del pie, fuerza del tobillo y equilibrio al caminar. En un ensayo con personas con neuropatía, quienes lo siguieron 12 semanas caminaron más rápido.</p>
     <ul class="lista aclara"><li>Tu podólogo o un fisioterapeuta aprueba tu rutina antes de empezar.</li><li>No los hagas con una herida abierta en la planta.</li><li>Si un ejercicio te causa dolor o calambre, para y coméntalo en tu cita.</li></ul>
-    <p class="small">La rutina guiada, con videos, llega a la app más adelante.</p>
+    <p><a href="#rutina">Ir a tu rutina</a></p>
    </div></details>
   <details class="card"><summary><span class="t">Ciencia que viene</span><span class="d">Lo que un murciélago le enseña a la diabetes</span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></summary>
    <div class="cuerpo">
@@ -1254,6 +1313,26 @@ html{scroll-padding-top:76px}
     <li>Umpierrez, G. E., Davis, G. M., ElSayed, N. A., Fadini, G. P., Galindo, R. J., Hirsch, I. B., Klonoff, D. C., McCoy, R. G., Misra, S., Gabbay, R. A., Bannuru, R. R., &amp; Dhatariya, K. K. (2024). Hyperglycemic crises in adults with diabetes: A consensus report. <i>Diabetes Care, 47</i>(8), 1257–1275. <a href="https://doi.org/10.2337/dci24-0032">https://doi.org/10.2337/dci24-0032</a></li>
    </ol>
   </article>
+ </div>
+</section>
+<section class="view" data-view="rutina" aria-labelledby="t-rut" hidden>
+ <header class="vhead"><p class="fecha"><a href="#mas">Más</a></p><h1 id="t-rut" tabindex="-1">Rutina para tus pies</h1><p class="lede">8 ejercicios de pies y tobillos, de 20 a 30 minutos, 3 veces por semana durante 12 semanas.</p></header>
+ <div class="stack una">
+  <div id="rut-panel"></div>
+  <details class="card" id="rut-todos"><summary><span class="t">Los 19 ejercicios</span><span class="d">Para enseñárselos a tu podólogo o fisioterapeuta</span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></summary>
+   <div class="cuerpo"><ol class="rut-todos" id="rut-todos-lista"></ol></div></details>
+  <details class="card"><summary><span class="t">De dónde sale esta rutina</span><span class="d">Un programa de 12 semanas que ya se probó</span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></summary>
+   <div class="cuerpo">
+    <p>Es el programa SOPeD de la Universidad de São Paulo: calentamiento, fuerza de los músculos del pie y del tobillo, y equilibrio. Los ejercicios, sus niveles y cómo se avanza salen de la tabla que publicaron con licencia abierta (CC BY 4.0). Los pasamos a palabras simples y los dibujamos nosotros.</p>
+    <p>En un ensayo con 62 personas con neuropatía, quienes siguieron el programa por internet tuvieron menos dolor y mejor función del pie a las 24 semanas. Las molestias fueron pocas, como dolor muscular de los días siguientes o calambres en el pie. Los síntomas de la neuropatía no cambiaron.</p>
+    <p>La guía internacional de pie diabético (IWGDF 2023) sugiere considerar un programa de 8 a 12 semanas de ejercicios de pies y tobillos para personas con riesgo bajo o moderado, de preferencia con un profesional, y seguir con los ejercicios después. También pide no caminar descalzo, ni en casa.</p>
+    <p class="small">Dejamos fuera los ejercicios de caminar, los de liga y el de pararse sobre un cojín: piden moverse sin apoyo o descalzo, y sin alguien que te vea son más riesgo. Tu podólogo o fisioterapeuta te puede sumar otros.</p>
+    <ol class="fuentes">
+     <li>Ferreira, J. S. S. P., Sacco, I. C. N., Siqueira, A. A., Almeida, M. H. M., &amp; Sartor, C. D. (2019). Rehabilitation technology for self-care: Customised foot and ankle exercise software for people with diabetes. <i>PLOS ONE, 14</i>(6), e0218560. <a href="https://doi.org/10.1371/journal.pone.0218560">https://doi.org/10.1371/journal.pone.0218560</a></li>
+     <li>Ferreira, J. S. S. P., Cruvinel-Júnior, R. H., da Silva, É. Q., Veríssimo, J. L., Monteiro, R. L., Duarte, M., Giacomozzi, C., &amp; Sacco, I. C. N. (2024). Effectiveness of a web-based foot-ankle exercise program for treating ulcer risk factors in diabetic neuropathy in a randomized controlled trial. <i>Scientific Reports, 14</i>, 27291. <a href="https://doi.org/10.1038/s41598-024-78188-7">https://doi.org/10.1038/s41598-024-78188-7</a></li>
+     <li>Bus, S. A., Sacco, I. C. N., Monteiro-Soares, M., Raspovic, A., Paton, J., Rasmussen, A., Lavery, L. A., &amp; van Netten, J. J. (2024). Guidelines on the prevention of foot ulcers in persons with diabetes (IWGDF 2023 update). <i>Diabetes/Metabolism Research and Reviews, 40</i>(3), e3651. <a href="https://doi.org/10.1002/dmrr.3651">https://doi.org/10.1002/dmrr.3651</a></li>
+    </ol>
+   </div></details>
  </div>
 </section>
 
@@ -1560,6 +1639,9 @@ function muestra() {
   s.recordar = { a1c: true, rinon: false, ojos: true, pies: true, dientes: false, vacunas: false, presion: false };
   s.camina = {}; [3, 4, 7, 9, 12].forEach(i => s.camina[k(i)] = 15);
   s.menos = {};
+  // La rutina de pies: la revisó con su podólogo hace dos semanas y lleva 5 sesiones.
+  s.rutina = { ok: k(0), niv: { arriba: { n: 1, c: 0 }, orillas: { n: 1, c: 0 }, planta: { n: 0, c: 0 }, piano: { n: 1, c: 1 }, toalla: { n: 1, c: 0 }, cupula: { n: 1, c: 0 }, acelerador: { n: 1, c: 0 }, unpie: { n: 0, c: 1 }, circulos: { n: 1, c: 0 }, pelota: { n: 0, c: 0 }, alterna: { n: 1, c: 0 }, objetos: { n: 1, c: 0 }, separador: { n: 0, c: 1 }, golpecitos: { n: 1, c: 0 }, pantorrilla: { n: 0, c: 0 }, puntas: { n: 1, c: 0 }, abc: { n: 1, c: 0 }, talones: { n: 0, c: 0 }, paso: { n: 0, c: 0 } },
+    ses: [[1, "11:20", 0], [3, "11:05", 1], [5, "17:40", 2], [8, "11:15", 0], [10, "11:30", 1]].map(([i, h, p]) => ({ k: k(i), h, hechos: PLANTILLAS[p].filter(x => !(i === 10 && x === "separador")) })) };
   s.presion = [{ k: k(6), s: 128, d: 82 }];
   s.tacto = [{ k: K(dOff(-41)), h: "18:20", no: ["i5"] }];
   s.recWA = { on: false, nombre: false }; s.lectura = { vel: 0 };
@@ -2177,8 +2259,8 @@ const suelta = e => {
 noti.addEventListener("pointerup", suelta); noti.addEventListener("pointercancel", suelta);
 
 // ---------- rutas ----------
-const VISTAS = ["hoy", "patrones", "citas", "mas", "medicinas", "rangos", "pies", "aprender", "equipo", "familia", "asistente", "aparatos", "privacidad", "aviso", "terminos", "reembolsos", "cookies", "proveedores"];
-const DE_MAS = ["medicinas", "rangos", "pies", "aprender", "equipo", "familia", "asistente", "aparatos", "privacidad", "aviso", "terminos", "reembolsos", "cookies", "proveedores"];
+const VISTAS = ["hoy", "patrones", "citas", "mas", "medicinas", "rangos", "pies", "rutina", "aprender", "equipo", "familia", "asistente", "aparatos", "privacidad", "aviso", "terminos", "reembolsos", "cookies", "proveedores"];
+const DE_MAS = ["medicinas", "rangos", "pies", "rutina", "aprender", "equipo", "familia", "asistente", "aparatos", "privacidad", "aviso", "terminos", "reembolsos", "cookies", "proveedores"];
 const ALIAS = { tacto: ["pies", "tacto"] };
 function ir(primera) {
   const h0 = location.hash.replace("#", ""), al = ALIAS[h0], h = al ? al[0] : h0;
@@ -2191,6 +2273,7 @@ function ir(primera) {
     const activo = a.closest(".tabbar") ? (a.dataset.nav === v || (DE_MAS.includes(v) && a.dataset.nav === "mas")) : a.dataset.nav === v;
     if (activo) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
+  if (v === "rutina") pintarRutina(); else paraReloj();
   cerrar();
   if (!primera) { window.scrollTo(0, 0); const t = document.querySelector(`.view[data-view="${v}"] h1`); t && t.focus({ preventScroll: true }); }
 }
@@ -2276,6 +2359,329 @@ function guiaPies(e, pies, menos, dia, extra = {}) {
   return { ...base, nivel, k: t.k, lado: t.lado, dif: t.dif, dias: t.dias, menos: m };
 }
 // <<< núcleo de pies
+// >>> núcleo de rutina: la rutina de pies y tobillos, sin pantalla. Lo prueba herramientas/pruebas/rutina.test.mjs en cada cambio.
+// Los ejercicios, sus niveles y cómo se avanza vienen del programa SOPeD de la Universidad de São Paulo (Ferreira et al., 2019,
+// PLOS ONE, tabla S3, licencia CC BY 4.0), dichos en palabras simples. Dejamos fuera los de caminar, los de liga y el de pararse
+// en un cojín: piden moverse sin apoyo o descalzo, y sin alguien que te vea son más riesgo. Los de pie van con zapatos y
+// sosteniéndote de una silla, porque la guía IWGDF 2023 pide no caminar descalzo, ni en casa. Usa diaAntes y diasEntre del núcleo de pies.
+const GRUPOS = Object.freeze({ mov: "Calentamiento", est: "Estiramiento", pie: "Fuerza del pie", tob: "Fuerza del tobillo", equ: "Equilibrio" });
+const QUIETAS = "Si te cansas, apoya las pantorrillas en otra silla y deja los pies libres.";
+const EJERCICIOS = Object.freeze({
+  arriba: { grupo: "mov", nombre: "Puntas arriba y abajo", niveles: ["10 veces hacia cada lado", "20 veces hacia cada lado", "30 veces hacia cada lado"],
+    pasos: ["Siéntate y estira las piernas, con los pies en el aire.", "Lleva las puntas de los pies hacia ti y luego hacia el frente, despacio y hasta donde llegues.", "Las piernas se quedan quietas: solo se mueven los pies."],
+    ayuda: QUIETAS, dibujo: "Pierna estirada sobre la silla; el pie va hacia arriba y hacia abajo." },
+  circulos: { grupo: "mov", nombre: "Círculos con los pies", niveles: ["10 círculos hacia cada lado", "20 círculos hacia cada lado", "30 círculos hacia cada lado"],
+    pasos: ["Siéntate y estira las piernas, con los pies en el aire.", "Dibuja con los pies círculos grandes y lentos: primero hacia un lado y luego hacia el otro.", "Pon las manos sobre tus rodillas para que no se muevan."],
+    ayuda: QUIETAS, dibujo: "Pierna estirada sobre la silla; el pie dibuja un círculo." },
+  abc: { grupo: "mov", nombre: "Escribe con los pies", niveles: ["Tu nombre, 5 veces", "El abecedario completo"],
+    pasos: ["Siéntate y estira las piernas, con los pies en el aire.", "Imagina que tus dedos son un lápiz y escribe en el aire, con letras grandes.", "Solo se mueven los pies y los tobillos; las piernas se quedan quietas."],
+    ayuda: "Si te cuesta tener los pies en el aire, apoya las pantorrillas en un banquito y deja los pies libres.", dibujo: "Pierna estirada sobre la silla; los dedos escriben A, B y C en el aire." },
+  orillas: { grupo: "mov", nombre: "Las orillas del pie", niveles: ["10 veces", "2 series de 10", "2 series de 20"],
+    pasos: ["Siéntate con las rodillas dobladas y los pies en el piso.", "Apóyate en la orilla de afuera de los dos pies y luego en la orilla de adentro, una y otra vez.", "Las rodillas no se mueven y los hombros van sueltos."],
+    dibujo: "Los dos pies vistos de frente: se apoyan en la orilla de afuera y luego en la de adentro." },
+  pelota: { grupo: "mov", nombre: "Masaje con la pelota", niveles: ["10 veces con cada pie"], cosas: ["pelota"],
+    pasos: ["Siéntate y pon una pelota debajo de un pie.", "Rueda la pelota despacio, del talón a los dedos y de regreso.", "Luego cambia de pie."],
+    dibujo: "Un pie sobre una pelota que rueda hacia adelante y hacia atrás." },
+  planta: { grupo: "est", nombre: "Estira la planta", niveles: ["2 veces de 30 segundos con cada pie"], seg: [30],
+    pasos: ["Siéntate y cruza una pierna sobre la otra.", "Con una mano abraza tus dedos y jálalos hacia ti; con la otra sostén el talón.", "Quédate así y luego cambia de pie."],
+    ayuda: "Si no alcanzas tu pie, pide ayuda a alguien de tu familia.", dibujo: "Una mano jala los dedos del pie hacia la pierna." },
+  pantorrilla: { grupo: "est", nombre: "Estira la pantorrilla", dePie: true, niveles: ["2 veces de 45 segundos con cada pierna"], seg: [45],
+    pasos: ["Párate frente al respaldo de una silla firme y sostente de él.", "Dobla un poco la pierna de enfrente y estira la de atrás, con el talón en el piso.", "Cuando sientas que se estira la parte de atrás de la pierna, quédate así. Luego cambia de pierna."],
+    dibujo: "De pie, sosteniéndote de la silla: la pierna de enfrente doblada y la de atrás estirada, con el talón en el piso." },
+  talones: { grupo: "tob", nombre: "Talones arriba", niveles: ["10 veces, un pie y luego el otro", "2 series de 10, un pie y luego el otro", "2 series de 20, un pie y luego el otro"],
+    pasos: ["Siéntate con los pies en el piso.", "Sube un talón lo más alto que puedas, bájalo y sube el otro.", "Las puntas de los pies se quedan en el piso."],
+    dibujo: "En la silla: el talón sube y la punta del pie se queda en el piso." },
+  piano: { grupo: "pie", nombre: "Dedos de piano", niveles: ["10 veces", "20 veces", "30 veces"],
+    pasos: ["Siéntate con los pies en el piso y levanta solo los dedos.", "Bájalos uno por uno, del dedo gordo al chiquito, como si tocaras el piano.", "Si con los dos pies es difícil, hazlo con uno y luego con el otro."],
+    dibujo: "La planta del pie vista desde arriba: los dedos bajan en orden, del 1 al 5." },
+  alterna: { grupo: "pie", nombre: "Dedo gordo, dedo chiquito", niveles: ["10 veces con cada dedo", "20 veces con cada dedo", "30 veces con cada dedo"],
+    pasos: ["Siéntate con los pies en el piso.", "Toca el piso con el dedo gordo y luego con el dedo chiquito, uno y otro.", "Las rodillas no se mueven; si te ayuda, pon las manos sobre ellas."],
+    dibujo: "La planta del pie vista desde arriba: el dedo gordo y el dedo chiquito se turnan." },
+  toalla: { grupo: "pie", nombre: "Arruga la toalla", niveles: ["10 veces", "20 veces"], cosas: ["toalla"],
+    pasos: ["Siéntate y extiende una toalla de manos en el piso, debajo de tus pies.", "Con los dedos, jala la toalla hacia ti hasta arrugarla. Hazlo con un pie y luego con el otro.", "Los talones se quedan en el piso."],
+    dibujo: "El pie sobre una toalla; los dedos la jalan y se arruga." },
+  cupula: { grupo: "pie", nombre: "Haz una cúpula", niveles: ["10 veces, un pie a la vez", "20 veces, un pie a la vez", "2 series de 20, un pie a la vez"],
+    pasos: ["Siéntate con los pies planos en el piso.", "Sube el arco del pie, como si hicieras una cúpula, sin doblar los dedos. Sostén un segundo y suelta.", "El talón y las puntas de los dedos no se despegan del piso."],
+    dibujo: "El pie en el piso con el arco levantado." },
+  objetos: { grupo: "pie", nombre: "Recoge con los dedos", niveles: ["10 veces con una bolita de algodón", "2 series de 10 con una bolita de algodón", "10 veces con un lápiz", "2 series de 10 con un lápiz", "10 veces con una pelota", "2 series de 10 con una pelota"],
+    cosas: ["algodon", "algodon", "lapiz", "lapiz", "pelota", "pelota"],
+    pasos: ["Siéntate y pon el objeto en el piso, frente a tu pie.", "Agárralo con los dedos del pie, levántalo, sostén un segundo y suéltalo.", "El talón se queda en el piso. Si no puedes agarrarlo, no pasa nada: sigue intentando."],
+    dibujo: "Los dedos del pie levantan un objeto del piso." },
+  separador: { grupo: "pie", nombre: "Aprieta el separador", niveles: ["10 veces", "2 series de 15", "2 series de 20"], cosas: ["separador"],
+    pasos: ["Siéntate con los pies planos y pon entre tus dedos un separador, como los de pedicure, o pedacitos de esponja suave.", "Cierra los dedos como si quisieras aplastarlo. Sostén 5 segundos y suelta.", "Al terminar, quítalo y revisa la piel entre tus dedos."],
+    ayuda: "Si no puedes ponerlo tú, pide ayuda a alguien de tu familia.", dibujo: "La planta del pie con un separador entre los dedos; los dedos aprietan." },
+  acelerador: { grupo: "tob", nombre: "Pisa el acelerador", niveles: ["10 veces", "2 series de 10", "2 series de 20"], cosas: ["pelota"],
+    pasos: ["Siéntate y pon la parte de adelante del pie sobre una pelota.", "Empújala hacia abajo, como si pisaras el acelerador de un carro, y suelta.", "El talón se queda en el piso."],
+    dibujo: "La punta del pie empuja una pelota hacia abajo, con el talón en el piso." },
+  golpecitos: { grupo: "tob", nombre: "Golpecitos con las puntas", niveles: ["10 veces, rápido", "2 series de 20, rápido", "3 series de 20, rápido"],
+    pasos: ["Siéntate con los pies planos en el piso.", "Sube la parte de adelante de los dos pies y da golpecitos en el piso, rápido, como cuando esperas con prisa.", "Los talones se quedan en el piso."],
+    dibujo: "En la silla: la punta del pie sube y golpea el piso; el talón no se mueve." },
+  puntas: { grupo: "tob", nombre: "De puntitas", dePie: true, niveles: ["5 veces con los dos pies", "10 veces con los dos pies", "15 veces con los dos pies", "10 veces en un pie y luego en el otro", "2 series de 10 en un pie y luego en el otro", "3 series de 10 en un pie y luego en el otro"],
+    pasos: ["Párate frente al respaldo de una silla firme y sostente de él.", "Sube los talones y quédate de puntitas; luego baja despacio.", "Si alguien de tu casa puede acompañarte, mejor."],
+    dibujo: "De pie, sosteniéndote de la silla: los talones suben." },
+  unpie: { grupo: "equ", nombre: "Sobre un pie", dePie: true, niveles: ["10 segundos en cada pie", "2 veces de 10 segundos en cada pie", "2 veces de 20 segundos en cada pie"], seg: [10, 10, 20],
+    pasos: ["Párate frente al respaldo de una silla firme y sostente con las dos manos.", "Dobla una pierna para que ese pie no toque el piso y quédate sobre el otro.", "Con el tiempo, prueba a soltar una mano. Luego cambia de pie."],
+    dibujo: "De pie, sosteniéndote de la silla: una pierna doblada hacia atrás." },
+  paso: { grupo: "equ", nombre: "Paso en tu lugar", dePie: true, niveles: ["10 veces adelante y atrás", "2 series de 10 adelante y atrás"],
+    pasos: ["Párate junto al respaldo de una silla firme y sostente de él, con un pie adelante del otro.", "Haz como si dieras un paso hacia adelante y luego hacia atrás, sin moverte de tu lugar.", "Exagera el movimiento del pie: talón, planta y punta."],
+    dibujo: "De pie junto a la silla, con un pie adelante del otro: el peso va hacia adelante y hacia atrás." }
+});
+// Tres sesiones que se turnan, de 8 ejercicios cada una: primero los de la silla y al final los de pie.
+const PLANTILLAS = Object.freeze([
+  ["arriba", "orillas", "planta", "piano", "toalla", "cupula", "acelerador", "unpie"],
+  ["circulos", "pelota", "alterna", "objetos", "separador", "golpecitos", "pantorrilla", "puntas"],
+  ["abc", "planta", "piano", "objetos", "cupula", "talones", "acelerador", "paso"]
+]);
+const PROGRAMA = Object.freeze({ semanas: 12, porSemana: 3, sesiones: 36 });
+const COMO = Object.freeze(["facil", "cansa", "mucho"]);
+// Cómo se avanza (SOPeD): si te pareció fácil, la próxima vez subes de nivel; si te cansó, subes después de 2 veces así;
+// si te cansó mucho, bajas un nivel. n: el nivel (desde 0); c: cuántas veces seguidas te cansó en ese nivel.
+function siguienteNivel(nv, como, total) {
+  const tope = Math.max(total - 1, 0), n = Math.min(Math.max(Number.isInteger(nv?.n) ? nv.n : 0, 0), tope), c = nv?.c === 1 ? 1 : 0;
+  if (como === "facil") return { n: Math.min(n + 1, tope), c: 0 };
+  if (como === "cansa") return c + 1 >= 2 ? { n: Math.min(n + 1, tope), c: 0 } : { n, c: 1 };
+  if (como === "mucho") return { n: Math.max(n - 1, 0), c: 0 };
+  return { n, c };
+}
+// Cómo vas: la semana cuenta desde tu primera sesión. ses: las sesiones guardadas, de la más vieja a la más nueva.
+function resumenRutina(ses, dia) {
+  const lista = (Array.isArray(ses) ? ses : []).filter(s => s && /^\d{4}-\d{2}-\d{2}$/.test(s.k) && s.k <= dia);
+  const inicio = lista.length ? lista.reduce((a, s) => s.k < a ? s.k : a, lista[0].k) : null;
+  const semanaDe = k => Math.floor(diasEntre(inicio, k) / 7) + 1, semana = inicio ? semanaDe(dia) : 1;
+  return {
+    inicio, semana, total: lista.length, hoy: lista.some(s => s.k === dia),
+    estaSemana: inicio ? lista.filter(s => semanaDe(s.k) === semana).length : 0,
+    toca: lista.length % PLANTILLAS.length, termino: lista.length >= PROGRAMA.sesiones || semana > PROGRAMA.semanas,
+    proxima: inicio ? diaAntes(inicio, -7 * semana) : null
+  };
+}
+// Guarda una sesión: sube o baja el nivel de cada ejercicio que marcaste. Los que saltaste se quedan igual.
+// Si no marcaste ninguno, no cuenta como sesión.
+function cierraSesion(r, plan, como, dia, hora) {
+  const niv = { ...(r?.niv || {}) }, hechos = plan.filter(id => EJERCICIOS[id] && COMO.includes(como[id]));
+  let subio = 0, bajo = 0;
+  for (const id of hechos) {
+    const antes = niv[id]?.n ?? 0, nv = siguienteNivel(niv[id], como[id], EJERCICIOS[id].niveles.length);
+    if (nv.n > antes) subio++; else if (nv.n < antes) bajo++;
+    niv[id] = nv;
+  }
+  if (!hechos.length) return { r, hechos: 0, subio: 0, bajo: 0 };
+  const ses = [...(r?.ses || []), { k: dia, h: hora, hechos }];
+  return { r: { ...r, niv, ses }, hechos: hechos.length, subio, bajo };
+}
+// Lo que necesitas para una sesión, según el nivel de cada ejercicio (el de recoger cambia de algodón a lápiz y a pelota).
+function cosasDe(plan, niv = {}) {
+  const set = new Set(["silla"]);
+  for (const id of plan) { const e = EJERCICIOS[id], n = Math.min(niv[id]?.n ?? 0, e.niveles.length - 1); if (e.cosas) set.add(e.cosas[e.cosas.length > 1 ? n : 0]); }
+  return [...set];
+}
+// <<< núcleo de rutina
+// >>> núcleo de dibujos: los dibujos de la rutina (piernas, pies, silla y flechas) con trazos simples. Los colores salen del tema.
+const DIBUJO = (() => {
+  const G = Math.PI / 180, r = n => Math.round(n * 10) / 10;
+  const mueve = (p, a, l) => [p[0] + Math.cos(a * G) * l, p[1] + Math.sin(a * G) * l];
+  const gira = (q, a, o = [0, 0]) => { const c = Math.cos(a * G), s = Math.sin(a * G); return [o[0] + q[0] * c - q[1] * s, o[1] + q[0] * s + q[1] * c]; };
+  const PISO = 168, ANCHO = 240, ALTO = 180;
+  // Una cápsula a lo largo de x, de radio r1 en el inicio y r2 al final.
+  const capsula = (L, r1, r2) => `M0 ${-r1}L${r(L)} ${-r2}A${r2} ${r2} 0 0 1 ${r(L)} ${r2}L0 ${r1}A${r1} ${r1} 0 0 1 0 ${-r1}Z`;
+  // El pie de lado, con el tobillo en (0, 0), los dedos hacia +x y la planta en y = 30. Los dedos giran en la base (44, 24).
+  const PIE = "M-10-8C-14 4-20 12-19 20C-18 28-12 30-4 30L44 30L46 18C32 12 18 6 10-6Z";
+  const DEDOS = "M-4-7L12-5C20-4 22 6 14 6L-4 6Z", BASE = [44, 24];
+  const tr = (p, a, e = 1) => `translate(${r(p[0])} ${r(p[1])})${a ? ` rotate(${r(a)})` : ""}${e !== 1 ? ` scale(${e})` : ""}`;
+  // Una pierna de lado. Ángulos en grados: 0 apunta a la derecha y 90 hacia abajo. tobillo: el pie (0 = plano, negativo = punta arriba).
+  // dedos: los dedos contra el pie (negativo = hacia arriba). e: escala. Devuelve las formas y dónde quedaron la rodilla y el tobillo.
+  function pierna({ cadera, muslo = 0, rodilla = 90, tobillo = 0, dedos = 0, e = 1, sinMuslo = false }) {
+    const LT = 92 * e, LS = 86 * e, K = mueve(cadera, muslo, LT), A = mueve(K, rodilla, LS);
+    const formas = [];
+    if (!sinMuslo) formas.push([capsula(92, 16, 13), tr(cadera, muslo, e)]);
+    formas.push([capsula(LS / e, 13, 9), tr(K, rodilla, e)]);
+    formas.push([PIE, tr(A, tobillo, e)]);
+    const B = gira([BASE[0] * e, BASE[1] * e], tobillo, A);
+    formas.push([DEDOS, tr(B, tobillo + dedos, e)]);
+    // Puntos útiles: talón (abajo atrás), punta de los dedos y la planta bajo la base de los dedos.
+    const talon = gira([-6 * e, 30 * e], tobillo, A), bola = gira([44 * e, 30 * e], tobillo, A);
+    const punta = gira([20 * e, 2 * e], tobillo + dedos, B), yema = gira([14 * e, 6 * e], tobillo + dedos, B);
+    return { formas, cadera, K, A, B, talon, bola, punta, yema, bajo: Math.max(talon[1], bola[1], yema[1]) };
+  }
+  // Sentado: gira el muslo hasta que el pie toque el piso. De pie: sube o baja la cadera.
+  function sentado(o) {
+    let lo = -40, hi = 40;
+    for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (pierna({ ...o, muslo: m }).bajo > PISO) hi = m; else lo = m; }
+    return pierna({ ...o, muslo: lo });
+  }
+  function dePie(o) { const a = pierna({ ...o, cadera: [o.cadera[0], 0] }); return pierna({ ...o, cadera: [o.cadera[0], PISO - a.bajo] }); }
+  // Dibuja formas con contorno: primero todas en tinta y más gruesas, luego el relleno encima. Así no quedan líneas por dentro.
+  const silueta = (formas, cls = "piel") => `<g class="lin">${formas.map(([d, t]) => `<path d="${d}" transform="${t}"/>`).join("")}</g><g class="${cls}">${formas.map(([d, t]) => `<path d="${d}" transform="${t}"/>`).join("")}</g>`;
+  const fantasma = formas => `<g class="fantasma">${formas.map(([d, t]) => `<path d="${d}" transform="${t}"/>`).join("")}</g>`;
+  // Flechas: un arco o una línea con punta. ida y vuelta: puntas en los dos extremos.
+  const punta = (p, a) => { const q = [gira([-11, -6.5], a, p), gira([-11, 6.5], a, p)]; return `<path class="punta" d="M${r(p[0])} ${r(p[1])}L${r(q[0][0])} ${r(q[0][1])}L${r(q[1][0])} ${r(q[1][1])}Z"/>`; };
+  function arco(c, rad, a1, a2, dos = false) {
+    const p1 = mueve(c, a1, rad), p2 = mueve(c, a2, rad), grande = Math.abs(a2 - a1) > 180 ? 1 : 0, giro = a2 > a1 ? 1 : 0;
+    const t2 = a2 + (giro ? 90 : -90), t1 = a1 + (giro ? -90 : 90);
+    return `<path class="flecha" d="M${r(p1[0])} ${r(p1[1])}A${rad} ${rad} 0 ${grande} ${giro} ${r(p2[0])} ${r(p2[1])}"/>${punta(p2, t2)}${dos ? punta(p1, t1) : ""}`;
+  }
+  function recta(p1, p2, dos = false) {
+    const a = Math.atan2(p2[1] - p1[1], p2[0] - p1[0]) / G;
+    return `<path class="flecha" d="M${r(p1[0])} ${r(p1[1])}L${r(p2[0])} ${r(p2[1])}"/>${punta(p2, a)}${dos ? punta(p1, a + 180) : ""}`;
+  }
+  // Silla de lado. x: dónde empieza el asiento; y: altura del asiento; hacia: 1 si el asiento sigue a la derecha, -1 a la izquierda.
+  function silla(x, y, largo = 70, hacia = -1, respaldo = true) {
+    const x2 = x + largo * hacia, pata = (px) => `M${px} ${y + 6}V${PISO}`;
+    return `<g class="mueble"><path d="M${x} ${y}H${x2}"/><path d="${pata(x - 6 * hacia)}"/><path d="${pata(x2 + 6 * hacia)}"/>${respaldo ? `<path d="M${x2 + 2 * hacia} ${y}V${y - 78}"/>` : ""}</g>`;
+  }
+  const piso = () => `<path class="piso" d="M8 ${PISO}H${ANCHO - 8}"/>`;
+  const bola = (c, rad) => `<circle class="lin" cx="${r(c[0])}" cy="${r(c[1])}" r="${rad + 3}"/><circle class="bola" cx="${r(c[0])}" cy="${r(c[1])}" r="${rad}"/><path class="brillo" d="M${r(c[0] - rad * .45)} ${r(c[1] - rad * .2)}A${r(rad * .5)} ${r(rad * .5)} 0 0 1 ${r(c[0] - rad * .1)} ${r(c[1] - rad * .55)}"/>`;
+  const texto = (p, t, cls = "letra") => `<text class="${cls}" x="${r(p[0])}" y="${r(p[1])}">${t}</text>`;
+  // La huella vista desde arriba (como en el logo), acostada con los dedos a la derecha. Los dedos van del gordo (0) al chico (4).
+  const HUELLA = "M134 476C125.2 476 114.5 474.2 106.8 471.2C99.1 468.2 92 463.9 87.6 458C83.2 452.1 81.9 445 80.4 436C78.9 427 79.3 417.3 78.8 404C78.3 390.7 78.1 372 77.2 356C76.3 340 74.9 323.3 73.2 308C71.5 292.7 68.8 278 66.8 264C64.8 250 62.1 236 61.2 224C60.3 212 60.3 202.7 61.2 192C62.1 181.3 64 170 66.8 160C69.6 150 73.5 140.7 78 132C82.5 123.3 88.1 115 94 108C99.9 101 106.5 94.7 113.2 90C119.9 85.3 127.9 82.3 134 80C140.1 77.7 144.7 76.3 150 76C155.3 75.7 160.1 76.3 166 78C171.9 79.7 179.1 82.3 185.2 86C191.3 89.7 197.6 93.7 202.8 100C208 106.3 213.2 114.7 216.4 124C219.6 133.3 221.1 145.3 222 156C222.9 166.7 222.8 177.3 222 188C221.2 198.7 219.6 209.3 217.2 220C214.8 230.7 210.8 241.3 207.6 252C204.4 262.7 200.7 272 198 284C195.3 296 193.2 310.7 191.6 324C190 337.3 189.1 350.7 188.4 364C187.7 377.3 188.1 392 187.6 404C187.1 416 186.9 427 185.2 436C183.5 445 181.5 452.1 177.2 458C172.9 463.9 166.8 468.2 159.6 471.2C152.4 474.2 142.8 476 134 476Z";
+  const YEMAS = [[179.6, 95.2, 14.9, 12.4], [141.2, 95.2, 7.9, 9.8], [118.8, 106, 7.1, 8.9], [99.6, 122, 6.5, 8.4], [83.6, 142, 6, 7.8]];
+  // La huella cabe en x 60..223, y 75..477. Acostada: girada -90° alrededor de su centro y escalada.
+  const huellaT = (cx, cy, e) => `translate(${cx} ${cy}) rotate(90) scale(${e}) translate(-141 -276)`;
+  function huella(cx, cy, e, marca = [], extra = "") {
+    const t = huellaT(cx, cy, e);
+    const yemas = YEMAS.map(([x, y, rx, ry], i) => `<ellipse class="${marca.includes(i) ? "yema on" : "yema"}" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`).join("");
+    return `<g transform="${t}"><path class="huella" d="${HUELLA}"/>${yemas}<ellipse class="yema" cx="137.2" cy="184" rx="52.8" ry="34" opacity=".55"/><ellipse class="yema" cx="134" cy="420" rx="41.6" ry="40" opacity=".55"/>${extra}</g>`;
+  }
+  // Dónde queda en pantalla un punto de la huella.
+  const enHuella = (cx, cy, e, x, y) => gira([(x - 141) * e, (y - 276) * e], 90, [cx, cy]);
+  // Un punto afuera del dedo i, en línea con el centro de la parte de adelante del pie (para poner su número).
+  const fuera = (cx, cy, e, i, d) => { const [x, y] = YEMAS[i], c = [140, 190], L = Math.hypot(x - c[0], y - c[1]), p = enHuella(cx, cy, e, c[0] + (x - c[0]) * (1 + d / L / e), c[1] + (y - c[1]) * (1 + d / L / e)); return [p[0] - 4, p[1] + 5]; };
+
+  // Poses de base
+  const SENT = { cadera: [-34, 50] };
+  const estirada = (o = {}) => pierna({ cadera: [-52, 86], muslo: 0, rodilla: 4, tobillo: -86, ...o });
+  const soloPie = formas => formas.slice(-2);
+  // De pie, más chico para que quepan la cadera y la mano en la silla.
+  const E = 0.62, CAD = 92;
+  // La silla delante de la persona, vista de lado; el cuerpo y el brazo que se sostiene del respaldo.
+  const sillaDePie = () => `<g class="mueble"><path d="M152 ${PISO}V26"/><path d="M152 104H216"/><path d="M212 110V${PISO}"/><path d="M156 110V${PISO}"/></g>`;
+  function cuerpo(cad) {
+    const hom = [cad[0] - 4, cad[1] - 84], h = [150, 30];
+    const a = Math.atan2(h[1] - hom[1], h[0] - hom[0]) / G, L = Math.hypot(h[0] - hom[0], h[1] - hom[1]);
+    return [[capsula(cad[1] - hom[1] + 6, 17, 21), tr([hom[0], hom[1] - 6], 90)], [capsula(L, 8, 7), tr(hom, a)], ["M-7-8h14v17a7 7 0 0 1-14 0z", tr(h, 0)]];
+  }
+  function escenaDePie(oA, oF) {
+    const f = dePie({ cadera: [CAD, 0], e: E, ...oF }), cad = f.cadera;
+    const a = pierna({ cadera: cad, e: E, ...oA });
+    return { f, a, cad, base: sillaDePie() + silueta(a.formas, "piel2") + silueta([...cuerpo(cad), ...f.formas]) };
+  }
+
+  const escenas = {
+    arriba() {
+      const a = estirada({ tobillo: -62 }), b = estirada({ tobillo: -112 });
+      return silla(66, 104, 110) + fantasma(soloPie(b.formas)) + silueta(a.formas) + arco(a.A, 70, -122, -56, true);
+    },
+    circulos() {
+      const a = estirada(), c = [a.punta[0] - 2, a.punta[1] + 8];
+      return silla(66, 104, 110) + silueta(a.formas) + `<ellipse class="flecha" cx="${r(c[0])}" cy="${r(c[1])}" rx="30" ry="16"/>` + punta([c[0] - 30, c[1] + 2], 92);
+    },
+    abc() {
+      const a = estirada(), p = a.punta;
+      return silla(66, 104, 110) + silueta(a.formas) + `<path class="rastro" d="M${r(p[0] + 8)} ${r(p[1] + 2)}c12-6 18 0 20 8"/>` + texto([p[0] + 22, p[1] + 30], "A") + texto([p[0] + 38, p[1] + 54], "B") + texto([p[0] + 54, p[1] + 78], "C");
+    },
+    orillas() {
+      // De frente: las dos piernas sentadas; los pies se apoyan en la orilla de afuera y luego en la de adentro.
+      const PF = "M-11-6C-13 8-22 18-24 26C-25 31-21 34-16 34H16C21 34 25 31 24 26C22 18 13 8 11-6Z";
+      const dedos = (lado) => [[-17, 31, 5.4], [-8.5, 32, 4.6], [-0.5, 32.4, 4.2], [7, 32.2, 3.8], [14, 31.6, 3.4]].map(([x, y, w]) => `M${r(x * lado - w)} ${y}a${w} ${r(w * .9)} 0 0 0 ${r(w * 2)} 0`).join("");
+      const uno = (cx, giro, lado) => {
+        const f = [[capsula(108, 14, 10), `translate(${cx} 6) rotate(90)`], [PF, `translate(${cx} 124) rotate(${giro}) scale(${lado} 1)`]];
+        const g = [[PF, `translate(${cx} 124) rotate(${-giro}) scale(${lado} 1)`]];
+        return fantasma(g) + silueta(f) + `<path class="pliegue" d="${dedos(lado)}" transform="translate(${cx} 124) rotate(${giro})"/>`;
+      };
+      return uno(78, -16, 1) + uno(162, 16, -1) + arco([78, 104], 58, 136, 104, true) + arco([162, 104], 58, 44, 76, true) + piso();
+    },
+    pelota() {
+      const a = pierna({ ...SENT, muslo: 0, rodilla: 42, tobillo: -4 });
+      const c = [a.A[0] + 20, PISO - 17];
+      return silla(56, 66, 100) + bola(c, 17) + silueta(a.formas) + recta([c[0] - 48, PISO - 64], [c[0] + 48, PISO - 64], true) + piso();
+    },
+    planta() {
+      // De cerca: el pie en el aire y una mano que jala los dedos hacia ti.
+      const a = pierna({ cadera: [10, -60], muslo: 60, rodilla: 58, tobillo: -38, dedos: -34, sinMuslo: true });
+      const t = a.punta, ang = -34 - 90;
+      const palma = ["M-16-14C-16-22-8-26 0-26H14C22-26 26-20 26-12V14C26 22 20 26 12 26H-2C-12 26-18 18-18 8Z", tr([t[0] + 2, t[1] - 18], ang + 90)];
+      const dedosMano = [0, 1, 2].map(i => [capsula(22, 5.6, 5.2), tr(gira([-8 + i * 11, 22], ang + 90, [t[0] + 2, t[1] - 18]), ang + 200)]);
+      return silueta(a.formas) + silueta([palma, ...dedosMano], "mano") + arco(a.B, 66, -24, -84);
+    },
+    pantorrilla() {
+      const s = escenaDePie({ muslo: 122, rodilla: 122, tobillo: 0 }, { muslo: 66, rodilla: 98, tobillo: 0 });
+      return s.base + recta([s.a.talon[0] - 2, s.a.talon[1] - 50], [s.a.talon[0] - 2, s.a.talon[1] - 14]) + piso();
+    },
+    talones() {
+      const a = sentado({ ...SENT, rodilla: 84, tobillo: 34, dedos: -34 });
+      return silla(56, 66, 100) + fantasma(soloPie(sentado({ ...SENT, rodilla: 84 }).formas)) + silueta(a.formas) + recta([a.talon[0] - 18, PISO - 4], [a.talon[0] - 18, a.talon[1] - 26]) + piso();
+    },
+    piano() {
+      const cx = 96, cy = 92, e = .44;
+      const nums = YEMAS.map((_, i) => texto(fuera(cx, cy, e, i, 30), i + 1, "num")).join("");
+      const p0 = enHuella(cx, cy, e, 186, 30), p4 = enHuella(cx, cy, e, 80, 84);
+      const x = p4[0] + 40;
+      return huella(cx, cy, e, [0, 1, 2, 3, 4]) + nums + `<path class="flecha" d="M${r(x - 6)} ${r(p0[1] + 6)}Q${r(x + 12)} ${r((p0[1] + p4[1]) / 2)} ${r(x)} ${r(p4[1] - 6)}"/>` + punta([x, p4[1] - 6], -104);
+    },
+    alterna() {
+      const cx = 96, cy = 92, e = .44;
+      const g = enHuella(cx, cy, e, 179.6, 95.2), c = enHuella(cx, cy, e, 83.6, 142), m = [(g[0] + c[0]) / 2 + 24, (g[1] + c[1]) / 2];
+      return huella(cx, cy, e, [0, 4]) + texto(fuera(cx, cy, e, 0, 30), 1, "num") + texto(fuera(cx, cy, e, 4, 30), 5, "num") + arco([m[0] + 12, m[1]], (g[1] - c[1]) / 2 + 8, -70, 70, true);
+    },
+    toalla() {
+      const a = sentado({ ...SENT, rodilla: 84, dedos: 16 });
+      const x0 = a.talon[0] - 24, x1 = a.punta[0] + 4;
+      const tela = `<path class="tela" d="M${r(x0)} ${PISO - 1}H${r(x1)}c3-16 13-16 15 0c3-14 12-14 14 0c3-10 10-10 12 0H${r(x1 + 74)}v-8H${r(x0)}z"/>`;
+      return silla(56, 66, 100) + tela + silueta(a.formas) + recta([x1 + 72, PISO - 34], [x1 + 28, PISO - 34]) + piso();
+    },
+    cupula() {
+      const a = sentado({ ...SENT, rodilla: 84 });
+      const x1 = a.talon[0] + 12, x2 = a.bola[0] - 8, xm = (x1 + x2) / 2;
+      return silla(56, 66, 100) + silueta(a.formas) + `<path class="hueco" d="M${r(x1)} ${PISO - 3}Q${r(xm)} ${PISO - 26} ${r(x2)} ${PISO - 3}Z"/>` + recta([xm, PISO + 4], [xm, PISO - 20]) + piso();
+    },
+    objetos(nivel = 0) {
+      const a = sentado({ ...SENT, rodilla: 82, tobillo: -6, dedos: 30 });
+      const p = a.yema, cual = nivel < 2 ? "algodon" : nivel < 4 ? "lapiz" : "pelota";
+      const cosa = cual === "algodon" ? `<circle class="lin" cx="${r(p[0] + 8)}" cy="${r(p[1] - 8)}" r="11"/><circle class="blanco" cx="${r(p[0] + 8)}" cy="${r(p[1] - 8)}" r="8.5"/>`
+        : cual === "lapiz" ? `<g transform="translate(${r(p[0] + 2)} ${r(p[1] - 6)}) rotate(-6)"><rect class="lin" x="-44" y="-7" width="92" height="14" rx="5"/><rect class="lapiz" x="-42" y="-4.5" width="74" height="9" rx="3"/><path class="blanco" d="M32-4.5L45 0L32 4.5Z"/></g>`
+        : bola([p[0] + 6, p[1] - 10], 13);
+      return silla(56, 66, 100) + cosa + silueta(a.formas) + recta([p[0] + 42, p[1] - 2], [p[0] + 42, p[1] - 36]) + piso();
+    },
+    separador() {
+      const cx = 96, cy = 92, e = .44;
+      // El separador: un peine con un diente entre cada dedo.
+      const pts = [[161, 93], [130, 99], [109, 113], [91, 131]].map(([x, y]) => enHuella(cx, cy, e, x, y));
+      const peine = `<path class="sep" d="M${pts.map(p => `${r(p[0] + 7)} ${r(p[1])}`).join("L")}"/>` + pts.map(p => `<ellipse class="sep-d" cx="${r(p[0] + 1)}" cy="${r(p[1])}" rx="6" ry="4.4"/>`).join("");
+      const g = enHuella(cx, cy, e, 179.6, 95.2), c = enHuella(cx, cy, e, 83.6, 142);
+      return huella(cx, cy, e, [0, 1, 2, 3, 4]) + peine + recta([g[0] + 2, g[1] + 32], [g[0] + 2, g[1] + 12]) + recta([c[0] + 2, c[1] - 32], [c[0] + 2, c[1] - 12]);
+    },
+    acelerador() {
+      const a = sentado({ ...SENT, rodilla: 76, tobillo: -22 });
+      const c = [a.bola[0] - 2, PISO - 15];
+      return silla(56, 66, 100) + bola(c, 15) + silueta(a.formas) + recta([a.punta[0] + 8, a.punta[1] - 40], [a.punta[0] + 8, a.punta[1] - 10]) + piso();
+    },
+    golpecitos() {
+      const a = sentado({ ...SENT, rodilla: 82, tobillo: -22 }), b = sentado({ ...SENT, rodilla: 82 });
+      const p = b.yema;
+      return silla(56, 66, 100) + fantasma(soloPie(b.formas)) + silueta(a.formas) + `<path class="golpe" d="M${r(p[0] + 12)} ${PISO - 8}l9-6M${r(p[0] + 14)} ${PISO}h11M${r(p[0] + 2)} ${PISO - 16}l5-8"/>` + arco(a.talon, 108, -30, -8, true) + piso();
+    },
+    puntas(nivel = 0) {
+      const uno = nivel >= 3;
+      const s = escenaDePie(uno ? { muslo: 100, rodilla: 150, tobillo: 60 } : { muslo: 90, rodilla: 90, tobillo: 30, dedos: -30 }, { muslo: 90, rodilla: 90, tobillo: 30, dedos: -30 });
+      return s.base + recta([s.f.talon[0] - 20, PISO - 2], [s.f.talon[0] - 20, s.f.talon[1] - 26]) + piso();
+    },
+    unpie() {
+      const s = escenaDePie({ muslo: 104, rodilla: 160, tobillo: 70 }, { muslo: 90, rodilla: 90 });
+      return s.base + piso();
+    },
+    paso() {
+      const s = escenaDePie({ muslo: 106, rodilla: 110, tobillo: 24, dedos: -24 }, { muslo: 74, rodilla: 86, tobillo: -16 });
+      return s.base + recta([34, 74], [70, 74]) + recta([70, 90], [34, 90]) + piso();
+    }
+  };
+
+  function svg(id, nivel = 0, titulo = "") {
+    const f = escenas[id]; if (!f) return "";
+    return `<svg class="rd" viewBox="0 0 ${ANCHO} ${ALTO}" role="img" aria-label="${titulo}"><rect class="fondo" width="${ANCHO}" height="${ALTO}" rx="22"/>${f(nivel)}</svg>`;
+  }
+  return { svg, escenas: Object.keys(escenas) };
+})();
+// <<< núcleo de dibujos
 const NOMBRES = ["Dedo gordo", "Bajo el dedo gordo", "Centro de la bola", "Bajo el dedo chiquito", "Medio pie", "Talón"];
 const LARGOS = ["dedo gordo", "bola bajo el dedo gordo", "centro de la bola", "bola bajo el dedo chiquito", "el medio pie, por la orilla de afuera", "talón"];
 const EJEMPLO = { d: [30.2, 31.6, 31.9, 31.2, 31.6, 29.8], i: [30.6, 31.4, 31.5, 31.0, 31.9, 29.5] };
@@ -2891,6 +3297,132 @@ $("f-pres").addEventListener("submit", e => {
   const antes = instantanea();
   S.presion.push({ k: KT, s, d }); $("pr-s").value = ""; $("pr-d").value = ""; pintarAparatos(); pintarEstudios(); notifica({ titulo: "Lo anotamos", texto: `Tu presión: ${s}/${d}.`, deshacer: antes });
 });
+// ---------- rutina de pies y tobillos ----------
+// Una sesión a la vez, un ejercicio por pantalla. Lo que marcas («fácil», «me cansó», «me cansó mucho») sube o baja el nivel.
+let rs = null, reloj = null;
+const COSAS = { silla: "una silla firme sin ruedas", toalla: "una toalla de manos", pelota: "una pelota de hule o de tenis", algodon: "bolitas de algodón", lapiz: "un lápiz", separador: "un separador de dedos o pedacitos de esponja suave" };
+const rutina = () => (S.rutina ||= { ok: null, niv: {}, ses: [] });
+const nivelDe = id => Math.min(Math.max(rutina().niv[id]?.n ?? 0, 0), EJERCICIOS[id].niveles.length - 1);
+const dondeDe = e => e.dePie ? "De pie, con zapatos y sosteniéndote de la silla" : "En la silla, sin zapatos";
+const paraReloj = () => { if (reloj) { clearInterval(reloj); reloj = null; } };
+// Con un punto tibio en seguimiento, o si marcaste un cambio en la piel, la rutina espera.
+const tibioActivo = () => { const g = seguimientoHoy(); return !!g && ["mide", "camina", "hoy", "piel"].includes(g.nivel); };
+function pintarRutina() {
+  const box = $("rut-panel"); if (!box || !S) return;
+  paraReloj();
+  if (rs) return pintarSesion(box);
+  if (!rutina().ok) return pintarAntes(box);
+  pintarAvance(box);
+}
+function pintarAntes(box) {
+  box.innerHTML = `<article class="card rut-antes" aria-labelledby="t-rut-antes">
+   <p class="rut-etq">Antes de empezar</p>
+   <h2 id="t-rut-antes">Enséñasela a tu podólogo o a un fisioterapeuta</h2>
+   <p>Te dicen si es para ti y desde qué nivel empiezas, sobre todo si ya tuviste una herida en el pie. Lo ideal es hacer la primera sesión con ellos.</p>
+   <h3>Vas a necesitar</h3>
+   <ul class="lista aclara">${Object.values(COSAS).map(c => `<li>${mayus(c)}.</li>`).join("")}</ul>
+   ${CUIDATE}
+   <div class="btns col"><button class="btn main" type="button" data-rut="ok">Ya la revisé con mi podólogo o fisioterapeuta</button><button class="btn" type="button" data-rut="cita">Anotarla para mi próxima cita</button></div>
+  </article>`;
+}
+const CUIDATE = `<h3>Para cuidarte</h3>
+   <ul class="lista aclara"><li>Los ejercicios en la silla son sin zapatos, en un piso limpio. Los de pie, con tus zapatos de casa y sosteniéndote de la silla.</li><li>No la hagas si tienes una herida, una ampolla o un punto tibio en tus pies.</li><li>Para si sientes dolor, calambre, mareo, mucho cansancio o miedo de caerte.</li><li>Hazla después de comer algo, no en ayunas. Si usas insulina o pastillas que pueden bajarte el azúcar, ten a la mano azúcar rápida.</li></ul>`;
+function pintarAvance(box) {
+  const r = rutina(), z = resumenRutina(r.ses, KT), plan = PLANTILLAS[z.toca];
+  const puntos = Array.from({ length: PROGRAMA.porSemana }, (_, i) => `<i${i < z.estaSemana ? ' class="si"' : ""}></i>`).join("");
+  let estado = "", boton = `<button class="btn main" type="button" data-rut="empezar">Empezar la rutina</button>`;
+  if (z.hoy) { estado = "Hoy ya hiciste tu rutina. La que sigue, otro día."; boton = ""; }
+  else if (z.termino) { estado = "Terminaste las 12 semanas. Pregúntale a tu podólogo o fisioterapeuta si sigues con la rutina."; boton = `<button class="btn main" type="button" data-rut="empezar">Seguir con la rutina</button>`; }
+  else if (z.estaSemana >= PROGRAMA.porSemana) { estado = `Ya hiciste tus ${PROGRAMA.porSemana} sesiones de esta semana. La semana ${z.semana + 1} empieza el ${fDia(fromK(z.proxima))}.`; boton = `<button class="btn" type="button" data-rut="empezar">Hacer una más</button>`; }
+  else if (!z.total) estado = "La semana 1 empieza el día de tu primera sesión.";
+  box.innerHTML = `<article class="card rut-avance" aria-labelledby="t-rut-avance">
+   <p class="rut-etq">Tu rutina</p>
+   <h2 id="t-rut-avance" class="rut-sem">Semana ${Math.min(z.semana, PROGRAMA.semanas)} <span>de ${PROGRAMA.semanas}</span></h2>
+   <div class="rut-puntos" role="img" aria-label="Esta semana: ${z.estaSemana} de ${PROGRAMA.porSemana} sesiones">${puntos}</div>
+   <p>Esta semana llevas ${z.estaSemana} de ${PROGRAMA.porSemana}. En total, ${z.total} de ${PROGRAMA.sesiones}.</p>
+   ${estado ? `<p class="nota-calma">${estado}</p>` : ""}
+   <h3>${z.hoy ? "La próxima vez" : "Hoy toca"}</h3>
+   <ol class="rut-lista">${plan.map(id => `<li>${EJERCICIOS[id].nombre}</li>`).join("")}</ol>
+   <p class="small">De 20 a 30 minutos. Ten a la mano ${listaY(cosasDe(plan, r.niv).map(c => COSAS[c]))}.</p>
+   <div class="btns">${boton}</div>
+   <details class="rut-por"><summary>Para cuidarte</summary>${CUIDATE}<p class="small">La revisaste con tu podólogo o fisioterapeuta el ${fDia(fromK(r.ok))}.</p></details>
+  </article>`;
+}
+function pintarSesion(box) {
+  if (rs.paso === "tibio") {
+    box.innerHTML = `<article class="card rut-alto" aria-labelledby="t-rut-alto"><h2 id="t-rut-alto" tabindex="-1">Hoy descansa tus pies</h2><p>Tienes un punto tibio en seguimiento. Mientras tanto no hagas la rutina: la retomas cuando ese punto baje.</p><div class="btns"><a class="btn main" href="#pies" data-rut="cerrar">Ver qué hacer con tu punto tibio</a><button class="btn lite" type="button" data-rut="cerrar">Volver</button></div></article>`;
+  } else if (rs.paso === "revisa") {
+    box.innerHTML = `<article class="card rut-revisa" aria-labelledby="t-rut-revisa"><p class="rut-etq">Antes de empezar</p><h2 id="t-rut-revisa" tabindex="-1">¿Hoy ves una herida, una ampolla o piel roja e hinchada en tus pies?</h2><p class="small">Revísalos con buena luz, también entre los dedos y la planta.</p><div class="btns col"><button class="btn main" type="button" data-rut="sigue">No, empezar</button><button class="btn" type="button" data-rut="herida">Sí, veo algo</button></div></article>`;
+  } else if (rs.paso === "herida") {
+    box.innerHTML = `<article class="card rut-alto" aria-labelledby="t-rut-alto"><h2 id="t-rut-alto" tabindex="-1">Hoy no hagas la rutina</h2><p>Busca atención hoy. Una herida o una ampolla en el pie la tiene que ver tu podólogo o tu médico.</p><div class="btns"><button class="btn main" type="button" data-rut="cerrar">Entendido</button></div></article>`;
+  } else if (rs.paso === "fin") {
+    const x = rs.res;
+    const que = x.hechos ? `Hiciste ${x.hechos} de ${rs.plan.length} ejercicios.${x.subio ? ` En ${x.subio} subes de nivel la próxima vez.` : ""}${x.bajo ? ` En ${x.bajo} vas más suave.` : ""}` : "No guardamos esta sesión porque no marcaste ningún ejercicio.";
+    box.innerHTML = `<article class="card rut-fin" aria-labelledby="t-rut-fin"><p class="rut-etq">${rs.parado ? "Paraste la rutina" : "Rutina terminada"}</p><h2 id="t-rut-fin" tabindex="-1">${x.hechos ? (rs.parado ? "Lo que hiciste cuenta" : "Listo por hoy") : "Otro día será"}</h2><p>${que}</p>${rs.parado ? `<p class="nota-calma">Si paraste por dolor, calambre o mareo, descansa y coméntalo con tu podólogo. Si el dolor es fuerte o no se quita, busca atención hoy.</p>` : ""}<p>Ahora revisa tus pies con buena luz, entre los dedos y la planta. Si ves una herida, una ampolla o piel roja e hinchada, busca atención hoy.</p><div class="btns"><button class="btn main" type="button" data-rut="cerrar">Volver a tu rutina</button></div></article>`;
+  } else pintarEjercicio(box);
+}
+function pintarEjercicio(box) {
+  const id = rs.plan[rs.i], e = EJERCICIOS[id], n = nivelDe(id), seg = e.seg?.[n] || 0, de = rs.plan.length;
+  box.innerHTML = `<article class="card rut-ej" aria-labelledby="t-rut-ej">
+   <p class="rut-etq">Ejercicio ${rs.i + 1} de ${de} · ${GRUPOS[e.grupo]}</p>
+   <div class="rut-barra" aria-hidden="true"><i style="width:${((rs.i + 1) / de * 100).toFixed(1)}%"></i></div>
+   ${DIBUJO.svg(id, n, e.dibujo)}
+   <h2 id="t-rut-ej" tabindex="-1">${e.nombre}</h2>
+   <p class="rut-dosis"><span>Hoy</span>${e.niveles[n]}</p>
+   <p class="small">${dondeDe(e)} · nivel ${n + 1} de ${e.niveles.length}</p>
+   <ol class="rut-pasos">${e.pasos.map(p => `<li>${p}</li>`).join("")}</ol>
+   ${e.ayuda ? `<p class="small">${e.ayuda}</p>` : ""}
+   ${seg ? `<div class="rut-reloj"><button class="btn" type="button" data-rut="reloj" data-seg="${seg}">Contar ${seg} segundos</button><span class="rut-cuenta" id="rut-cuenta" aria-hidden="true"></span><span class="sr" id="rut-cuenta-sr" aria-live="polite"></span></div>` : ""}
+   <p class="rut-preg" id="rut-preg">Cuando termines, ¿cómo te sentiste?</p>
+   <div class="btns col rut-como" role="group" aria-labelledby="rut-preg">${[["facil", "Fácil"], ["cansa", "Me cansó"], ["mucho", "Me cansó mucho"]].map(([v, t]) => `<button class="btn" type="button" data-rut="como" data-como="${v}">${t}</button>`).join("")}</div>
+   <div class="btns rut-otros"><button class="btn lite" type="button" data-rut="saltar">Saltar este</button><button class="btn lite" type="button" data-rut="parar">Parar aquí</button></div>
+  </article>`;
+}
+function enfocaRutina() { const h = $("rut-panel").querySelector("h2"); if (!h) return; h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); $("rut-panel").scrollIntoView({ behavior: quieto() ? "auto" : "smooth", block: "start" }); }
+function terminaSesion(parado) {
+  const x = cierraSesion(rutina(), rs.plan, rs.como, KT, hm());
+  S.rutina = x.r; rs.paso = "fin"; rs.parado = parado; rs.res = x;
+  pintarTodo();
+}
+function anotaEnCita() {
+  const prox = (S.citas || []).filter(c => c.k >= KT).sort((a, b) => (a.k + a.h).localeCompare(b.k + b.h));
+  const c = prox.find(c => /pod[oó]log|fisio/i.test(c.quien)) || prox[0];
+  const duda = "¿Puedo hacer la rutina de pies y tobillos de PasoSeguro? ¿Desde qué nivel empiezo?";
+  if (!c) { aviso("Todavía no tienes una cita anotada. Cuando la agendes, llévales esta rutina."); return; }
+  const cuando = `${fDia(fromK(c.k))} (${c.quien})`;
+  if (!(c.dudas ||= []).includes(duda)) { const antes = instantanea(); c.dudas.push(duda); pintarTodo(); notifica({ titulo: "Lo anotamos", texto: `Quedó en las preguntas de tu cita del ${cuando}.`, deshacer: antes }); }
+  else aviso(`Ya está en las preguntas de tu cita del ${cuando}.`);
+}
+$("rut-panel").addEventListener("click", e => {
+  const b = e.target.closest("[data-rut]"); if (!b) return;
+  const que = b.dataset.rut;
+  if (que === "reloj") return cuentaRutina(+b.dataset.seg, b);
+  if (que === "cita") return anotaEnCita();
+  if (que === "ok") { const antes = instantanea(); rutina().ok = KT; pintarTodo(); notifica({ titulo: "Listo", texto: "Ya puedes empezar tu rutina.", deshacer: antes }); return enfocaRutina(); }
+  if (que === "empezar") { const z = resumenRutina(rutina().ses, KT); rs = tibioActivo() ? { paso: "tibio" } : { paso: "revisa", plan: PLANTILLAS[z.toca], i: 0, como: {} }; }
+  else if (que === "sigue") rs.paso = "ej";
+  else if (que === "herida") rs.paso = "herida";
+  else if (que === "como" || que === "saltar") {
+    if (que === "como") rs.como[rs.plan[rs.i]] = b.dataset.como;
+    if (++rs.i >= rs.plan.length) return terminaSesion(false), enfocaRutina();
+  } else if (que === "parar") return terminaSesion(true), enfocaRutina();
+  else if (que === "cerrar") { rs = null; if (b.tagName === "A") return; }
+  pintarRutina(); enfocaRutina();
+});
+function cuentaRutina(seg, b) {
+  paraReloj();
+  const v = $("rut-cuenta"), sr = $("rut-cuenta-sr"); let n = seg;
+  v.textContent = n; sr.textContent = `Contando ${seg} segundos.`; b.textContent = "Volver a contar";
+  reloj = setInterval(() => {
+    if (--n > 0) { v.textContent = n; return; }
+    paraReloj(); v.textContent = "¡Listo!"; sr.textContent = "Listo."; navigator.vibrate?.(200);
+  }, 1000);
+}
+// Todos los ejercicios, para enseñárselos a tu podólogo o fisioterapeuta. Se dibujan al abrir la lista.
+$("rut-todos").addEventListener("toggle", e => {
+  const ol = $("rut-todos-lista"); if (!e.target.open || ol.childElementCount) return;
+  ol.innerHTML = Object.entries(EJERCICIOS).map(([id, x]) => `<li><figure>${DIBUJO.svg(id, 0, x.dibujo)}</figure><div><p class="rut-etq">${GRUPOS[x.grupo]}</p><h3>${x.nombre}</h3><p class="small">${dondeDe(x)}</p><ol class="rut-pasos">${x.pasos.map(p => `<li>${p}</li>`).join("")}</ol><p class="small"><b>Niveles:</b> ${x.niveles.join(" · ")}</p></div></li>`).join("");
+});
 // ---------- interfaz: confirmación, avisos con campana y esqueletos de imágenes ----------
 function confirmar(titulo, texto, si) {
   const d = $("confirma");
@@ -2941,11 +3473,12 @@ function purgar(s, meses, hoy = T0) {
   let n = 0;
   ["gluc", "antojos", "presion", "mal", "citas", "notis", "tacto"].forEach(c => { if (Array.isArray(s[c])) { const a = s[c].length; s[c] = s[c].filter(x => !x.k || x.k >= corte); n += a - s[c].length; } });
   ["tomas", "chequeo", "animo", "pies", "peso", "balanceo", "camina", "menos"].forEach(c => { for (const k in s[c] || {}) if (k < corte) { delete s[c][k]; n++; } });
+  if (Array.isArray(s.rutina?.ses)) { const a = s.rutina.ses.length; s.rutina.ses = s.rutina.ses.filter(x => !x.k || x.k >= corte); n += a - s.rutina.ses.length; }
   return n;
 }
 function vacio() {
   const s = muestra();
-  Object.assign(s, { modo: "real", nombre: "", gluc: [], meds: [], tomas: {}, antojos: [], animo: {}, chequeo: {}, pies: {}, citas: [], peso: {}, balanceo: {}, camina: {}, menos: {}, presion: [], mal: [], familia: [], notis: [], consent: [], tacto: [], recWA: { on: false, nombre: false } });
+  Object.assign(s, { modo: "real", nombre: "", gluc: [], meds: [], tomas: {}, antojos: [], animo: {}, chequeo: {}, pies: {}, citas: [], peso: {}, balanceo: {}, camina: {}, menos: {}, rutina: { ok: null, niv: {}, ses: [] }, presion: [], mal: [], familia: [], notis: [], consent: [], tacto: [], recWA: { on: false, nombre: false } });
   return s;
 }
 function pintarNombre() {
@@ -3075,14 +3608,15 @@ $("pv-subir").addEventListener("change", async () => {
   const obj = x => !!x && typeof x === "object" && !Array.isArray(x);
   const etiquetas = x => typeof x === "string" ? /<[a-z!\/]/i.test(x) : x && typeof x === "object" ? Object.values(x).some(etiquetas) : false;
   const bien = obj(d) && d.v === 5 && d.modo === "real" && typeof d.nombre === "string" && obj(d.privacidad) && obj(d.plan) && obj(d.metas)
-    && ["gluc", "meds", "antojos", "citas", "presion", "consent"].every(k => Array.isArray(d[k])) && ["tomas", "animo", "chequeo", "pies", "peso", "camina"].every(k => obj(d[k])) && (d.menos === undefined || obj(d.menos)) && (d.tacto === undefined || Array.isArray(d.tacto)) && !etiquetas(d);
+    && ["gluc", "meds", "antojos", "citas", "presion", "consent"].every(k => Array.isArray(d[k])) && ["tomas", "animo", "chequeo", "pies", "peso", "camina"].every(k => obj(d[k])) && (d.menos === undefined || obj(d.menos)) && (d.tacto === undefined || Array.isArray(d.tacto)) && (d.rutina === undefined || obj(d.rutina)) && !etiquetas(d);
   if (!bien) return no();
   // Cada campo con su forma: fechas, horas, números e identificadores. Así nada de la copia puede colarse como código.
   const fecha = x => typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x), hora = x => x === undefined || x === "" || (typeof x === "string" && /^\d{1,2}:\d{2}$/.test(x));
   const ident = x => typeof x === "string" && /^[\w-]{1,40}$/.test(x), lista = x => x === undefined || Array.isArray(x);
   const forma = d.gluc.every(g => fecha(g?.k) && hora(g.h) && Number.isFinite(g.v)) && d.meds.every(m => ident(m?.id) && hora(m.hora))
     && d.citas.every(c => ident(c?.id) && fecha(c.k) && hora(c.h)) && ["tomas", "animo", "chequeo", "pies", "peso", "camina", "balanceo", "menos"].every(k => Object.keys(d[k] || {}).every(fecha))
-    && ["notis", "mal", "familia", "tacto"].every(k => lista(d[k])) && (d.notis || []).every(n => n?.ir === undefined || /^#[a-z-]{1,30}$/.test(n.ir));
+    && ["notis", "mal", "familia", "tacto"].every(k => lista(d[k])) && (d.notis || []).every(n => n?.ir === undefined || /^#[a-z-]{1,30}$/.test(n.ir))
+    && (!d.rutina || ((d.rutina.ok == null || fecha(d.rutina.ok)) && lista(d.rutina.ses) && (d.rutina.ses || []).every(x => fecha(x?.k) && hora(x.h) && lista(x.hechos) && (x.hechos || []).every(ident))));
   if (!forma) return no();
   confirmar("¿Recuperar esta copia?", `Es de ${d.nombre}. Reemplaza lo que hay ahora en este teléfono.`, "Sí, recuperar").then(ok => {
     if (!ok) return;
@@ -3578,6 +4112,10 @@ function normaliza() {
   S.menos = Object.fromEntries(Object.entries(esObj(S.menos) ? S.menos : {}).filter(([k, v]) => esFecha(k) && v === true));
   const seis = a => Array.isArray(a) && a.length === 6 && a.every(v => v === null || Number.isFinite(v));
   Object.values(esObj(S.pies) ? S.pies : {}).forEach(e => { if (!esObj(e)) return; if (!seis(e.d) || !seis(e.i)) { delete e.d; delete e.i; } ["ayer", "piel"].forEach(c => { if (e[c] !== true) delete e[c]; }); });
+  // La rutina de pies: solo ejercicios que existen, niveles dentro de su rango y sesiones con fecha, de la más vieja a la más nueva.
+  const ru = esObj(S.rutina) ? S.rutina : {}, niv = {};
+  for (const [id, v] of Object.entries(esObj(ru.niv) ? ru.niv : {})) if (EJERCICIOS[id] && esObj(v) && Number.isInteger(v.n)) niv[id] = { n: Math.min(Math.max(v.n, 0), EJERCICIOS[id].niveles.length - 1), c: v.c === 1 ? 1 : 0 };
+  S.rutina = { ok: esFecha(String(ru.ok)) ? ru.ok : null, niv, ses: (Array.isArray(ru.ses) ? ru.ses : []).filter(x => esObj(x) && esFecha(String(x.k))).map(x => ({ k: x.k, h: /^\d{1,2}:\d{2}$/.test(x.h) ? x.h : "", hechos: [...new Set((Array.isArray(x.hechos) ? x.hechos : []).filter(id => typeof id === "string" && EJERCICIOS[id]))] })).sort((a, b) => a.k.localeCompare(b.k)) };
   S.tacto = Array.isArray(S.tacto) ? S.tacto.filter(t => t && /^\d{4}-\d{2}-\d{2}$/.test(t.k) && Array.isArray(t.no)).map(t => ({ k: t.k, h: String(t.h || "").slice(0, 5), no: [...new Set(t.no.filter(x => SITIOS.includes(x)))] })) : [];
   S.recWA = { on: !!S.recWA?.on, nombre: !!S.recWA?.nombre };
   S.lectura = { vel: [0, 1, 2].includes(S.lectura?.vel) ? S.lectura.vel : 0 };
@@ -3722,7 +4260,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && lector.act
 addEventListener("pagehide", () => lector.para());
 $("bienvenida").addEventListener("close", () => { if (lector.raiz()?.closest("dialog")) lector.para(); });
 // ---------- arranque ----------
-function pintarTodo() { pintarNombre(); pintarPrivacidad(); pintarHoy(); pintarPatrones(); pintarCitas(); pintarMeds(); pintarRangos(); pintarHuella(); pintarSeguir(); pintarFamilia(); pintarAparatos(); pintarAsistente(); pintarRecWA(); pintarTacto(false); guardar(); }
+function pintarTodo() { pintarNombre(); pintarPrivacidad(); pintarHoy(); pintarPatrones(); pintarCitas(); pintarMeds(); pintarRangos(); pintarHuella(); pintarSeguir(); pintarFamilia(); pintarAparatos(); pintarAsistente(); pintarRecWA(); pintarTacto(false); pintarRutina(); guardar(); }
 // Al terminar de abrir, se quita el esqueleto (aunque algo falle).
 function start(data) { try { arranca(data); } finally { window.__ps?.listo?.(); } }
 function arranca(data) {
