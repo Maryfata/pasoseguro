@@ -7,7 +7,7 @@
 <meta name="description" content="Tu glucosa, tus pastillas, tus pies, tus citas y tu familia en uno o dos toques. Se instala en tu teléfono y abre sin internet.">
 <meta name="referrer" content="no-referrer">
 <!-- Política de seguridad: solo corren los scripts de esta página. Si cambias el código de un script de esta página, corre «node herramientas/csp.mjs» para actualizar los sha256. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8a1vADAmXOfwEehRvGNDt1t4ZfMpWxAHpTJohwshyvI=' 'sha256-LyklICzNrb7isAZrXkqZ7IG/vSvCJPbGn4WyG1A3LbE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8a1vADAmXOfwEehRvGNDt1t4ZfMpWxAHpTJohwshyvI=' 'sha256-B+V7fHwdQ+2aQURBZ9ejna8YPNKTWpKJMg6SGx1z9Go='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22 width=%22256%22 height=%22256%22%3E%3Ctitle%3EPasoSeguro%3C/title%3E%3Cg transform=%22translate%28-26.24 -27.75%29 scale%281.205%29%22%3E%3Cpath fill=%22%232B2F8F%22 fill-rule=%22evenodd%22 d=%22M164 23 C188 23 205 49 205 79 C205 111 200.67 133.51 195 165 C192.34 179.76 184.5 193 172 193 C161 193 152 179 152 163 C152 149 157 137 157 123 C157 103 139 91 139 71 C139 45 149 23 164 23Z M145 69 A17 17 0 1 0 179 69 A17 17 0 1 0 145 69Z%22/%3E%3Cpath fill=%22%232B2F8F%22 d=%22M92 57 C68 57 51 83 51 113 C51 145 55.33 167.51 61 199 C63.66 213.76 71.5 227 84 227 C95 227 104 213 104 197 C104 183 99 171 99 157 C99 137 117 125 117 105 C117 79 107 57 92 57Z%22/%3E%3Cpath fill=%22%23F26B2A%22 d=%22M145 69 A17 17 0 1 1 179 69 A17 17 0 1 1 145 69Z%22/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
 <meta name="theme-color" content="#F1EFE8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13152A" media="(prefers-color-scheme: dark)">
@@ -417,6 +417,22 @@ tr.warm .dif{color:var(--warmink)}
 .rd .cota{fill:none;stroke:var(--icono);stroke-width:2;stroke-dasharray:3 4;stroke-linecap:round;opacity:.7}
 .rd .cifra{font:600 20px Fraunces,Georgia,serif;fill:var(--brand)}
 .rd .cifra .u{font-style:italic;font-weight:400;fill:var(--unidad)}
+/* ---------- si te enfermas ---------- */
+[data-view=enfermedad] .stack{gap:16px}
+.enf-hoy[hidden]{display:none}
+.enf-card .rut-etq{margin-bottom:6px}
+.enf-sig{display:grid;gap:4px;margin:8px 0 12px}
+.enf-sig .etq{font:500 12.5px Lexend,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.enf-sig .cifra{font:600 40px/1.05 Fraunces,Georgia,serif;color:var(--brand)}
+.enf-sig .cifra i{font-size:24px;font-weight:400;color:var(--unidad)}
+.enf-toca{background:var(--soft);border-radius:18px;padding:14px 16px;margin:8px 0 12px}
+.enf-pasos{margin:8px 0 14px;padding-left:22px;display:grid;gap:8px}
+.enf-alerta{border-radius:22px;background:var(--warmsoft);padding:14px 16px;margin:8px 0 12px}
+.enf-alerta p{margin:0 0 6px}
+.enf-alerta .btns{margin:10px 0 0}
+.enf-urg .lista.alarma small{display:block;font-weight:400;font-size:15px;color:var(--muted)}
+.mal-card .small.pie{margin-top:12px}
+#mal-enf[hidden],#mal-enf-n[hidden],.enf-urg .lista.alarma small[hidden]{display:none}
 .carrusel{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;scrollbar-width:none}
 .carrusel::-webkit-scrollbar{display:none}
 .slide{flex:0 0 100%;scroll-snap-align:start;display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:24px;align-items:center;background:var(--surface);border-radius:var(--r);padding:22px}
@@ -951,6 +967,7 @@ html{scroll-padding-top:76px}
  </header>
  <div class="hoy-grid">
   <div class="col">
+   <div class="enf-hoy" id="enf-hoy" hidden></div>
    <article class="card dia" aria-labelledby="t-dia">
     <img class="premio sticker" src="img/sticker-tu-dia-completo.webp" width="280" height="279" alt="" loading="lazy" decoding="async">
     <div class="ring-wrap"><svg id="ring" viewBox="0 0 240 240" aria-hidden="true"></svg>
@@ -974,7 +991,8 @@ html{scroll-padding-top:76px}
    <article class="card mal-card" aria-labelledby="t-mal">
     <div class="cab-icono"><svg class="arco" viewBox="0 0 80 110" aria-hidden="true" focusable="false"><path class="marco" d="M8 106V40a32 32 0 0 1 64 0v66z"/><g transform="translate(0 12)"><path d="M27 60V47a13 13 0 0 1 26 0v13l5 6H22z"/><path d="M35 70a5 5 0 0 0 10 0"/><circle class="tibio" cx="54" cy="33" r="4.2"/></g></svg><h2 id="t-mal">¿Te sientes mal?</h2></div>
     <p>Primero mide tu glucosa. Con tu número, la app te muestra el plan que dejó tu médico.</p>
-    <div class="btns"><button class="btn main" type="button" data-abrir="mal">Me siento mal</button></div>
+    <div class="btns"><button class="btn main" type="button" data-abrir="mal">Me siento mal</button><button class="btn" type="button" data-enf="empieza" id="mal-enf">Me enfermé</button></div>
+    <p class="small pie" id="mal-enf-n">Toca «Me enfermé» si tienes gripa, fiebre, vómito o diarrea: esos días necesitan cuidados extra.</p>
    </article>
   </div>
   <div class="col">
@@ -1063,6 +1081,7 @@ html{scroll-padding-top:76px}
   <a class="fila-mas" href="#pies"><svg class="arco" viewBox="0 0 80 110" aria-hidden="true" focusable="false"><path class="marco" d="M8 106V40a32 32 0 0 1 64 0v66z"/><g transform="translate(0 12)"><path d="M38.48 36 C43.04 36 46.27 40.94 46.27 46.64 C46.27 52.72 45.45 57 44.37 62.98 C43.87 65.78 42.38 68.3 40 68.3 C37.91 68.3 36.2 65.64 36.2 62.6 C36.2 59.94 37.15 57.66 37.15 55 C37.15 51.2 33.73 48.92 33.73 45.12 C33.73 40.18 35.63 36 38.48 36Z"/></g></svg><span><b>Tus pies y tu báscula</b><small>Tu báscula, medir, fotos y la prueba del tacto</small></span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></a>
   <a class="fila-mas" href="#rutina"><svg class="arco" viewBox="0 0 80 110" aria-hidden="true" focusable="false"><path class="marco" d="M8 106V40a32 32 0 0 1 64 0v66z"/><g transform="translate(0 12)"><path d="M27 28v24c0 5-5 7-5 13 0 4 3 6 7 6h25c5 0 6-4 2-6-6-3-13-4-18-7-4-2-6-6-6-10V28"/><path d="M46 30a14 14 0 0 1 12 12"/><path d="M58 34v8h-8"/></g></svg><span><b>Rutina para tus pies</b><small>Ejercicios de pies y tobillos, paso a paso</small></span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></a>
   <a class="fila-mas" href="#zapatos"><svg class="arco" viewBox="0 0 80 110" aria-hidden="true" focusable="false"><path class="marco" d="M8 106V40a32 32 0 0 1 64 0v66z"/><g transform="translate(0 12)"><path d="M18 61V49c0-5 3-8 8-8h6l4 7h7l12 8c4 2 8 3 8 5z"/><rect x="15" y="61" width="50" height="7" rx="3.5"/><path d="M39 51l3-4M44 54l3-4"/></g></svg><span><b>Tus zapatos</b><small>Revísalos cada día y sabe cuándo cambiarlos</small></span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></a>
+  <a class="fila-mas" href="#enfermedad"><svg class="arco" viewBox="0 0 80 110" aria-hidden="true" focusable="false"><path class="marco" d="M8 106V40a32 32 0 0 1 64 0v66z"/><g transform="translate(0 12)"><rect x="35" y="22" width="10" height="44" rx="5"/><circle cx="40" cy="74" r="9"/><path d="M48 32h6M48 42h6M48 52h6"/></g></svg><span><b>Si te enfermas</b><small>Cuidados extra si te da gripa, fiebre o diarrea</small></span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></a>
   <a class="fila-mas" href="#familia"><svg class="arco" viewBox="0 0 80 110" aria-hidden="true" focusable="false"><path class="marco" d="M8 106V40a32 32 0 0 1 64 0v66z"/><g transform="translate(0 12)"><circle cx="31" cy="34" r="7"/><circle cx="51" cy="39" r="5.5"/><path d="M18 70c1-11 6-17 13-17s12 6 13 17M42 70c1-8 4-12 9-12s8 4 9 12"/></g></svg><span><b>Tu familia</b><small>Qué le llega a quien te acompaña</small></span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></a>
   <a class="fila-mas" href="#asistente"><svg class="arco" viewBox="0 0 80 110" aria-hidden="true" focusable="false"><path class="marco" d="M8 106V40a32 32 0 0 1 64 0v66z"/><g transform="translate(0 12)"><path d="M22 36a18 14 0 1 1 8 12l-9 4 3-8a14 14 0 0 1-2-8z"/><circle class="f" cx="32" cy="37" r="2"/><circle class="f" cx="40" cy="37" r="2"/><circle class="f" cx="48" cy="37" r="2"/></g></svg><span><b>Habla con PasoSeguro</b><small>Por WhatsApp o con tu voz</small></span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></a>
   <a class="fila-mas" href="#aparatos"><svg class="arco" viewBox="0 0 80 110" aria-hidden="true" focusable="false"><path class="marco" d="M8 106V40a32 32 0 0 1 64 0v66z"/><g transform="translate(0 12)"><rect x="37" y="12" width="6" height="12" rx="1"/><rect x="26" y="24" width="28" height="50" rx="10"/><rect x="31" y="30" width="18" height="15" rx="3"/><circle cx="34" cy="60" r="3.5"/><circle cx="46" cy="60" r="3.5"/></g></svg><span><b>Tus aparatos</b><small>Báscula, glucómetro y baumanómetro</small></span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></a>
@@ -1128,11 +1147,12 @@ html{scroll-padding-top:76px}
  </article>
  <article class="card" aria-labelledby="t-plan">
   <h2 id="t-plan">El plan de tu médico</h2>
-  <p>Es lo que ves cuando tocas "Me siento mal". Escríbelo con tu médico o pídele que lo llene. PasoSeguro no escribe este plan.</p>
+  <p>Es lo que ves cuando tocas "Me siento mal" o "Me enfermé". Escríbelo con tu médico o pídele que lo llene. PasoSeguro no escribe este plan.</p>
   <form id="f-plan" class="stack" novalidate>
    <label class="campo">Si mi glucosa sale abajo de 70<textarea id="pl-baja" rows="5"></textarea></label>
    <label class="campo" style="max-width:320px">Mi alta empieza en (mg/dL)<input type="number" id="pl-desde" inputmode="numeric" min="180" max="400"></label>
    <label class="campo">Si mi glucosa sale en ese número o más<textarea id="pl-alta" rows="4"></textarea></label>
+   <label class="campo">Si me enfermo (gripa, fiebre, vómito o diarrea)<textarea id="pl-enf" rows="5"></textarea></label>
    <div class="form2"><label class="campo">Mi médico<input type="text" id="pl-med" autocomplete="off"></label><label class="campo">Su teléfono<input type="text" id="pl-tel" inputmode="tel" autocomplete="off"></label></div>
    <button class="btn main" type="submit">Guardar mi plan</button>
   </form>
@@ -1315,6 +1335,7 @@ html{scroll-padding-top:76px}
     <p>Puedes sentir mucha sed, ganas de orinar seguido, la vista borrosa o cansancio. Mide para saber cuánto.</p>
     <p>Sigue el plan que te dejó tu médico para las altas. Si no lo tienes, pídeselo en tu próxima cita y escríbelo en Tus rangos.</p>
     <p class="nota-calma">Si vomitas sin parar, no puedes tomar líquidos o te sientes con confusión, llama al 911 o ve a urgencias.</p>
+    <p><a href="#enfermedad">Si te enfermas: qué cuidar esos días</a></p>
    </div></details>
   <details class="card"><summary><span class="t">Tu A1C</span><span class="d">El promedio de tu azúcar de los últimos meses</span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></summary>
    <div class="cuerpo con-dibujo"><img class="dibujo-s" src="img/aprender-globulos.webp" width="433" height="273" alt="" loading="lazy" decoding="async"><p>La A1C es un análisis de sangre que muestra cómo ha estado tu azúcar en los últimos meses. Para muchos adultos la meta es menos de 7%; tu médico te dice la tuya.</p><p>Se hace cada 6 meses si estás en tu meta, y cada 3 meses si no o si te cambiaron las medicinas.</p></div></details>
@@ -1359,8 +1380,8 @@ html{scroll-padding-top:76px}
    <div class="cuerpo">
     <p>Es el programa SOPeD de la Universidad de São Paulo: calentamiento, fuerza de los músculos del pie y del tobillo, y equilibrio. Los ejercicios, sus niveles y cómo se avanza salen de la tabla que publicaron con licencia abierta (CC BY 4.0). Los pasamos a palabras simples y los dibujamos nosotros.</p>
     <p>En un ensayo con 62 personas con neuropatía, quienes siguieron el programa por internet tuvieron menos dolor y mejor función del pie a las 24 semanas. Las molestias fueron pocas, como dolor muscular de los días siguientes o calambres en el pie. Los síntomas de la neuropatía no cambiaron.</p>
-    <p>La guía internacional de pie diabético (IWGDF 2023) sugiere considerar un programa de 8 a 12 semanas de ejercicios de pies y tobillos para personas con riesgo bajo o moderado, de preferencia con un profesional, y seguir con los ejercicios después. También pide no caminar descalzo, ni en casa.</p>
-    <p class="small">Dejamos fuera los ejercicios de caminar, los de liga y el de pararse sobre un cojín: piden moverse sin apoyo o descalzo, y sin alguien que te vea son más riesgo. Tu podólogo o fisioterapeuta te puede sumar otros.</p>
+    <p>La guía internacional de pie diabético (IWGDF 2023) sugiere considerar un programa de 8 a 12 semanas de ejercicios de pies y tobillos para personas con riesgo bajo o moderado, de preferencia con un profesional, y seguir con los ejercicios después. También pide no caminar sin zapatos, ni en casa.</p>
+    <p class="small">Dejamos fuera los ejercicios de caminar, los de liga y el de pararse sobre un cojín: piden moverse sin apoyo o sin zapatos, y sin alguien que te vea son más riesgo. Tu podólogo o fisioterapeuta te puede sumar otros.</p>
     <ol class="fuentes">
      <li>Ferreira, J. S. S. P., Sacco, I. C. N., Siqueira, A. A., Almeida, M. H. M., &amp; Sartor, C. D. (2019). Rehabilitation technology for self-care: Customised foot and ankle exercise software for people with diabetes. <i>PLOS ONE, 14</i>(6), e0218560. <a href="https://doi.org/10.1371/journal.pone.0218560">https://doi.org/10.1371/journal.pone.0218560</a></li>
      <li>Ferreira, J. S. S. P., Cruvinel-Júnior, R. H., da Silva, É. Q., Veríssimo, J. L., Monteiro, R. L., Duarte, M., Giacomozzi, C., &amp; Sacco, I. C. N. (2024). Effectiveness of a web-based foot-ankle exercise program for treating ulcer risk factors in diabetic neuropathy in a randomized controlled trial. <i>Scientific Reports, 14</i>, 27291. <a href="https://doi.org/10.1038/s41598-024-78188-7">https://doi.org/10.1038/s41598-024-78188-7</a></li>
@@ -1375,7 +1396,7 @@ html{scroll-padding-top:76px}
   <div id="zap-hoy"></div>
   <article class="card zap-casa" aria-labelledby="t-zap-casa">
    <h2 id="t-zap-casa">En casa también, con zapatos</h2>
-   <p>No camines descalzo, ni solo con calcetines, ni con pantuflas de suela delgada, tampoco dentro de tu casa. Para la casa sirven unos zapatos cómodos de suela firme.</p>
+   <p>No camines sin zapatos, ni solo con calcetines, ni con pantuflas de suela delgada, tampoco dentro de tu casa. Para la casa sirven unos zapatos cómodos de suela firme.</p>
    <p>En un estudio con 60 personas con alto riesgo en los pies, quienes tenían zapatos indicados los usaban así del tiempo que pasaban de pie:</p>
    <div class="zap-cifras">
     <p><span class="cifra">74 <i>%</i></span><span class="etq">fuera de casa</span></p>
@@ -1405,6 +1426,57 @@ html{scroll-padding-top:76px}
      <li>Schaper, N. C., van Netten, J. J., Apelqvist, J., Bus, S. A., Fitridge, R., Game, F., Monteiro-Soares, M., &amp; Senneville, E. (2024). Practical guidelines on the prevention and management of diabetes-related foot disease (IWGDF 2023 update). <i>Diabetes/Metabolism Research and Reviews, 40</i>(3), e3657. <a href="https://doi.org/10.1002/dmrr.3657">https://doi.org/10.1002/dmrr.3657</a></li>
      <li>Bus, S. A., Sacco, I. C. N., Monteiro-Soares, M., Raspovic, A., Paton, J., Rasmussen, A., Lavery, L. A., &amp; van Netten, J. J. (2024). Guidelines on the prevention of foot ulcers in persons with diabetes (IWGDF 2023 update). <i>Diabetes/Metabolism Research and Reviews, 40</i>(3), e3651. <a href="https://doi.org/10.1002/dmrr.3651">https://doi.org/10.1002/dmrr.3651</a></li>
      <li>Jarl, G., Hulshof, C. M., Tijhuis, K. A., Busch-Westbroek, T. E., Bus, S. A., &amp; van Netten, J. J. (2024). Adherence to wearing prescribed footwear in people at risk of diabetes-related foot ulcers. <i>Journal of Foot and Ankle Research, 17</i>(3), e70002. <a href="https://doi.org/10.1002/jfa2.70002">https://doi.org/10.1002/jfa2.70002</a></li>
+    </ol>
+   </div></details>
+ </div>
+</section>
+<section class="view" data-view="enfermedad" aria-labelledby="t-enf" hidden>
+ <header class="vhead"><p class="fecha"><a href="#mas">Más</a></p><h1 id="t-enf" tabindex="-1">Si te enfermas</h1><p class="lede">Una gripa, una infección o una diarrea pueden subir tu glucosa, aunque comas menos. Esos días te cuidas un poco más, con el plan de tu médico.</p></header>
+ <div class="stack una">
+  <div id="enf-estado"></div>
+  <div id="enf-plan"></div>
+  <article class="card" aria-labelledby="t-enf-ayuda">
+   <h2 id="t-enf-ayuda">Lo que siempre ayuda</h2>
+   <ul class="enf-pasos">
+    <li>No dejes ni cambies tus medicinas por tu cuenta. El plan de tu médico dice qué hacer con cada una; si no lo dice, pregúntale.</li>
+    <li>Mide tu glucosa cada 4 horas y anótala, aunque salga en tu rango.</li>
+    <li>Toma suficiente agua para no deshidratarte.</li>
+    <li>Intenta comer como siempre. Si no puedes, toma unos 50 gramos de carbohidratos cada 4 horas: por ejemplo, una taza y media de jugo de fruta o de puré de manzana sin azúcar.</li>
+    <li>Pésate cada día: bajar de peso sin querer es una señal de glucosa alta.</li>
+    <li>Tómate la temperatura en la mañana y en la noche: la fiebre puede ser señal de una infección.</li>
+   </ul>
+  </article>
+  <article class="card enf-urg" aria-labelledby="t-enf-urg">
+   <h2 id="t-enf-urg">Ve a urgencias ahora si…</h2>
+   <ul class="lista alarma">
+    <li>Te cuesta respirar.</li>
+    <li>Una tira de orina marca cetonas.</li>
+    <li>Vomitas todo lo que tomas por más de 4 horas, o todo lo que comes por más de 24.</li>
+    <li>Bajas 2.3 kg (5 libras) o más en estos días.<small id="enf-peso" hidden></small></li>
+    <li>Tu glucosa sale abajo de 60 mg/dL.</li>
+    <li>Vomitas o tienes diarrea fuerte por más de 6 horas.</li>
+    <li>Tu temperatura pasa de 38.3 °C durante 24 horas.</li>
+   </ul>
+   <p>Si sientes mucho cansancio o te cuesta pensar, pide que alguien llame a tu médico por ti o te lleve a urgencias. No manejes.</p>
+   <div class="btns" id="enf-urg-btns"><a class="btn main" href="tel:911">Llamar al 911</a></div>
+  </article>
+  <details class="card" id="enf-prepara"><summary><span class="t">Prepárate antes de enfermarte</span><span class="d">Lo que conviene tener en casa</span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></summary>
+   <div class="cuerpo">
+    <ul class="lista aclara">
+     <li>Tus medicinas de la diabetes, suficientes para varias semanas.</li>
+     <li>Un termómetro.</li>
+     <li>Comida fácil de preparar: sopa, galletas saladas, cereal instantáneo, jugo de fruta o refresco normal, y bebidas para deportistas.</li>
+     <li>Las medicinas sin receta que tu médico te diga para el dolor, la fiebre, el vómito o la diarrea. Pregúntale también si te conviene tener tiras para medir cetonas en la orina.</li>
+     <li>Tu plan para estos días, escrito con tu médico antes de que lo necesites.</li>
+    </ul>
+   </div></details>
+  <details class="card"><summary><span class="t">De dónde sale esto</span><span class="d">La guía de los CDC para los días de enfermedad</span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></summary>
+   <div class="cuerpo">
+    <p>Los cuidados, las señales para ir a urgencias y lo que conviene tener en casa salen de la guía de los CDC, la agencia de salud pública de Estados Unidos, para las personas con diabetes que se enferman. La guía explica que, para combatir la enfermedad, tu cuerpo suelta hormonas que también pueden subir tu glucosa, y que comer y beber menos de lo habitual también la mueve.</p>
+    <p>La guía pide seguir con tus medicinas como siempre, y dice que si usas insulina, enfermarte puede cambiar cuánta necesitas. Por eso el plan de tu médico va primero.</p>
+    <p class="small">La app no te dice qué medicina tomar ni cuánta. Solo te recuerda los pasos, te muestra el plan que escribió tu médico y guarda en tu teléfono los días que marcas.</p>
+    <ol class="fuentes">
+     <li>Centros para el Control y la Prevención de Enfermedades. (2024, 22 de abril). <i>Cómo cuidarse los días que está enfermo</i>. <a href="https://www.cdc.gov/diabetes/es/living-with/como-cuidarse-los-dias-que-esta-enfermo.html">https://www.cdc.gov/diabetes/es/living-with/como-cuidarse-los-dias-que-esta-enfermo.html</a></li>
     </ol>
    </div></details>
  </div>
@@ -1707,7 +1779,10 @@ function muestra() {
   s.peso = {}; [72.9, 72.8, 72.9, 72.7, 72.8, 72.6, 72.7, 72.6, 72.5, 72.6, 72.5, 72.4, 72.5].forEach((x, i) => s.peso[k(i)] = x);
   s.balanceo = {}; [176, 181, 178, 184, 179, 182, 177, 180, 183, 178, 181, 179, 182].forEach((x, i) => s.balanceo[k(i)] = x);
   s.talla = 25; s.bateria = 0.86; s.glucModo = "yo"; s.mal = [];
-  s.plan = { baja: "1. Toma 15 gramos de azúcar rápida: medio vaso de jugo o de refresco normal.\n2. Espera 15 minutos y vuelve a medirte.\n3. Si sigues abajo de 70, repite.\n4. Si no mejoras o te sientes con confusión, llama al 911.", alta: "1. Vuelve a medirte en 2 horas.\n2. Si sigues arriba de 250, llama al consultorio.\n3. Si vomitas, no puedes tomar líquidos o te sientes con confusión, llama al 911.", desde: 250, medico: "Dra. Sofía Ruiz (ejemplo)", tel: "", ejemplo: true };
+  s.plan = { baja: "1. Toma 15 gramos de azúcar rápida: medio vaso de jugo o de refresco normal.\n2. Espera 15 minutos y vuelve a medirte.\n3. Si sigues abajo de 70, repite.\n4. Si no mejoras o te sientes con confusión, llama al 911.", alta: "1. Vuelve a medirte en 2 horas.\n2. Si sigues arriba de 250, llama al consultorio.\n3. Si vomitas, no puedes tomar líquidos o te sientes con confusión, llama al 911.", desde: 250, medico: "Dra. Sofía Ruiz (ejemplo)", tel: "", ejemplo: true,
+    enf: "1. Sigue con tus medicinas. Si vomitas o no puedes comer, llama al consultorio antes de tu siguiente toma.\n2. Mide tu glucosa cada 4 horas y anótala.\n3. Toma agua seguido, a sorbos si tienes náuseas.\n4. Si tu glucosa sale arriba de 250 dos veces seguidas, llama al consultorio." };
+  // Se enfermó de gripa hace una semana, dos días.
+  s.enfermedad = [{ k: k(5), h: "9:20", fin: k(6) }];
   s.familia = [{ nombre: "Daniel", rel: "tu hijo", tel: "" }];
   s.avisosFam = { semanal: true, tibio: true, mal: true, pastillas: false };
   s.recordar = { a1c: true, rinon: false, ojos: true, pies: true, dientes: false, vacunas: false, presion: false };
@@ -2048,6 +2123,11 @@ function resumen() {
   const malD = (S.mal || []).filter(x => dias.includes(x.k));
   const hilo = malD.filter(x => x.tipo === "hi" || x.tipo === "lo"), malS = malD.filter(x => !hilo.includes(x));
   if (malS.length) L.push(`Me sentí mal: ${malS.length} ${malS.length === 1 ? "vez" : "veces"}${malS.some(x => x.v) ? ` (glucosa: ${malS.filter(x => x.v).map(x => x.v).join(", ")} mg/dL)` : ""}.`);
+  const enf = episodiosEn(S.enfermedad, dias[0], KT);
+  if (enf.length) {
+    const gs = S.gluc.filter(g => enf.some(e => g.k >= e.k && g.k <= e.fin)).map(g => g.v);
+    L.push(`Me enfermé ${listaY(enf.map(e => e.sigue ? `desde el ${diaLargo(e.k)} (todavía no me recupero)` : rangoEnf(e)))}.${gs.length ? ` Esos días mi glucosa fue de ${Math.min(...gs)} a ${Math.max(...gs)} mg/dL (${gs.length} ${gs.length === 1 ? "lectura" : "lecturas"}).` : ""}`);
+  }
   if (hilo.length) L.push(`Mi glucómetro no dio número: ${hilo.map(x => `${x.tipo.toUpperCase()} el ${fCorto(fromK(x.k))} a las ${fHora(x.h)}`).join(", ")}.`);
   if (dudas.length) { L.push(""); L.push("Mis dudas:"); dudas.forEach(q => L.push(`- ${q}`)); }
   return L.join("\n");
@@ -2114,7 +2194,7 @@ document.addEventListener("click", e => {
 
 // ---------- hoja que sube (registro) ----------
 const hoja = $("hoja"), velo = $("velo");
-let antesFoco = null;
+let antesFoco = null, antesId = "";
 const opcion = (tipo, ic, t, d, cls = "") => `<button class="opcion ${cls}" type="button" data-abrir="${tipo}">${A(ic)}<b>${t}</b><small>${d}</small></button>`;
 const chips = (nombre, dict, sel = []) => `<div class="chips" role="group" data-grupo="${nombre}">${Object.entries(dict).map(([k, v]) => `<button class="chip" type="button" data-v="${k}" aria-pressed="${sel.includes(k)}">${v}</button>`).join("")}</div>`;
 const escala = (nombre, labels, sel) => `<div class="escala" role="group" data-grupo="${nombre}">${labels.map((l, i) => `<button type="button" data-v="${i + 1}" aria-pressed="${sel === i + 1}"><b>${i + 1}</b>${l}</button>`).join("")}</div>`;
@@ -2160,7 +2240,7 @@ function abrir(tipo) {
   const f = FORMS[tipo]; if (!f) return;
   const { t, h } = f();
   $("hoja-t").textContent = t; $("hoja-c").innerHTML = h;
-  if (!hoja.classList.contains("abierto")) antesFoco = document.activeElement;
+  if (!hoja.classList.contains("abierto")) { antesFoco = document.activeElement; antesId = antesFoco?.id || ""; }
   hoja.classList.add("abierto"); velo.classList.add("abierto");
   document.body.style.overflow = "hidden";
   const primero = hoja.querySelector("input:not([type=hidden]),.opcion,.chip,button.chip") || $("hoja-x");
@@ -2170,7 +2250,8 @@ function abrir(tipo) {
 function cerrar() {
   if (!hoja.classList.contains("abierto")) return;
   hoja.classList.remove("abierto"); velo.classList.remove("abierto"); document.body.style.overflow = "";
-  if (antesFoco && antesFoco.focus) antesFoco.focus({ preventScroll: true });
+  const f = antesFoco?.isConnected ? antesFoco : antesId ? $(antesId) : null;
+  if (f && f.focus) f.focus({ preventScroll: true });
 }
 $("hoja-x").addEventListener("click", cerrar); velo.addEventListener("click", cerrar);
 document.addEventListener("keydown", e => {
@@ -2205,6 +2286,8 @@ function resultadoGluc(g) {
   else if (g.v >= (S.plan.desde || 250)) extra = planHTML(g.v, false);
   else if (e.c === "arriba") extra = `<p>Pasa a veces. Si se repite varios días, coméntalo con tu médico. ${g.m === "despues" ? "Caminar unos minutos después de comer ayuda a que suba menos." : ""}</p>`;
   else extra = `<p>Gracias por medirte. Cada número nos ayuda a entender tu día.</p>`;
+  const pm = enfActiva() && proximaMedicion(S.gluc, KT, hm());
+  if (pm?.sig) extra += `<p class="small">Mientras te recuperas, mídete cada ${ENF.cada} horas. La siguiente toca ${pm.sig.k === KT ? "" : "mañana "}a las ${fHora(pm.sig.h)}</p>`;
   return `<div class="resultado ${e.c === "ok" ? "" : e.c}"><div class="gluc-num"><span class="num">${g.v}<span class="u">mg/dL</span></span><span class="cuando">${MOM[g.m]}</span></div><p style="margin:10px 0 0"><span class="estado ${e.c}"><i></i>${e.t}</span></p>${barraRango(g)}</div>${extra}
    <div class="btns" style="margin-top:12px"><button class="btn main" type="button" id="g-ok">Listo</button>${g.v < 70 ? `<button class="btn" type="button" data-abrir="glucosa">Volver a medir</button>` : ""}</div>`;
 }
@@ -2337,8 +2420,8 @@ const suelta = e => {
 noti.addEventListener("pointerup", suelta); noti.addEventListener("pointercancel", suelta);
 
 // ---------- rutas ----------
-const VISTAS = ["hoy", "patrones", "citas", "mas", "medicinas", "rangos", "pies", "rutina", "zapatos", "aprender", "equipo", "familia", "asistente", "aparatos", "privacidad", "aviso", "terminos", "reembolsos", "cookies", "proveedores"];
-const DE_MAS = ["medicinas", "rangos", "pies", "rutina", "zapatos", "aprender", "equipo", "familia", "asistente", "aparatos", "privacidad", "aviso", "terminos", "reembolsos", "cookies", "proveedores"];
+const VISTAS = ["hoy", "patrones", "citas", "mas", "medicinas", "rangos", "pies", "rutina", "zapatos", "enfermedad", "aprender", "equipo", "familia", "asistente", "aparatos", "privacidad", "aviso", "terminos", "reembolsos", "cookies", "proveedores"];
+const DE_MAS = ["medicinas", "rangos", "pies", "rutina", "zapatos", "enfermedad", "aprender", "equipo", "familia", "asistente", "aparatos", "privacidad", "aviso", "terminos", "reembolsos", "cookies", "proveedores"];
 const ALIAS = { tacto: ["pies", "tacto"] };
 function ir(primera) {
   const h0 = location.hash.replace("#", ""), al = ALIAS[h0], h = al ? al[0] : h0;
@@ -2353,8 +2436,9 @@ function ir(primera) {
   });
   if (v === "rutina") pintarRutina(); else paraReloj();
   if (v === "zapatos") pintarZapatos();
+  if (v === "enfermedad") pintarEnfermedad();
   cerrar();
-  if (!primera) { window.scrollTo(0, 0); const t = document.querySelector(`.view[data-view="${v}"] h1`); t && t.focus({ preventScroll: true }); }
+  if (!primera) { window.scrollTo(0, 0); const t = document.querySelector(`.view[data-view="${v}"] h1`); t && t.focus({ preventScroll: true }); enfocaFoco(); }
 }
 window.addEventListener("hashchange", () => ir(false));
 
@@ -2591,6 +2675,60 @@ function semanaZapatos(rev, dia) {
   return { dias, n: dias.filter(d => d.hecho).length, hoy: hecho(dia) ? r[dia] : null };
 }
 // <<< núcleo de zapatos
+// >>> núcleo de enfermedad: los días que te enfermas, solo cálculos y sin pantalla. Lo prueba herramientas/pruebas/enfermedad.test.mjs.
+// Los números son de la guía de los CDC para los días de enfermedad (2024): medir la glucosa cada 4 horas, e ir a urgencias si sale
+// abajo de 60 mg/dL o si bajas 5 libras (2.3 kg) o más. El plan de tu médico va primero. El líder clínico revisa estos números.
+const ENF = Object.freeze({ cada: 4, glucosa: 60, kg: 2.3, base: 3 });
+// Minutos desde la medianoche de una hora «7:05» o «15:30»; null si no es una hora.
+const enMin = h => { const m = /^(\d{1,2}):(\d{2})$/.exec(typeof h === "string" ? h : ""); return m && +m[1] < 24 && +m[2] < 60 ? +m[1] * 60 + +m[2] : null; };
+const esDia = k => typeof k === "string" && /^\d{4}-\d{2}-\d{2}$/.test(k);
+// Una vez que te enfermaste: { k: día en que empezó, h: hora, fin: día en que te sentiste mejor, o null si sigue }.
+// Solo la última puede seguir abierta.
+function episodioActivo(eps) { const e = Array.isArray(eps) ? eps.at(-1) : null; return e && esDia(e.k) && e.fin == null ? e : null; }
+function diaDeEnfermedad(ep, hoy) { return Math.max(1, diasEntre(ep.k, hoy) + 1); }
+// Tu última glucosa (hasta ahora) y cuándo toca la siguiente: 4 horas después. Sin ninguna, toca ya.
+function proximaMedicion(gluc, ahoraK, ahoraH) {
+  const clave = (k, h) => `${k} ${String(enMin(h) ?? 0).padStart(4, "0")}`, ahora = clave(ahoraK, ahoraH);
+  let ult = null, cu = "";
+  for (const g of Array.isArray(gluc) ? gluc : []) {
+    if (!g || !esDia(g.k) || !Number.isFinite(g.v)) continue;
+    const c = clave(g.k, g.h);
+    if (c <= ahora && c >= cu) { ult = g; cu = c; }
+  }
+  if (!ult) return { ultima: null, sig: null, toca: true };
+  const m = (enMin(ult.h) ?? 0) + ENF.cada * 60, k = m >= 1440 ? diaAntes(ult.k, -1) : ult.k, r = m % 1440;
+  const sig = { k, h: `${Math.floor(r / 60)}:${String(r % 60).padStart(2, "0")}` };
+  return { ultima: ult, sig, toca: ahora >= clave(sig.k, sig.h) };
+}
+// Cuánto bajaste desde que te enfermaste: tu peso del día en que empezó (o de hasta 3 días antes) contra el más reciente.
+function bajaDePeso(peso, ep, hoy) {
+  const p = peso && typeof peso === "object" ? peso : {}, ok = k => Object.prototype.hasOwnProperty.call(p, k) && typeof p[k] === "number" && Number.isFinite(p[k]) && p[k] > 0;
+  let base = null;
+  for (let j = 0; j <= ENF.base && !base; j++) if (ok(diaAntes(ep.k, j))) base = diaAntes(ep.k, j);
+  if (!base) return null;
+  for (let i = 0, n = diasEntre(base, hoy); i < n; i++) {
+    const k = diaAntes(hoy, i);
+    if (ok(k)) return { kg: Math.round((p[base] - p[k]) * 10) / 10, de: base, a: k };
+  }
+  return null;
+}
+// Las veces que te enfermaste dentro de un periodo (para el resumen de tu médico), recortadas a ese periodo.
+function episodiosEn(eps, desde, hasta) {
+  return (Array.isArray(eps) ? eps : []).filter(e => e && esDia(e.k) && e.k <= hasta && (e.fin == null || e.fin >= desde)).map(e => {
+    const a = e.k < desde ? desde : e.k, b = e.fin == null || e.fin > hasta ? hasta : e.fin;
+    return { k: a, fin: b, sigue: e.fin == null, dias: diasEntre(a, b) + 1 };
+  });
+}
+// Lo que se guarda: cada vez con día y hora de inicio y su fin, de la más vieja a la más nueva. Si quedó más de una abierta,
+// cada una termina el día en que empezó la siguiente. Un fin que no es fecha, o que es antes del inicio, cierra ese mismo día.
+function limpiaEnfermedad(x) {
+  const l = (Array.isArray(x) ? x : []).filter(e => e && typeof e === "object" && esDia(e.k))
+    .map(e => ({ k: e.k, h: enMin(e.h) == null ? "" : e.h, fin: e.fin == null ? null : esDia(e.fin) && e.fin >= e.k ? e.fin : e.k }))
+    .sort((a, b) => a.k.localeCompare(b.k) || (enMin(a.h) ?? 0) - (enMin(b.h) ?? 0));
+  l.forEach((e, i) => { if (e.fin == null && i < l.length - 1) e.fin = l[i + 1].k; });
+  return l;
+}
+// <<< núcleo de enfermedad
 // >>> núcleo de dibujos: los dibujos de la rutina (piernas, pies, silla y flechas) y de tus zapatos, con trazos simples. Los colores salen del tema.
 const DIBUJO = (() => {
   const G = Math.PI / 180, r = n => Math.round(n * 10) / 10;
@@ -3206,7 +3344,8 @@ function planHTML(v, conTitulo) {
   if (conTitulo) out += `<p class="plan-t">${baja ? `Tu glucosa está en ${v}: es una baja` : alta ? `Tu glucosa está en ${v}: es una alta` : `Tu glucosa está en ${v}`}</p>`;
   if (baja || alta) out += txt ? `<p class="small" style="margin:0">Plan para ${baja ? "las bajas" : "las altas"} · ${esc(P.medico || "tu médico")}${P.ejemplo ? ". Es un ejemplo: falta que lo firme un médico." : ""}</p><div class="plan-txt">${esc(txt).replace(/\n/g, "<br>")}</div>` : `<p style="margin:0">Tu médico todavía no escribe este plan. Llámale; si empeoras, llama al 911.</p>`;
   else out += `<p style="margin:0">No es una baja ni una alta. Si te sigues sintiendo mal, llama a tu médico.</p>`;
-  return out + `</div><p class="nota-calma">Si vomitas sin parar, no puedes tomar líquidos o te sientes con confusión, llama al 911.</p>`;
+  const enf = baja && v < ENF.glucosa && enfActiva() ? `<p class="nota-calma"><b>Como te enfermaste, con menos de ${ENF.glucosa} ve a urgencias.</b> Primero sigue tu plan para las bajas, y pide que alguien te lleve: no manejes.</p>` : "";
+  return out + `</div>${enf}<p class="nota-calma">Si vomitas sin parar, no puedes tomar líquidos o te sientes con confusión, llama al 911.</p>`;
 }
 FORMS.mal = () => ({ t: "Primero, una revisión rápida", h: `<p>¿Pasa alguna de estas cosas?</p><ul class="lista alarma"><li>No responde o está muy confundida</li><li>Vomita sin parar</li><li>No puede tomar líquidos</li></ul><div class="btns col"><button class="btn" type="button" id="mal-si">Sí, pasa algo de esto</button><button class="btn main" type="button" id="mal-no">No, nada de esto</button></div>` });
 function enlazarEco(tipo) {
@@ -3248,15 +3387,15 @@ function enlazarEco(tipo) {
 }
 function pintarPlan() {
   if (!$("f-plan")) return;
-  $("pl-baja").value = S.plan.baja; $("pl-alta").value = S.plan.alta; $("pl-desde").value = S.plan.desde; $("pl-med").value = S.plan.medico; $("pl-tel").value = S.plan.tel;
+  $("pl-baja").value = S.plan.baja; $("pl-alta").value = S.plan.alta; $("pl-desde").value = S.plan.desde; $("pl-med").value = S.plan.medico; $("pl-tel").value = S.plan.tel; $("pl-enf").value = S.plan.enf || "";
   $("pl-msg").textContent = S.plan.ejemplo ? "Este plan es un ejemplo para la demostración: antes del piloto lo revisa y firma un médico." : `Plan guardado: ${S.plan.medico || "tu médico"}.`;
 }
 $("f-plan").addEventListener("submit", e => {
   e.preventDefault();
   const d = +$("pl-desde").value;
   if (!(d >= 180 && d <= 400)) { $("pl-msg").textContent = "El número de alta va de 180 a 400. Pregúntale a tu médico cuál es el tuyo."; $("pl-desde").focus(); return; }
-  S.plan = { baja: $("pl-baja").value.trim(), alta: $("pl-alta").value.trim(), desde: d, medico: $("pl-med").value.trim(), tel: $("pl-tel").value.trim(), ejemplo: false };
-  pintarPlan(); aviso("Guardamos el plan de tu médico.");
+  S.plan = { baja: $("pl-baja").value.trim(), alta: $("pl-alta").value.trim(), desde: d, medico: $("pl-med").value.trim(), tel: $("pl-tel").value.trim(), enf: $("pl-enf").value.trim(), ejemplo: false };
+  pintarPlan(); pintarEnfermedad(); aviso("Guardamos el plan de tu médico.");
 });
 
 document.addEventListener("click", e => {
@@ -3648,6 +3787,106 @@ $("zap-fondo").addEventListener("click", e => {
     anotaEnCita(dudaZapatos(z.fondo.senales), /pod[oó]log/i, "Todavía no tienes una cita anotada. Cuando la agendes, lleva los zapatos que más usas.");
   }
 });
+// ---------- si te enfermas ----------
+// Un toque para empezar («Me enfermé») y otro para terminar («Ya me siento mejor»). Mientras, Hoy te recuerda medir tu glucosa
+// cada 4 horas y tomar agua, te avisa si tu báscula marca que bajaste mucho y te lleva al plan que escribió tu médico.
+const enfActiva = () => S ? episodioActivo(S.enfermedad) : null;
+const telMedico = () => S.plan?.tel ? `<a class="btn" href="tel:${esc(S.plan.tel.replace(/[^\d+]/g, ""))}">Llamar a tu médico</a>` : "";
+// «7:24 p. m.»: la hora en grande y «p. m.» como unidad.
+const horaGrande = h => { const [n, ...u] = fHora(h).split(" "); return `${n} <i>${u.join(" ")}</i>`; };
+const cuandoFue = (k, h) => `${k === KT ? "hoy" : k === K(dOff(-1)) ? "ayer" : `el ${fCorto(fromK(k))}`}${enMin(h) == null ? "" : ` a las ${fHora(h)}`}`;
+const diaLargo = k => fDia(fromK(k), { day: "numeric", month: "long" });
+const conPunto = t => /\.$/.test(t) ? t : `${t}.`; // «a las 7:10 a. m.» ya trae su punto
+function rangoEnf(e) {
+  if (e.fin == null) return `desde el ${diaLargo(e.k)}`;
+  if (e.fin === e.k) return `el ${diaLargo(e.k)}`;
+  return `del ${e.k.slice(0, 7) === e.fin.slice(0, 7) ? fromK(e.k).getDate() : diaLargo(e.k)} al ${diaLargo(e.fin)}`;
+}
+let enfPintada = "";
+function tarjetaEnf(id) {
+  const ep = enfActiva(); if (!ep) return "";
+  const dia = diaDeEnfermedad(ep, KT), pm = proximaMedicion(S.gluc, KT, hm()), pe = bajaDePeso(S.peso, ep, KT);
+  enfPintada = `${ep.k}|${pm.toca}|${pm.sig?.k}|${pm.sig?.h}`;
+  const gl = !pm.ultima ? `<p class="enf-toca"><b>Mide tu glucosa ahora</b> y después cada ${ENF.cada} horas, aunque salga en tu rango.</p>`
+    : pm.toca ? `<p class="enf-toca"><b>Ya toca medir tu glucosa.</b> La última fue ${conPunto(cuandoFue(pm.ultima.k, pm.ultima.h))}</p>`
+    : `<p class="enf-sig"><span class="etq">Tu siguiente glucosa${pm.sig.k !== KT ? ", mañana" : ""}</span> <span class="cifra">${horaGrande(pm.sig.h)}</span> <span class="small">Cada ${ENF.cada} horas, aunque salga en tu rango.</span></p>`;
+  const urge = pe && pe.kg >= ENF.kg ? `<div class="enf-alerta"><p class="zap-res-etq">Urgencias</p><p><b>Tu báscula marca ${pe.kg} kg menos que cuando te enfermaste.</b> Con ${ENF.kg} kg o más, la guía pide ir a urgencias. Pide que alguien te lleve.</p><div class="btns"><a class="btn" href="tel:911">Llamar al 911</a></div></div>` : "";
+  return `<article class="card enf-card" aria-labelledby="${id}">
+   <p class="rut-etq">Día ${dia} · ${ep.k === KT ? "desde hoy" : `desde el ${fCorto(fromK(ep.k))}`}</p>
+   <div class="cab-icono">${A("medicion")}<h2 id="${id}" tabindex="-1">Mientras te recuperas</h2></div>
+   ${urge}${gl}
+   <ul class="enf-pasos">
+    <li>Toma suficiente agua para no deshidratarte.</li>
+    <li>${S.plan?.enf ? "Sigue el plan de tu médico para estos días." : "No dejes ni cambies tus medicinas por tu cuenta. Si tienes dudas, llama a tu médico."}</li>
+    ${dia >= 2 ? "<li>Si no mejoras, llama a tu médico.</li>" : ""}
+   </ul>
+   <div class="btns"><button class="btn main" type="button" data-abrir="glucosa" id="${id}-gluc">Registrar glucosa</button>${id === "t-enf-hoy" ? `<a class="btn" href="#enfermedad" id="${id}-ver">Ver qué hacer</a>` : ""}<button class="btn lite" type="button" data-enf="fin" id="${id}-fin">Ya me siento mejor</button></div>
+  </article>`;
+}
+function pintarEnfermedad() {
+  if (!S || !$("enf-hoy")) return;
+  const ep = enfActiva(), P = S.plan || {};
+  // Hoy: la tarjeta de estos días arriba, y en «¿Te sientes mal?» el botón para empezar.
+  $("enf-hoy").hidden = !ep; $("enf-hoy").innerHTML = ep ? tarjetaEnf("t-enf-hoy") : "";
+  $("mal-enf").hidden = !!ep; $("mal-enf-n").hidden = !!ep;
+  // La vista Si te enfermas
+  const ult = (S.enfermedad || []).at(-1);
+  $("enf-estado").innerHTML = ep ? tarjetaEnf("t-enf-estado") : `<article class="card enf-card" aria-labelledby="t-enf-estado">
+   <h2 id="t-enf-estado" tabindex="-1">¿Te enfermaste?</h2>
+   <p>Toca «Me enfermé» si tienes gripa, fiebre, vómito o diarrea. Mientras te recuperas, Hoy te recuerda cuándo medir tu glucosa y qué cuidar.</p>
+   <div class="btns"><button class="btn main" type="button" data-enf="empieza">Me enfermé</button></div>
+   ${ult ? `<p class="small">La última vez fue ${rangoEnf(ult)}.</p>` : ""}
+  </article>`;
+  $("enf-plan").innerHTML = `<article class="card" aria-labelledby="t-enf-plan">
+   <h2 id="t-enf-plan">El plan de tu médico para estos días</h2>
+   ${P.enf ? `<div class="plan"><p class="small" style="margin:0">${esc(P.medico || "Tu médico")}${P.ejemplo ? ". Es un ejemplo: falta que lo firme un médico." : ""}</p><div class="plan-txt">${esc(P.enf).replace(/\n/g, "<br>")}</div></div>`
+    : `<p>Tu médico todavía no lo escribe. Pídele que te diga qué hacer con cada medicina, cada cuánto medirte y cuándo llamarle si te enfermas.</p>
+   <div class="btns"><button class="btn" type="button" data-enf="cita">Anotarlo en mi próxima cita</button></div>`}
+   <p class="small pie"><a href="#rangos" data-foco="t-plan">${P.enf ? "Cambiarlo con tu médico" : "Escribirlo con tu médico"}</a></p>
+  </article>`;
+  const pe = ep && bajaDePeso(S.peso, ep, KT), sp = $("enf-peso");
+  sp.hidden = !pe; sp.textContent = pe ? (pe.kg > 0 ? `Tu báscula marca ${pe.kg} kg menos que cuando te enfermaste.` : "Tu báscula no marca que hayas bajado desde que te enfermaste.") : "";
+  $("enf-urg-btns").innerHTML = `<a class="btn main" href="tel:911">Llamar al 911</a>${telMedico()}`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-enf]"); if (!b || !S) return;
+  const que = b.dataset.enf, enHoy = !!b.closest('[data-view="hoy"]');
+  if (que === "cita") return anotaEnCita("¿Me ayuda a escribir mi plan para cuando me enferme? ¿Qué hago con cada medicina esos días?", /endocrin|m[eé]dic|internist|familiar|general/i, "Todavía no tienes una cita anotada. Cuando la agendes, pídele a tu médico tu plan para estos días.");
+  const antes = instantanea(), l = Array.isArray(S.enfermedad) ? S.enfermedad : (S.enfermedad = []);
+  if (que === "empieza" && !enfActiva()) {
+    // Si te sentiste mejor hoy mismo y recaíste, sigue la misma vez.
+    const u = l.at(-1);
+    if (u && u.fin === KT) u.fin = null; else l.push({ k: KT, h: hm(), fin: null });
+    pintarTodo();
+    notifica({ titulo: "Te acompañamos estos días", texto: "Mide tu glucosa cada 4 horas y toma suficiente agua.", deshacer: antes });
+    $(enHoy ? "t-enf-hoy" : "t-enf-estado")?.focus();
+  } else if (que === "fin") {
+    const ep = enfActiva(); if (!ep) return;
+    ep.fin = KT < ep.k ? ep.k : KT; pintarTodo();
+    notifica({ titulo: "Qué bueno que ya te sientes mejor", texto: "Guardamos estos días para el resumen de tu médico.", deshacer: antes });
+    const h = $(enHoy ? "t-mal" : "t-enf-estado"); if (h) { h.setAttribute("tabindex", "-1"); h.focus(); }
+  }
+});
+// Llevar a una parte de otra vista (por ejemplo, al plan de tu médico en Tus rangos).
+let irFoco = null;
+document.addEventListener("click", e => { const a = e.target.closest("a[data-foco]"); if (a) irFoco = a.dataset.foco; });
+function enfocaFoco() {
+  const f = irFoco && $(irFoco); irFoco = null;
+  if (!f || f.closest("[hidden]")) return;
+  f.setAttribute("tabindex", "-1"); f.focus({ preventScroll: true }); f.scrollIntoView({ block: "start" });
+}
+// La hora de tu siguiente glucosa cambia sola con el reloj: cada minuto, y al volver a la app, se revisa si ya toca.
+// Si cambió, la tarjeta se vuelve a pintar y lo que tenías enfocado sigue enfocado.
+function refrescaEnf() {
+  const ep = enfActiva(); if (!ep || document.hidden) return;
+  const pm = proximaMedicion(S.gluc, KT, hm());
+  if (`${ep.k}|${pm.toca}|${pm.sig?.k}|${pm.sig?.h}` === enfPintada) return;
+  const a = document.activeElement, id = a?.closest("#enf-hoy, #enf-estado") ? a.id : "";
+  pintarEnfermedad();
+  if (id) $(id)?.focus({ preventScroll: true });
+}
+setInterval(refrescaEnf, 60000);
+document.addEventListener("visibilitychange", refrescaEnf);
 // ---------- interfaz: confirmación, avisos con campana y esqueletos de imágenes ----------
 function confirmar(titulo, texto, si) {
   const d = $("confirma");
@@ -3700,11 +3939,12 @@ function purgar(s, meses, hoy = T0) {
   ["tomas", "chequeo", "animo", "pies", "peso", "balanceo", "camina", "menos"].forEach(c => { for (const k in s[c] || {}) if (k < corte) { delete s[c][k]; n++; } });
   if (Array.isArray(s.rutina?.ses)) { const a = s.rutina.ses.length; s.rutina.ses = s.rutina.ses.filter(x => !x.k || x.k >= corte); n += a - s.rutina.ses.length; }
   if (s.zapatos) { for (const k in s.zapatos.rev || {}) if (k < corte) { delete s.zapatos.rev[k]; n++; } if (s.zapatos.fondo?.k < corte) { s.zapatos.fondo = null; n++; } }
+  if (Array.isArray(s.enfermedad)) { const a = s.enfermedad.length; s.enfermedad = s.enfermedad.filter(e => !e?.k || (e.fin ?? e.k) >= corte); n += a - s.enfermedad.length; }
   return n;
 }
 function vacio() {
   const s = muestra();
-  Object.assign(s, { modo: "real", nombre: "", gluc: [], meds: [], tomas: {}, antojos: [], animo: {}, chequeo: {}, pies: {}, citas: [], peso: {}, balanceo: {}, camina: {}, menos: {}, rutina: { ok: null, niv: {}, ses: [] }, zapatos: { rev: {}, indicado: false, fondo: null }, presion: [], mal: [], familia: [], notis: [], consent: [], tacto: [], recWA: { on: false, nombre: false } });
+  Object.assign(s, { modo: "real", nombre: "", gluc: [], meds: [], tomas: {}, antojos: [], animo: {}, chequeo: {}, pies: {}, citas: [], peso: {}, balanceo: {}, camina: {}, menos: {}, rutina: { ok: null, niv: {}, ses: [] }, zapatos: { rev: {}, indicado: false, fondo: null }, enfermedad: [], presion: [], mal: [], familia: [], notis: [], consent: [], tacto: [], recWA: { on: false, nombre: false } });
   return s;
 }
 function pintarNombre() {
@@ -3834,7 +4074,7 @@ $("pv-subir").addEventListener("change", async () => {
   const obj = x => !!x && typeof x === "object" && !Array.isArray(x);
   const etiquetas = x => typeof x === "string" ? /<[a-z!\/]/i.test(x) : x && typeof x === "object" ? Object.values(x).some(etiquetas) : false;
   const bien = obj(d) && d.v === 5 && d.modo === "real" && typeof d.nombre === "string" && obj(d.privacidad) && obj(d.plan) && obj(d.metas)
-    && ["gluc", "meds", "antojos", "citas", "presion", "consent"].every(k => Array.isArray(d[k])) && ["tomas", "animo", "chequeo", "pies", "peso", "camina"].every(k => obj(d[k])) && (d.menos === undefined || obj(d.menos)) && (d.tacto === undefined || Array.isArray(d.tacto)) && (d.rutina === undefined || obj(d.rutina)) && (d.zapatos === undefined || obj(d.zapatos)) && !etiquetas(d);
+    && ["gluc", "meds", "antojos", "citas", "presion", "consent"].every(k => Array.isArray(d[k])) && ["tomas", "animo", "chequeo", "pies", "peso", "camina"].every(k => obj(d[k])) && (d.menos === undefined || obj(d.menos)) && (d.tacto === undefined || Array.isArray(d.tacto)) && (d.rutina === undefined || obj(d.rutina)) && (d.zapatos === undefined || obj(d.zapatos)) && (d.enfermedad === undefined || Array.isArray(d.enfermedad)) && (d.plan.enf === undefined || typeof d.plan.enf === "string") && !etiquetas(d);
   if (!bien) return no();
   // Cada campo con su forma: fechas, horas, números e identificadores. Así nada de la copia puede colarse como código.
   const fecha = x => typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x), hora = x => x === undefined || x === "" || (typeof x === "string" && /^\d{1,2}:\d{2}$/.test(x));
@@ -3844,7 +4084,8 @@ $("pv-subir").addEventListener("change", async () => {
     && ["notis", "mal", "familia", "tacto"].every(k => lista(d[k])) && (d.notis || []).every(n => n?.ir === undefined || /^#[a-z-]{1,30}$/.test(n.ir))
     && (!d.rutina || ((d.rutina.ok == null || fecha(d.rutina.ok)) && lista(d.rutina.ses) && (d.rutina.ses || []).every(x => fecha(x?.k) && hora(x.h) && lista(x.hechos) && (x.hechos || []).every(ident))))
     && (!d.zapatos || ((d.zapatos.rev === undefined || (obj(d.zapatos.rev) && Object.entries(d.zapatos.rev).every(([k, h]) => fecha(k) && typeof h === "string" && hora(h))))
-      && (d.zapatos.fondo == null || (obj(d.zapatos.fondo) && fecha(d.zapatos.fondo.k) && lista(d.zapatos.fondo.senales) && (d.zapatos.fondo.senales || []).every(ident)))));
+      && (d.zapatos.fondo == null || (obj(d.zapatos.fondo) && fecha(d.zapatos.fondo.k) && lista(d.zapatos.fondo.senales) && (d.zapatos.fondo.senales || []).every(ident)))))
+    && (d.enfermedad || []).every(e => obj(e) && fecha(e.k) && hora(e.h) && (e.fin == null || fecha(e.fin)));
   if (!forma) return no();
   confirmar("¿Recuperar esta copia?", `Es de ${d.nombre}. Reemplaza lo que hay ahora en este teléfono.`, "Sí, recuperar").then(ok => {
     if (!ok) return;
@@ -4348,6 +4589,9 @@ function normaliza() {
   const za = esObj(S.zapatos) ? S.zapatos : {};
   S.zapatos = { rev: Object.fromEntries(Object.entries(esObj(za.rev) ? za.rev : {}).filter(([k, h]) => esFecha(k) && typeof h === "string" && /^\d{1,2}:\d{2}$/.test(h))),
     indicado: za.indicado === true, fondo: esObj(za.fondo) && esFecha(String(za.fondo.k)) ? { k: za.fondo.k, senales: senalesDe((Array.isArray(za.fondo.senales) ? za.fondo.senales : []).filter(esSenal)) } : null };
+  // Los días que te enfermaste: cada vez con su inicio y su fin, y solo la última abierta. El plan de tu médico para estos días es texto.
+  S.enfermedad = limpiaEnfermedad(S.enfermedad);
+  if (esObj(S.plan) && typeof S.plan.enf !== "string") S.plan.enf = "";
   S.tacto = Array.isArray(S.tacto) ? S.tacto.filter(t => t && /^\d{4}-\d{2}-\d{2}$/.test(t.k) && Array.isArray(t.no)).map(t => ({ k: t.k, h: String(t.h || "").slice(0, 5), no: [...new Set(t.no.filter(x => SITIOS.includes(x)))] })) : [];
   S.recWA = { on: !!S.recWA?.on, nombre: !!S.recWA?.nombre };
   S.lectura = { vel: [0, 1, 2].includes(S.lectura?.vel) ? S.lectura.vel : 0 };
@@ -4492,7 +4736,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && lector.act
 addEventListener("pagehide", () => lector.para());
 $("bienvenida").addEventListener("close", () => { if (lector.raiz()?.closest("dialog")) lector.para(); });
 // ---------- arranque ----------
-function pintarTodo() { pintarNombre(); pintarPrivacidad(); pintarHoy(); pintarPatrones(); pintarCitas(); pintarMeds(); pintarRangos(); pintarHuella(); pintarSeguir(); pintarFamilia(); pintarAparatos(); pintarAsistente(); pintarRecWA(); pintarTacto(false); pintarRutina(); pintarZapatos(); guardar(); }
+function pintarTodo() { pintarNombre(); pintarPrivacidad(); pintarHoy(); pintarPatrones(); pintarCitas(); pintarMeds(); pintarRangos(); pintarHuella(); pintarSeguir(); pintarFamilia(); pintarAparatos(); pintarAsistente(); pintarRecWA(); pintarTacto(false); pintarRutina(); pintarZapatos(); pintarEnfermedad(); guardar(); }
 // Al terminar de abrir, se quita el esqueleto (aunque algo falle).
 function start(data) { try { arranca(data); } finally { window.__ps?.listo?.(); } }
 function arranca(data) {
