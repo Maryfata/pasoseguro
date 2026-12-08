@@ -1,6 +1,6 @@
 # PasoSeguro
 
-Acompañante para personas con diabetes tipo 2: glucosa, pastillas, pies, citas, familia y WhatsApp.
+Acompañante para personas con diabetes: glucosa, pastillas, pies, citas, familia y WhatsApp.
 
 - Página: https://maryfata.github.io/pasoseguro/
 - App: https://maryfata.github.io/pasoseguro/app/
