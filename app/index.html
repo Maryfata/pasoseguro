@@ -7,7 +7,7 @@
 <meta name="description" content="Tu glucosa, tus pastillas, tus pies, tus citas y tu familia en uno o dos toques. Se instala en tu teléfono y abre sin internet.">
 <meta name="referrer" content="no-referrer">
 <!-- Política de seguridad: solo corren los scripts de esta página. Si cambias el código de un script de esta página, corre «node herramientas/csp.mjs» para actualizar los sha256. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8a1vADAmXOfwEehRvGNDt1t4ZfMpWxAHpTJohwshyvI=' 'sha256-5iu33jn4Seb7xGWFgoW5I2sMDO/uHQ85HuEl85X0n3I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8a1vADAmXOfwEehRvGNDt1t4ZfMpWxAHpTJohwshyvI=' 'sha256-ELsiK4yS+ip+ukBaI51cLYdJTgcJxCaRyH9iwSOor/A='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22 width=%22256%22 height=%22256%22%3E%3Ctitle%3EPasoSeguro%3C/title%3E%3Cg transform=%22translate%28-26.24 -27.75%29 scale%281.205%29%22%3E%3Cpath fill=%22%232B2F8F%22 fill-rule=%22evenodd%22 d=%22M164 23 C188 23 205 49 205 79 C205 111 200.67 133.51 195 165 C192.34 179.76 184.5 193 172 193 C161 193 152 179 152 163 C152 149 157 137 157 123 C157 103 139 91 139 71 C139 45 149 23 164 23Z M145 69 A17 17 0 1 0 179 69 A17 17 0 1 0 145 69Z%22/%3E%3Cpath fill=%22%232B2F8F%22 d=%22M92 57 C68 57 51 83 51 113 C51 145 55.33 167.51 61 199 C63.66 213.76 71.5 227 84 227 C95 227 104 213 104 197 C104 183 99 171 99 157 C99 137 117 125 117 105 C117 79 107 57 92 57Z%22/%3E%3Cpath fill=%22%23F26B2A%22 d=%22M145 69 A17 17 0 1 1 179 69 A17 17 0 1 1 145 69Z%22/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
 <meta name="theme-color" content="#F1EFE8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13152A" media="(prefers-color-scheme: dark)">
@@ -302,6 +302,30 @@ tr.warm .dif{color:var(--warmink)}
 .res-pies.alerta{background:var(--warmsoft)}
 .res-pies .num{font-size:44px;font-weight:600;line-height:1}
 .res-pies .que{font-size:18px;font-weight:700;margin:8px 0 4px}
+.lect input[aria-invalid=true]{outline:2px dashed var(--brand);outline-offset:2px}
+.marca-pie{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.marca-pie[hidden]{display:none}
+/* después del aviso tibio: el mismo punto, día por día */
+.seguir{margin-bottom:16px}
+.seguir-etq{font:500 12.5px Lexend,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.seguir.alerta .seguir-etq{color:var(--warmink)}
+.seguir.alerta .seguir-etq::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--warm);margin-right:8px;vertical-align:1px}
+.seguir-dias{list-style:none;margin:14px 0 6px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.seguir-dias[hidden]{display:none}
+.seguir-dias li{display:grid;gap:2px;padding:8px 14px;border-radius:14px;background:var(--soft);min-width:7em}
+.seguir-dias li>span{font:500 12.5px Lexend,sans-serif;color:var(--muted)}
+.seguir-dias b{font-size:16px;font-weight:600}
+.seguir-dias .num{font-size:22px}
+.seguir-dias .num .u{color:var(--calm);font-size:14px}
+.seguir-dias li.tibio{background:var(--warmsoft)}
+.seguir-dias li.parejo{background:var(--calmsoft)}
+.seguir-dias li.sigue,.seguir-dias li.sin{background:none;box-shadow:inset 0 0 0 1.5px var(--line)}
+.seguir-pasos{margin:12px 0 0;padding-left:24px;display:grid;gap:14px}
+.seguir-pasos:empty{display:none}
+.seguir-pasos .btns{margin-top:10px}
+.seguir-por{margin-top:18px;border-top:1px solid var(--line);padding-top:6px}
+.seguir-por summary{cursor:pointer;font:500 15.5px Lexend,sans-serif;color:var(--brand);min-height:44px;display:flex;align-items:center}
+.seguir-por p{margin-top:8px}
 .carrusel{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;scrollbar-width:none}
 .carrusel::-webkit-scrollbar{display:none}
 .slide{flex:0 0 100%;scroll-snap-align:start;display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:24px;align-items:center;background:var(--surface);border-radius:var(--r);padding:22px}
@@ -1032,6 +1056,24 @@ html{scroll-padding-top:76px}
   <button type="button" data-tab="bascula" aria-pressed="false">Tu báscula</button>
  </div>
  <div class="panel" data-panel="medir">
+  <article class="card seguir" id="seguir" aria-labelledby="t-seguir" hidden>
+   <p class="seguir-etq" id="seguir-etq"></p>
+   <h2 id="t-seguir">Tu punto tibio</h2>
+   <p id="seguir-donde"></p>
+   <ol class="seguir-dias" id="seguir-dias" aria-label="Ese punto, día por día"></ol>
+   <ol class="seguir-pasos" id="seguir-pasos"></ol>
+   <details class="seguir-por"><summary>Por qué estos pasos</summary>
+    <p>Un punto tibio puede ser una inflamación que todavía no se ve. La guía internacional de pie diabético (IWGDF 2023) recomienda comparar el mismo punto de los dos pies: si pasa de 2.2 °C dos días seguidos, toca caminar menos y consultar.</p>
+    <p>Los pasos son los del ensayo DIATEMP, con personas que ya habían tenido una herida en el pie: caminar la mitad o menos hasta que baje y avisar al podólogo, e ir ese mismo día si pasa de 4 °C o no baja en 2 días. En todo el ensayo la diferencia no alcanzó a ser clara. Se vio en quienes sí caminaron menos: solo 29% lo logró, y en ese grupo la herida volvió 66% menos veces, aunque eran pocas personas (24).</p>
+    <p>Al juntar 5 ensayos con 772 personas, medir en casa bajó a la mitad el riesgo de una herida en el pie, con certeza baja.</p>
+    <p class="small">La app solo resta números y te recuerda los pasos. Quien revisa tus pies es tu podólogo.</p>
+    <ol class="fuentes">
+     <li>Bus, S. A., Sacco, I. C. N., Monteiro-Soares, M., Raspovic, A., Paton, J., Rasmussen, A., Lavery, L. A., &amp; van Netten, J. J. (2024). Guidelines on the prevention of foot ulcers in persons with diabetes (IWGDF 2023 update). <i>Diabetes/Metabolism Research and Reviews, 40</i>(3), e3651. <a href="https://doi.org/10.1002/dmrr.3651">https://doi.org/10.1002/dmrr.3651</a></li>
+     <li>Bus, S. A., aan de Stegge, W. B., van Baal, J. G., Busch-Westbroek, T. E., Nollet, F., &amp; van Netten, J. J. (2021). Effectiveness of at-home skin temperature monitoring in reducing the incidence of foot ulcer recurrence in people with diabetes: A multicenter randomized controlled trial (DIATEMP). <i>BMJ Open Diabetes Research &amp; Care, 9</i>(1), e002392. <a href="https://doi.org/10.1136/bmjdrc-2021-002392">https://doi.org/10.1136/bmjdrc-2021-002392</a></li>
+     <li>Golledge, J., Fernando, M. E., Alahakoon, C., Lazzarini, P. A., aan de Stegge, W. B., van Netten, J. J., &amp; Bus, S. A. (2022). Efficacy of at home monitoring of foot temperature for risk reduction of diabetes-related foot ulcer: A meta-analysis. <i>Diabetes/Metabolism Research and Reviews, 38</i>(6), e3549. <a href="https://doi.org/10.1002/dmrr.3549">https://doi.org/10.1002/dmrr.3549</a></li>
+    </ol>
+   </details>
+  </article>
   <article class="card huella" aria-labelledby="t-huella">
    <div class="huella-cab"><div><h2 id="t-huella">Tu báscula hoy</h2><p class="small" id="hu-estado"></p></div><span class="hu-luces" id="hu-luces" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
    <div class="cifras" id="hu-cifras"></div>
@@ -1047,9 +1089,9 @@ html{scroll-padding-top:76px}
     <div>
      <div class="scroll"><table class="lect" aria-label="Lecturas de hoy"><thead><tr><th>Punto</th><th>Derecho</th><th>Izquierdo</th><th>Dif. °C</th></tr></thead><tbody id="filas"></tbody></table></div>
      <div class="grupo" style="margin:14px 0 0">
-      <label class="lleva-l" style="display:flex;gap:12px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="ayer"> Ayer ese mismo punto también pasó de 2.2 °C</label>
-      <label style="display:flex;gap:12px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="nobaja"> Ya llevo 2 días caminando menos y no baja</label>
-      <label style="display:flex;gap:12px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="piel"> Veo herida, ampolla, pus, piel roja e hinchada, mal olor o un dedo morado o negro</label>
+      <label class="lleva-l marca-pie" id="ayer-l" hidden><input type="checkbox" id="ayer"> Ayer, sin la app, ese mismo punto también pasó de 2.2 °C</label>
+      <label class="marca-pie" id="nobaja-l" hidden><input type="checkbox" id="nobaja"> Ya llevo 2 días caminando menos y no baja</label>
+      <label class="marca-pie"><input type="checkbox" id="piel"> Veo herida, ampolla, pus, piel roja e hinchada, mal olor o un dedo morado o negro</label>
      </div>
      <div class="res-pies" id="res" aria-live="polite">
       <div class="small" id="res-et">Diferencia mayor de hoy</div>
@@ -1517,6 +1559,7 @@ function muestra() {
   s.avisosFam = { semanal: true, tibio: true, mal: true, pastillas: false };
   s.recordar = { a1c: true, rinon: false, ojos: true, pies: true, dientes: false, vacunas: false, presion: false };
   s.camina = {}; [3, 4, 7, 9, 12].forEach(i => s.camina[k(i)] = 15);
+  s.menos = {};
   s.presion = [{ k: k(6), s: 128, d: 82 }];
   s.tacto = [{ k: K(dOff(-41)), h: "18:20", no: ["i5"] }];
   s.recWA = { on: false, nombre: false }; s.lectura = { vel: 0 };
@@ -1595,8 +1638,10 @@ function pintarHoy() {
   const pHoy = S.pies[KT], aviso = !!(pHoy && pHoy.max > 2.2), izq = aviso && pHoy.lado === "izquierdo";
   $("hoy-arte").src = aviso ? (izq ? "img/hoy-plantas-aviso-izq.webp" : "img/hoy-plantas-aviso.webp") : "img/hoy-plantas.webp";
   $("hoy-arte").alt = aviso ? `Tus plantas, con un punto tibio en el pie ${izq ? "izquierdo" : "derecho"}` : "";
-  $("hoy-aviso").hidden = !aviso;
+  const seg = seguimientoHoy(), pendiente = !aviso && seg?.pendiente;
+  $("hoy-aviso").hidden = !(aviso || pendiente);
   if (aviso) $("hoy-aviso").innerHTML = `Hoy un punto de tu pie ${izq ? "izquierdo" : "derecho"} salió ${r1(pHoy.max)} °C más tibio. <a href="#pies">Mira qué hacer</a>`;
+  else if (pendiente) $("hoy-aviso").innerHTML = `${seg.dia === K(dOff(-1)) ? "Ayer" : "Antier"} un punto de tu pie ${seg.lado || "derecho"} salió ${r1(seg.dif)} °C más tibio. Hoy vuelve a medirlo. <a href="#pies">Mira qué hacer</a>`;
   const map = { glucosa: "r-glucosa", animo: "r-animo", chequeo: "r-chequeo", pies: "r-pies" };
   Object.entries(map).forEach(([id, el]) => $(el).classList.toggle("hecho", items.find(i => i.id === id).hecho));
   $("r-antojo").classList.toggle("hecho", S.antojos.some(a => a.k === KT));
@@ -1662,8 +1707,8 @@ function pistas() {
   const a7 = ultimos(7).map(k => S.gluc.find(g => g.k === k && g.m === "ayunas")).filter(Boolean);
   const ok = a7.filter(g => estadoGluc(g).c === "ok").length;
   out.push({ ic: "glucometro", c: ok >= a7.length * 0.7 ? "Para que tus mañanas sigan así, cena a la misma hora y un poco más ligero." : "Prueba cenar más temprano y más ligero. Mañana mide tu glucosa en ayunas y compara.", t: `${ok} de tus últimas ${a7.length} mañanas, tu glucosa en ayunas salió en tu rango.` });
-  const tibio = ultimos(7).find(k => S.pies[k] && S.pies[k].max > 2.2);
-  if (tibio) out.push({ ic: "plantilla", c: "Antes de ponerte los zapatos, revisa que no tengan piedritas ni costuras que lastimen.", t: `El ${fCorto(fromK(tibio))} un punto de tu pie salió tibio. Al día siguiente bajó, y desde entonces tus pies van parejos.` });
+  const sem = ultimos(7), tibio = sem.filter(k => S.pies[k] && S.pies[k].max > REGLA.tibio).at(-1), luego = tibio ? sem.filter(k => k > tibio && S.pies[k]) : [];
+  if (luego.length && luego.every(k => !(S.pies[k].max > REGLA.tibio))) out.push({ ic: "plantilla", c: "Antes de ponerte los zapatos, revisa que no tengan piedritas ni costuras que lastimen.", t: `El ${fCorto(fromK(tibio))} un punto de tu pie salió tibio. ${luego[0] === diaAntes(tibio, -1) ? "Al día siguiente" : "Después"} bajó, y desde entonces tus pies van parejos.` });
   return out;
 }
 let iPista = 0;
@@ -2152,6 +2197,85 @@ function ir(primera) {
 window.addEventListener("hashchange", () => ir(false));
 
 // ---------- pies ----------
+// >>> núcleo de pies: solo cálculos, sin pantalla. Lo prueba herramientas/pruebas/pies.test.mjs en cada cambio.
+// La regla es la de la guía IWGDF 2023 y el ensayo DIATEMP: un punto es tibio si el mismo punto de los dos pies tiene más de
+// 2.2 °C de diferencia. Si sale tibio en dos mediciones seguidas (dentro de 72 horas), toca caminar la mitad o menos y avisar al
+// podólogo. Si pasa de 4 °C, o no baja en 2 días, al podólogo ese mismo día. El líder clínico revisa estos números.
+const REGLA = Object.freeze({ tibio: 2.2, fuerte: 4, repetir: 6, min: 15, max: 40, hueco: 2 });
+const diaAntes = (k, n) => { const [a, m, d] = k.split("-").map(Number); return new Date(Date.UTC(a, m - 1, d - n)).toISOString().slice(0, 10); };
+const diasEntre = (a, b) => { const t = k => { const [x, y, z] = k.split("-").map(Number); return Date.UTC(x, y - 1, z); }; return Math.round((t(b) - t(a)) / 864e5); };
+const lecturaValida = v => typeof v === "number" && Number.isFinite(v) && v >= REGLA.min && v <= REGLA.max;
+// La diferencia de un par se redondea a una décima antes de compararla, como la lee el termómetro.
+// Pendiente con el líder clínico: si la báscula lee más decimales, ¿la regla va sobre la lectura completa o la redondeada?
+const difPar = (a, b) => Math.round(Math.abs(a - b) * 10) / 10;
+// Compara los 6 pares. Una lectura fuera de 15 a 40 °C no cuenta: casi siempre es un número mal escrito, como 334 por 33.4.
+function comparaPies(d, i) {
+  const puntos = [], fuera = [];
+  let max = -1, kmax = -1, lado = "", faltan = 0;
+  for (let k = 0; k < 6; k++) {
+    const a = d?.[k] ?? null, b = i?.[k] ?? null;
+    if (a !== null && !lecturaValida(a)) fuera.push({ k, pie: "derecho", v: a });
+    if (b !== null && !lecturaValida(b)) fuera.push({ k, pie: "izquierdo", v: b });
+    if (!lecturaValida(a) || !lecturaValida(b)) { puntos.push({ k, dif: null, lado: "" }); faltan++; continue; }
+    const dif = difPar(a, b), l = a > b ? "derecho" : b > a ? "izquierdo" : "";
+    puntos.push({ k, dif, lado: l });
+    if (dif > max) { max = dif; kmax = k; lado = l; }
+  }
+  // Más de 6 °C casi siempre es un error al medir: se pide repetir antes de mandar al podólogo.
+  return { puntos, max, kmax, lado, faltan, fuera, repetir: puntos.filter(p => p.dif !== null && p.dif > REGLA.repetir).map(p => p.k) };
+}
+// ¿Ese día salió tibio el punto k? true o false, o null si no se sabe (antes la app solo guardaba el punto más tibio del día).
+function tibioEn(e, k) {
+  if (!e) return null;
+  if (Array.isArray(e.d) && Array.isArray(e.i)) { const a = e.d[k], b = e.i[k]; return lecturaValida(a) && lecturaValida(b) ? difPar(a, b) > REGLA.tibio : null; }
+  if (!(e.max > REGLA.tibio)) return false;
+  return e.punto === k ? true : null;
+}
+// La diferencia y el pie más tibio del punto k ese día, para mostrarlos.
+function parEn(e, k) {
+  if (!e) return null;
+  if (Array.isArray(e.d) && Array.isArray(e.i)) { const a = e.d[k], b = e.i[k]; return lecturaValida(a) && lecturaValida(b) ? { dif: difPar(a, b), lado: a > b ? "derecho" : b > a ? "izquierdo" : "" } : null; }
+  return e.punto === k ? { dif: e.max, lado: e.lado || "" } : null;
+}
+// La medición anterior a «dia», si es de los 2 días anteriores (dentro de 72 horas).
+function previaDe(pies, dia) { for (let j = 1; j <= REGLA.hueco; j++) { const x = diaAntes(dia, j); if (pies?.[x]) return x; } return null; }
+// Las mediciones seguidas en que salió tibio el punto k, de la más vieja a «dia». Si la app no tiene la medición anterior
+// y marcaste a mano que ayer ese mismo punto también salió tibio (e.ayer), ayer cuenta.
+function rachaDe(pies, dia, e, k) {
+  const dias = [dia];
+  for (let x = dia, cur = e; ;) {
+    const p = previaDe(pies, x);
+    if (!p) { if (cur?.ayer === true && cur.punto === k) dias.unshift(diaAntes(x, 1)); return dias; }
+    if (tibioEn(pies[p], k) !== true) return dias;
+    dias.unshift(p); x = p; cur = pies[p];
+  }
+}
+// Qué hacer con la medición de un día. e: la medición (guardada o la que está en pantalla); pies: lo guardado; menos: los días
+// que caminaste menos; extra: lo que marcas a mano (piel, ayer, nobaja). Del más urgente al más tranquilo, el nivel es:
+// piel, vacio, hoy (ve con tu podólogo hoy mismo), camina (la mitad o menos y avisa), mide (confirma y mide mañana) o parejo.
+function guiaPies(e, pies, menos, dia, extra = {}) {
+  const previa = previaDe(pies, dia), base = { nivel: "parejo", k: -1, lado: "", dif: -1, dias: [], menos: 0, previa, bajo: null };
+  if (extra.piel) return { ...base, nivel: "piel", k: e?.punto ?? -1, lado: e?.lado || "", dif: e?.max ?? -1 };
+  if (!e || !(e.punto >= 0)) return { ...base, nivel: "vacio" };
+  const tibios = [], conAyer = { ...e, ayer: e.ayer === true || (!!extra.ayer && !previa) };
+  for (let k = 0; k < 6; k++) if (tibioEn(e, k) === true) { const par = parEn(e, k); tibios.push({ k, dias: rachaDe(pies, dia, conAyer, k), dif: par.dif, lado: par.lado }); }
+  if (!tibios.length) {
+    // ¿Bajó? El punto que salió tibio en la medición anterior hoy salió parejo.
+    const ant = previa && pies[previa];
+    if (ant) for (let k = 0; k < 6; k++) if (tibioEn(ant, k) === true && tibioEn(e, k) === false) { base.bajo = { k, dif: parEn(e, k)?.dif ?? e.max, antes: parEn(ant, k)?.dif ?? null }; break; }
+    return { ...base, k: e.punto, lado: e.lado || "", dif: e.max };
+  }
+  // Manda el punto de más de 4 °C, si lo hay; si no, el que lleva más mediciones tibio, y luego el más tibio.
+  tibios.sort((a, b) => (b.dif > REGLA.fuerte) - (a.dif > REGLA.fuerte) || b.dias.length - a.dias.length || b.dif - a.dif);
+  const t = tibios[0], n = t.dias.length;
+  let m = 0;
+  for (let x = t.dias[0]; x < dia; x = diaAntes(x, -1)) if (menos?.[x]) m++;
+  // No bajó: 2 días o más desde que se confirmó, 2 días caminando menos, o lo marcas tú.
+  const noBaja = n >= 2 && (diasEntre(t.dias[1], dia) >= 2 || m >= 2 || !!extra.nobaja);
+  const nivel = e.max > REGLA.fuerte || noBaja ? "hoy" : n >= 2 ? "camina" : "mide";
+  return { ...base, nivel, k: t.k, lado: t.lado, dif: t.dif, dias: t.dias, menos: m };
+}
+// <<< núcleo de pies
 const NOMBRES = ["Dedo gordo", "Bajo el dedo gordo", "Centro de la bola", "Bajo el dedo chiquito", "Medio pie", "Talón"];
 const LARGOS = ["dedo gordo", "bola bajo el dedo gordo", "centro de la bola", "bola bajo el dedo chiquito", "el medio pie, por la orilla de afuera", "talón"];
 const EJEMPLO = { d: [30.2, 31.6, 31.9, 31.2, 31.6, 29.8], i: [30.6, 31.4, 31.5, 31.0, 31.9, 29.5] };
@@ -2161,31 +2285,56 @@ function marcar(k) {
   qsa(".pt").forEach(p => p.classList.toggle("sel", +p.dataset.k === k));
   qsa("#filas tr").forEach((r, j) => r.classList.toggle("sel", j === k));
 }
-let ultimoPies = { max: -1, kmax: -1 };
+let ultimoPies = { max: -1, kmax: -1, lado: "", d: [], i: [], fuera: [], repetir: [], faltan: 6, guia: null, extra: {} };
+const lecturasPies = () => { const d = [], i = []; for (let k = 0; k < 6; k++) { d.push(leer("pd" + k)); i.push(leer("pi" + k)); } return { d, i }; };
+const QUE_PIES = {
+  piel: () => "Busca atención hoy, sin esperar al termómetro.",
+  vacio: () => "Escribe tus 12 lecturas para comparar cada par.",
+  hoy: () => "Ve con tu podólogo hoy mismo.",
+  camina: () => "Camina la mitad o menos hasta que baje, y avísale a tu podólogo.",
+  mide: () => "Vuelve a medir ese punto para confirmar. Mañana mides otra vez.",
+  parejo: f => (f ? `Te faltan ${f} ${f === 1 ? "punto" : "puntos"}. ` : "") + "Ninguna diferencia pasa de 2.2 °C. Mide igual mañana."
+};
+// Un número mal escrito no da un aviso: se pide corregirlo, con la lectura que quizá quisiste escribir.
+function queFuera(f) {
+  const quiza = [f.v / 10, f.v * 10].find(lecturaValida);
+  return `Revisa el punto ${f.k + 1} del pie ${f.pie}: escribiste ${String(f.v)} y una lectura del pie va de 15 a 40\u00a0°C.${quiza ? ` ¿Querías escribir ${r1(quiza)}?` : ""}`;
+}
 function calcularPies() {
-  let max = -1, kmax = -1, lado = "", faltan = 0;
-  for (let k = 0; k < 6; k++) {
-    const d = leer("pd" + k), i = leer("pi" + k); let warm = false;
-    if (d === null || i === null) { faltan++; $("px" + k).textContent = "–"; }
-    else { const x = Math.round(Math.abs(d - i) * 10) / 10; $("px" + k).textContent = x.toFixed(1); warm = x > 2.2; if (x > max) { max = x; kmax = k; lado = d > i ? "derecho" : i > d ? "izquierdo" : ""; } }
+  const { d, i } = lecturasPies(), c = comparaPies(d, i), pies = S?.pies || {}, previa = previaDe(pies, KT);
+  c.puntos.forEach(({ k, dif, lado }) => {
+    const warm = dif !== null && dif > REGLA.tibio;
+    $("px" + k).textContent = dif === null ? "–" : dif.toFixed(1);
     $("pf" + k).classList.toggle("warm", warm);
-    qsa(`.pt[data-k="${k}"]`).forEach(p => { const isD = p.dataset.lado === "d"; p.classList.toggle("warm", warm && ((isD && d > i) || (!isD && i > d))); });
-  }
-  const piel = $("piel").checked, ayer = $("ayer").checked, nobaja = $("nobaja").checked;
-  let que = "", alerta = false;
-  if (piel) { que = "Busca atención hoy, sin esperar al termómetro."; alerta = true; }
-  else if (faltan === 6) que = "Escribe tus 12 lecturas para comparar cada par.";
-  else if (max > 4 || (max > 2.2 && ayer && nobaja)) { que = "Ve con tu podólogo hoy mismo."; alerta = true; }
-  else if (max > 2.2 && ayer) { que = "Camina la mitad o menos hasta que baje, y avísanos: tu podólogo te llama."; alerta = true; }
-  else if (max > 2.2) { que = "Vuelve a medir ese punto y avísanos. Mañana mides otra vez."; alerta = true; }
-  else que = (faltan ? `Te faltan ${faltan} ${faltan === 1 ? "punto" : "puntos"}. ` : "") + "Ninguna diferencia pasa de 2.2 °C. Mide igual mañana.";
+    qsa(`.pt[data-k="${k}"]`).forEach(p => p.classList.toggle("warm", warm && lado === (p.dataset.lado === "d" ? "derecho" : "izquierdo")));
+  });
+  for (let k = 0; k < 6; k++) [["pd", d[k]], ["pi", i[k]]].forEach(([pre, v]) => { if (v !== null && !lecturaValida(v)) $(pre + k).setAttribute("aria-invalid", "true"); else $(pre + k).removeAttribute("aria-invalid"); });
+  const e = c.kmax >= 0 ? { max: c.max, punto: c.kmax, lado: c.lado, d, i } : null;
+  // «Ayer» sale de lo guardado. Solo si la app no tiene tu medición de los 2 días anteriores, lo marcas a mano.
+  $("ayer-l").hidden = !(c.max > REGLA.tibio && !previa);
+  const extra = { piel: $("piel").checked, ayer: !$("ayer-l").hidden && $("ayer").checked };
+  const g0 = guiaPies(e, pies, S?.menos, KT, extra);
+  // «No baja» se cuenta con los días que anotas «Hoy caminé menos». Si no los anotaste, lo marcas aquí.
+  $("nobaja-l").hidden = g0.nivel !== "camina";
+  extra.nobaja = !$("nobaja-l").hidden && $("nobaja").checked;
+  const g = extra.nobaja ? guiaPies(e, pies, S?.menos, KT, extra) : g0;
+  let que = QUE_PIES[g.nivel](c.faltan), alerta = !["vacio", "parejo"].includes(g.nivel);
+  if (g.nivel !== "piel" && c.fuera.length) que = queFuera(c.fuera[0]);
+  else if (g.nivel !== "piel" && c.repetir.length) { que = `Vuelve a medir el punto ${c.repetir[0] + 1} en los dos pies: más de 6 °C de diferencia casi siempre es un error al medir. Si sale igual, ve con tu podólogo hoy mismo.`; alerta = true; }
   $("res").classList.toggle("alerta", alerta);
-  $("res-num").innerHTML = kmax >= 0 ? `${max.toFixed(1)}<span class="u">°C</span>` : "–";
-  $("res-punto").textContent = kmax >= 0 ? `Punto ${kmax + 1}, ${LARGOS[kmax]}${lado && max > 2.2 ? `: más tibio el pie ${lado}` : ""}` : "Sin lecturas todavía";
+  $("res-num").innerHTML = c.kmax >= 0 ? `${c.max.toFixed(1)}<span class="u">°C</span>` : "–";
+  $("res-punto").textContent = c.kmax >= 0 ? `Punto ${c.kmax + 1}, ${LARGOS[c.kmax]}${c.lado && c.max > REGLA.tibio ? `: más tibio el pie ${c.lado}` : ""}` : "Sin lecturas todavía";
   $("res-que").textContent = que;
-  ultimoPies = { max, kmax, lado };
+  ultimoPies = { ...c, d, i, guia: g, extra };
 }
 function llenarPies(src) { for (let k = 0; k < 6; k++) { $("pd" + k).value = src ? src.d[k].toFixed(1) : ""; $("pi" + k).value = src ? src.i[k].toFixed(1) : ""; } ["ayer", "nobaja", "piel"].forEach(id => $(id).checked = false); calcularPies(); }
+// Guarda las 12 lecturas del día, no solo la mayor: así mañana se compara el mismo punto.
+function guardaPiesHoy(u) {
+  const e = { max: u.max, punto: u.kmax, lado: u.lado, d: u.d.map(v => lecturaValida(v) ? v : null), i: u.i.map(v => lecturaValida(v) ? v : null) };
+  if (u.extra?.ayer) e.ayer = true;
+  if (u.extra?.piel) e.piel = true;
+  S.pies[KT] = e;
+}
 $("filas").addEventListener("input", calcularPies);
 $("filas").addEventListener("focusin", e => { const m = /^p[di](\d)$/.exec(e.target.id || ""); if (m) marcar(+m[1]); });
 ["ayer", "nobaja", "piel"].forEach(id => $(id).addEventListener("change", calcularPies));
@@ -2198,10 +2347,14 @@ $("ejemplo").addEventListener("click", () => { llenarPies(EJEMPLO); $("copiado")
 $("borrar").addEventListener("click", () => { llenarPies(null); $("copiado").textContent = "Hoja en blanco."; $("pd0").focus(); });
 $("pies-guardar").addEventListener("click", () => {
   calcularPies();
-  if (ultimoPies.kmax < 0) { $("copiado").textContent = "Escribe al menos un par de lecturas para guardar."; return; }
-  const antes = instantanea(), tibio = ultimoPies.max > 2.2;
-  S.pies[KT] = { max: ultimoPies.max, punto: ultimoPies.kmax, lado: ultimoPies.lado }; pintarTodo();
-  notifica({ titulo: tibio ? "Lo guardamos" : "¡Bien hecho!", texto: tibio ? "Mañana vuelve a medir ese punto." : "Gracias por cuidar tus pies.", progreso: true, deshacer: antes });
+  const u = ultimoPies;
+  if (u.fuera.length) { const f = u.fuera[0]; $("copiado").textContent = `Corrige o borra la lectura del punto ${f.k + 1} del pie ${f.pie} antes de guardar.`; $((f.pie === "derecho" ? "pd" : "pi") + f.k).focus(); return; }
+  if (u.kmax < 0) { $("copiado").textContent = "Escribe al menos un par de lecturas para guardar."; return; }
+  const antes = instantanea(), g = u.guia;
+  guardaPiesHoy(u); pintarTodo();
+  const que = { piel: "Busca atención hoy.", hoy: "Hoy ve con tu podólogo.", camina: "Hoy camina la mitad o menos y avísale a tu podólogo.", mide: "Mañana vuelve a medir ese punto." }[g.nivel];
+  notifica(que ? { titulo: "Lo guardamos", texto: que, progreso: true, deshacer: antes } : { titulo: g.bajo ? "¡Ya bajó!" : "¡Bien hecho!", texto: g.bajo ? "Ese punto salió parejo. Sigue midiendo cada mañana." : "Gracias por cuidar tus pies.", progreso: true, deshacer: antes });
+  if (que && !$("seguir").hidden) $("seguir").scrollIntoView({ behavior: quieto() ? "auto" : "smooth", block: "start" });
 });
 $("copiar").addEventListener("click", async () => {
   calcularPies();
@@ -2331,14 +2484,16 @@ function subirme() {
     if ($("hu-tibio").checked) src.d[2] = +(src.i[2] + 2.4).toFixed(1);
     else for (let n = 0; n < 6; n++) if (Math.abs(src.d[n] - src.i[n]) > 1.6) src.d[n] = +(src.i[n] + 0.6).toFixed(1);
     llenarPies(src);
-    const ay = S.pies[K(dOff(-1))]; $("ayer").checked = !!(ay && ay.max > 2.2); calcularPies();
-    S.pies[KT] = { max: ultimoPies.max, punto: ultimoPies.kmax, lado: ultimoPies.lado };
+    guardaPiesHoy(ultimoPies);
     S.peso[KT] = +((S.peso[K(dOff(-1))] || 72.5) + ruido() / 2).toFixed(1);
     S.balanceo[KT] = 175 + Math.round(Math.random() * 10);
     huHora = hm(); huOcupada = false; btn.disabled = false;
     $("hu-cifras").classList.remove("cargando"); $("hu-cifras").setAttribute("aria-busy", "false");
-    const tibio = ultimoPies.max > 2.2;
-    voz.textContent = tibio ? `Tu báscula dice: "Listo. Un punto de su pie ${ultimoPies.lado} salió más tibio. Revíselo, y mañana vuelva a medirse".` : 'Tu báscula dice: "Listo, ya quedó".';
+    const tibio = ultimoPies.max > REGLA.tibio, nivel = ultimoPies.guia?.nivel, lado = ultimoPies.lado;
+    voz.textContent = !tibio ? 'Tu báscula dice: "Listo, ya quedó".'
+      : nivel === "hoy" ? `Tu báscula dice: "Listo. Un punto de su pie ${lado} está más tibio. Hoy vaya con su podólogo".`
+      : nivel === "camina" ? `Tu báscula dice: "Listo. El mismo punto de su pie ${lado} sigue más tibio. Hoy camine la mitad o menos y avise a su podólogo".`
+      : `Tu báscula dice: "Listo. Un punto de su pie ${lado} salió más tibio. Revíselo, y mañana vuelva a medirse".`;
     pintarTodo();
     nota(tibio ? "Un punto de tu pie salió más tibio. Mira qué hacer." : "Tu báscula mandó tu lectura de hoy: pies parejos.", "#pies");
     aviso(tibio ? "Tu báscula mandó tu lectura. Abajo ves qué hacer con el punto tibio." : "Tu báscula mandó tu lectura a la app.");
@@ -2359,12 +2514,100 @@ function agregaFoto(inp, cont, despues) {
 }
 $("foto-in").addEventListener("change", e => agregaFoto(e.target, $("fotos"), () => { fotos.push(hm()); pintarCitas(); aviso("Guardamos tu foto para tu podólogo."); }));
 
+// ---------- después del aviso tibio: el mismo punto, día por día ----------
+const mayus = t => t.charAt(0).toUpperCase() + t.slice(1);
+const nomDia = x => x === KT ? "Hoy" : x === K(dOff(-1)) ? "Ayer" : mayus(fCorto(fromK(x)));
+// El punto tibio que sigues hoy: con la medición de hoy o, si todavía no mides, con la de los 2 días anteriores.
+function seguimientoHoy() {
+  if (!S) return null;
+  const p = S.pies || {}, m = S.menos || {};
+  if (p[KT]) { const g = guiaPies(p[KT], p, m, KT); return { ...g, nivel: p[KT].piel === true ? "piel" : g.nivel, dia: KT, pendiente: false }; }
+  const x = previaDe(p, KT); if (!x) return null;
+  const g = guiaPies(p[x], p, m, x);
+  return ["mide", "camina", "hoy"].includes(g.nivel) ? { ...g, dia: x, pendiente: true } : null;
+}
+const diasMenos = g => { let n = 0; if (g?.dias?.length) for (let x = g.dias[0]; x <= KT; x = diaAntes(x, -1)) if (S.menos?.[x]) n++; return n; };
+const botonMenos = () => { const si = !!S.menos?.[KT]; return `<button class="btn${si ? "" : " main"}" type="button" data-menos aria-pressed="${si}">${si ? I("check", "ic s") + " " : ""}Hoy caminé menos</button>`; };
+// El mensaje para tu podólogo: ese punto día por día, los días que caminaste menos y si ves un cambio en la piel.
+function msgTibio(g) {
+  const n = nombreCorto(), L = [`Hola${n ? `, soy ${n}` : ""}.`];
+  if (g.dias.length) {
+    L[0] += ` Un punto de mi pie ${g.lado || "derecho"} salió más tibio que el mismo punto del otro pie: punto ${g.k + 1}, ${LARGOS[g.k]}.`;
+    for (let x = g.dias[0]; x <= g.dia; x = diaAntes(x, -1)) { const par = parEn(S.pies[x], g.k); if (par) L.push(`${nomDia(x)}: ${r1(par.dif)} °C de diferencia.`); }
+    const m = diasMenos(g); if (m) L.push(`Caminé menos ${m} ${m === 1 ? "día" : "días"}.`);
+  }
+  if (g.nivel === "piel") L.push("Veo un cambio en la piel de mis pies.");
+  L.push(g.nivel === "hoy" || g.nivel === "piel" ? "¿Me pueden ver hoy?" : "¿Me pueden revisar?", "Lo mando desde la app PasoSeguro.");
+  return L.join("\n");
+}
+const accionesAviso = g => `<div class="btns"><a class="btn" href="https://wa.me/?text=${encodeURIComponent(msgTibio(g))}" target="_blank" rel="noopener">${I("whatsapp")} Mandar por WhatsApp</a><button class="btn lite" type="button" data-copia-tibio>Copiar</button></div>`;
+// Los pasos de cada nivel: qué hacer, por qué y, si lleva, su botón.
+const PASOS_TIBIO = {
+  piel: [["Busca atención hoy", "Marcaste un cambio en la piel de tus pies. No esperes al termómetro.", "avisa"]],
+  mide: [["Vuelve a medir ese punto para confirmar", "En los dos pies. Si ahora sale parejo, corrige tu lectura."], ["Revisa tu pie con buena luz", "Si ves una herida, una ampolla o piel roja e hinchada, busca atención hoy."], ["Mañana mide otra vez", "Si ese punto sigue tibio, toca caminar menos y avisarle a tu podólogo."]],
+  camina: [["Camina la mitad o menos hasta que baje", "", "menos"], ["Avísale a tu podólogo", "Mándale tus lecturas de estos días.", "avisa"], ["Mañana vuelve a medir ese punto", "Si no baja en 2 días o pasa de 4 °C, ve con tu podólogo ese mismo día."]],
+  hoy: [["Ve con tu podólogo hoy mismo", "Mándale tus lecturas antes de ir. Si no te puede ver hoy, busca atención hoy en otro lugar.", "avisa"], ["Sigue caminando la mitad o menos", "", "menos"], ["Revisa tu pie con buena luz", "Si ves una herida, una ampolla o piel roja e hinchada, díselo a quien te revise."]]
+};
+const TITULO_TIBIO = { piel: "Busca atención hoy", mide: "Mañana vuelve a medir ese punto", camina: "Camina la mitad o menos hasta que baje", hoy: "Ve con tu podólogo hoy mismo" };
+function pintarSeguir() {
+  const card = $("seguir"); if (!card || !S) return;
+  const g = seguimientoHoy(), activo = !!g && g.nivel in TITULO_TIBIO, bajo = !!g && g.nivel === "parejo" && !!g.bajo;
+  card.hidden = !(activo || bajo);
+  if (card.hidden) return;
+  card.classList.toggle("alerta", activo);
+  const donde = k => `Punto ${k + 1}, ${LARGOS[k]}`;
+  if (bajo) {
+    $("seguir-etq").textContent = "Tu punto tibio";
+    $("t-seguir").textContent = "Ya bajó";
+    $("seguir-donde").textContent = `${donde(g.bajo.k)}: hoy salió ${r1(g.bajo.dif)} °C${g.bajo.antes !== null ? ` y la vez anterior ${r1(g.bajo.antes)} °C` : ""}. Ya puedes caminar como siempre. Sigue midiendo cada mañana.`;
+    $("seguir-dias").innerHTML = ""; $("seguir-dias").hidden = true; $("seguir-pasos").innerHTML = "";
+    return;
+  }
+  const conPunto = g.dias.length > 0;
+  $("seguir-etq").textContent = conPunto ? `Tu punto tibio · día ${diasEntre(g.dias[0], KT) + 1}` : "Tus pies";
+  $("t-seguir").textContent = g.pendiente ? "Hoy vuelve a medir ese punto" : TITULO_TIBIO[g.nivel];
+  $("seguir-donde").textContent = conPunto ? `${donde(g.k)}${g.lado ? `, pie ${g.lado}` : ""}.` : "";
+  // Ese punto, día por día: desde que salió tibio hasta hoy, y lo que sigue.
+  const chips = [];
+  if (conPunto) {
+    for (let x = g.dias[0]; x <= KT; x = diaAntes(x, -1)) {
+      const par = parEn(S.pies[x], g.k), aMano = !S.pies[x] && S.pies[diaAntes(x, -1)]?.ayer === true;
+      chips.push(`<li class="${par ? (par.dif > REGLA.tibio ? "tibio" : "parejo") : "sin"}"><span>${nomDia(x)}</span><b>${par ? `<span class="num">${r1(par.dif)}<span class="u">°C</span></span>` : aMano ? "más de 2.2 °C" : x === KT ? "falta medir" : "sin medir"}</b></li>`);
+    }
+    if (!g.pendiente) chips.push('<li class="sigue"><span>Mañana</span><b>vuelve a medir</b></li>');
+  }
+  $("seguir-dias").innerHTML = chips.slice(-5).join("");
+  $("seguir-dias").hidden = !chips.length;
+  // Los pasos. Si hoy todavía no mides, el primero es medir.
+  let pasos = PASOS_TIBIO[g.nivel];
+  if (g.pendiente) pasos = [["Mide tus pies hoy", "Súbete a tu báscula o escribe tus lecturas aquí abajo."], ...pasos.filter(p => !/^(Mañana|Vuelve a medir)/.test(p[0]))];
+  const m = diasMenos(g);
+  $("seguir-pasos").innerHTML = pasos.map(([t, d, accion]) => {
+    const texto = accion === "menos" ? (m ? `Llevas ${m} ${m === 1 ? "día" : "días"} caminando menos.` : "Toca el botón los días que lo logres.") : d;
+    const boton = accion === "menos" ? `<div class="btns">${botonMenos()}</div>` : accion === "avisa" ? accionesAviso(g) : "";
+    return `<li><b>${t}.</b> ${texto}${boton}</li>`;
+  }).join("");
+}
+document.addEventListener("click", e => {
+  if (!e.target.closest("[data-menos]")) return;
+  const antes = instantanea();
+  if (S.menos[KT]) delete S.menos[KT]; else S.menos[KT] = true;
+  pintarTodo();
+  if (S.menos[KT]) notifica({ titulo: "Lo anotamos", texto: "Hoy caminaste menos. Así tu pie descansa.", deshacer: antes }); else aviso("Quitamos lo de hoy.");
+});
+document.addEventListener("click", async e => {
+  if (!e.target.closest("[data-copia-tibio]")) return;
+  const g = seguimientoHoy(); if (!g) return;
+  try { await navigator.clipboard.writeText(msgTibio(g)); aviso("Mensaje copiado. Pégalo en el chat de tu podólogo."); }
+  catch { aviso("No se pudo copiar aquí. Usa el botón de WhatsApp."); }
+});
+
 function pintarCaminar() {
   const el = $("caminar"); if (!el) return;
   const p = S.pies[KT], min = S.camina[KT];
   if (p && p.max > 2.2) {
     $("t-caminar").textContent = "Hoy cuida tus pies";
-    el.innerHTML = `<p>Un punto salió más tibio esta mañana. Hoy camina menos, revisa tus pies y mañana vuelve a subirte a tu báscula.</p><div class="btns"><a class="btn" href="#pies">Mira qué hacer</a></div>`;
+    el.innerHTML = `<p>Un punto salió más tibio esta mañana. Hoy camina menos, revisa tus pies y mañana vuelve a subirte a tu báscula.</p><div class="btns">${botonMenos()}<a class="btn lite" href="#pies">Mira qué hacer</a></div>`;
   } else if (!p) {
     $("t-caminar").textContent = "¿Ya caminaste hoy?";
     el.innerHTML = `<p>Primero súbete a tu báscula. Si tus pies salen parejos, te preguntamos por tu caminata.</p><div class="btns"><a class="btn" href="#pies">Ir a tu báscula</a></div>`;
@@ -2477,6 +2720,9 @@ function resumenPod() {
   L.push(`Mediciones en la báscula PasoSeguro Huella: ${con.length} de 14 días. Talla ${S.talla}.`);
   L.push(tib.length ? `Puntos con más de 2.2 °C de diferencia: ${tib.map(x => `${corto(x)}, ${NOMBRES[S.pies[x].punto].toLowerCase()}${S.pies[x].lado ? ` del pie ${S.pies[x].lado}` : ""}, ${r1(S.pies[x].max)} °C`).join("; ")}.` : "Puntos con más de 2.2 °C de diferencia: ninguno.");
   if (con.length) L.push(`Diferencia mayor, en promedio: ${r1(prom(con.map(x => S.pies[x].max)))} °C.`);
+  const menosD = dias.filter(x => S.menos?.[x]), pielD = con.filter(x => S.pies[x].piel);
+  if (menosD.length) L.push(`Días que caminó menos por un punto tibio: ${menosD.map(corto).join(", ")}.`);
+  if (pielD.length) L.push(`Al medir, marcó un cambio en la piel: ${pielD.map(corto).join(", ")}.`);
   if (pesos.length) L.push(`Peso: de ${r1(pesos[0])} a ${r1(pesos.at(-1))} kg.`);
   if (bal.length) L.push(`Balanceo en 20 segundos: ${Math.round(prom(bal))} mm en promedio. Dato en prueba, todavía sin validar.`);
   L.push(`Fotos de las plantas: ${fotos.length}.`);
@@ -2694,12 +2940,12 @@ function purgar(s, meses, hoy = T0) {
   const corte = K(new Date(hoy.getFullYear(), hoy.getMonth() - meses, hoy.getDate()));
   let n = 0;
   ["gluc", "antojos", "presion", "mal", "citas", "notis", "tacto"].forEach(c => { if (Array.isArray(s[c])) { const a = s[c].length; s[c] = s[c].filter(x => !x.k || x.k >= corte); n += a - s[c].length; } });
-  ["tomas", "chequeo", "animo", "pies", "peso", "balanceo", "camina"].forEach(c => { for (const k in s[c] || {}) if (k < corte) { delete s[c][k]; n++; } });
+  ["tomas", "chequeo", "animo", "pies", "peso", "balanceo", "camina", "menos"].forEach(c => { for (const k in s[c] || {}) if (k < corte) { delete s[c][k]; n++; } });
   return n;
 }
 function vacio() {
   const s = muestra();
-  Object.assign(s, { modo: "real", nombre: "", gluc: [], meds: [], tomas: {}, antojos: [], animo: {}, chequeo: {}, pies: {}, citas: [], peso: {}, balanceo: {}, camina: {}, presion: [], mal: [], familia: [], notis: [], consent: [], tacto: [], recWA: { on: false, nombre: false } });
+  Object.assign(s, { modo: "real", nombre: "", gluc: [], meds: [], tomas: {}, antojos: [], animo: {}, chequeo: {}, pies: {}, citas: [], peso: {}, balanceo: {}, camina: {}, menos: {}, presion: [], mal: [], familia: [], notis: [], consent: [], tacto: [], recWA: { on: false, nombre: false } });
   return s;
 }
 function pintarNombre() {
@@ -2829,13 +3075,13 @@ $("pv-subir").addEventListener("change", async () => {
   const obj = x => !!x && typeof x === "object" && !Array.isArray(x);
   const etiquetas = x => typeof x === "string" ? /<[a-z!\/]/i.test(x) : x && typeof x === "object" ? Object.values(x).some(etiquetas) : false;
   const bien = obj(d) && d.v === 5 && d.modo === "real" && typeof d.nombre === "string" && obj(d.privacidad) && obj(d.plan) && obj(d.metas)
-    && ["gluc", "meds", "antojos", "citas", "presion", "consent"].every(k => Array.isArray(d[k])) && ["tomas", "animo", "chequeo", "pies", "peso", "camina"].every(k => obj(d[k])) && (d.tacto === undefined || Array.isArray(d.tacto)) && !etiquetas(d);
+    && ["gluc", "meds", "antojos", "citas", "presion", "consent"].every(k => Array.isArray(d[k])) && ["tomas", "animo", "chequeo", "pies", "peso", "camina"].every(k => obj(d[k])) && (d.menos === undefined || obj(d.menos)) && (d.tacto === undefined || Array.isArray(d.tacto)) && !etiquetas(d);
   if (!bien) return no();
   // Cada campo con su forma: fechas, horas, números e identificadores. Así nada de la copia puede colarse como código.
   const fecha = x => typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x), hora = x => x === undefined || x === "" || (typeof x === "string" && /^\d{1,2}:\d{2}$/.test(x));
   const ident = x => typeof x === "string" && /^[\w-]{1,40}$/.test(x), lista = x => x === undefined || Array.isArray(x);
   const forma = d.gluc.every(g => fecha(g?.k) && hora(g.h) && Number.isFinite(g.v)) && d.meds.every(m => ident(m?.id) && hora(m.hora))
-    && d.citas.every(c => ident(c?.id) && fecha(c.k) && hora(c.h)) && ["tomas", "animo", "chequeo", "pies", "peso", "camina", "balanceo"].every(k => Object.keys(d[k] || {}).every(fecha))
+    && d.citas.every(c => ident(c?.id) && fecha(c.k) && hora(c.h)) && ["tomas", "animo", "chequeo", "pies", "peso", "camina", "balanceo", "menos"].every(k => Object.keys(d[k] || {}).every(fecha))
     && ["notis", "mal", "familia", "tacto"].every(k => lista(d[k])) && (d.notis || []).every(n => n?.ir === undefined || /^#[a-z-]{1,30}$/.test(n.ir));
   if (!forma) return no();
   confirmar("¿Recuperar esta copia?", `Es de ${d.nombre}. Reemplaza lo que hay ahora en este teléfono.`, "Sí, recuperar").then(ok => {
@@ -3327,6 +3573,11 @@ document.addEventListener("click", e => {
 });
 // Lo que viene de una copia o de una versión anterior de la app, con la forma que esperamos.
 function normaliza() {
+  // Días que caminaste menos por un punto tibio, y las 12 lecturas de cada día (si su forma no es la esperada, se quedan solo el máximo y el punto).
+  const esObj = x => !!x && typeof x === "object" && !Array.isArray(x), esFecha = k => /^\d{4}-\d{2}-\d{2}$/.test(k);
+  S.menos = Object.fromEntries(Object.entries(esObj(S.menos) ? S.menos : {}).filter(([k, v]) => esFecha(k) && v === true));
+  const seis = a => Array.isArray(a) && a.length === 6 && a.every(v => v === null || Number.isFinite(v));
+  Object.values(esObj(S.pies) ? S.pies : {}).forEach(e => { if (!esObj(e)) return; if (!seis(e.d) || !seis(e.i)) { delete e.d; delete e.i; } ["ayer", "piel"].forEach(c => { if (e[c] !== true) delete e[c]; }); });
   S.tacto = Array.isArray(S.tacto) ? S.tacto.filter(t => t && /^\d{4}-\d{2}-\d{2}$/.test(t.k) && Array.isArray(t.no)).map(t => ({ k: t.k, h: String(t.h || "").slice(0, 5), no: [...new Set(t.no.filter(x => SITIOS.includes(x)))] })) : [];
   S.recWA = { on: !!S.recWA?.on, nombre: !!S.recWA?.nombre };
   S.lectura = { vel: [0, 1, 2].includes(S.lectura?.vel) ? S.lectura.vel : 0 };
@@ -3471,7 +3722,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && lector.act
 addEventListener("pagehide", () => lector.para());
 $("bienvenida").addEventListener("close", () => { if (lector.raiz()?.closest("dialog")) lector.para(); });
 // ---------- arranque ----------
-function pintarTodo() { pintarNombre(); pintarPrivacidad(); pintarHoy(); pintarPatrones(); pintarCitas(); pintarMeds(); pintarRangos(); pintarHuella(); pintarFamilia(); pintarAparatos(); pintarAsistente(); pintarRecWA(); pintarTacto(false); guardar(); }
+function pintarTodo() { pintarNombre(); pintarPrivacidad(); pintarHoy(); pintarPatrones(); pintarCitas(); pintarMeds(); pintarRangos(); pintarHuella(); pintarSeguir(); pintarFamilia(); pintarAparatos(); pintarAsistente(); pintarRecWA(); pintarTacto(false); guardar(); }
 // Al terminar de abrir, se quita el esqueleto (aunque algo falle).
 function start(data) { try { arranca(data); } finally { window.__ps?.listo?.(); } }
 function arranca(data) {

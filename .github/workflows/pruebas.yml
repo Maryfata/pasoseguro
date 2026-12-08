@@ -21,6 +21,8 @@ jobs:
         run: node herramientas/csp.mjs --revisar
       - name: Enlaces, imágenes, encabezados y política de cada página
         run: node herramientas/revisa_sitio.mjs
+      - name: Regla del punto tibio (pruebas de la app, con miles de casos al azar)
+        run: node --test "herramientas/pruebas/*.test.mjs"
   secretos:
     name: Sin llaves ni contraseñas en el código
     runs-on: ubuntu-latest
