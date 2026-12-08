@@ -1,0 +1,11 @@
+# Dependabot avisa (y propone el cambio) cuando una pieza que usamos tiene una versión nueva o una falla conocida.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "npm"
+    directory: "/bot"
+    schedule:
+      interval: "weekly"

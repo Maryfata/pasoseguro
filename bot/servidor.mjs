@@ -10,6 +10,12 @@ import { bajaAudio, transcribe, vozLista } from "./voz.mjs";
 export function config(e = process.env) {
   const c = {
     puerto: +e.PUERTO || 8787,
+    // Solo escucha dentro del servidor: desde internet se entra por Caddy, con HTTPS. HOST=0.0.0.0 lo abre a todos (no se recomienda).
+    host: e.HOST || "127.0.0.1",
+    // Detrás de Caddy, la IP real de quien llama viene en X-Forwarded-For. CONFIAR_PROXY=0 si no hay proxy.
+    confiarProxy: e.CONFIAR_PROXY !== "0",
+    // Códigos para conectar la app que pueden estar vigentes al mismo tiempo (vencen a los 10 minutos).
+    maxCodigos: +e.MAX_CODIGOS || 500,
     token: e.WHATSAPP_TOKEN || "", telId: e.WHATSAPP_PHONE_ID || "", secreto: e.WHATSAPP_APP_SECRET || "", verifica: e.WHATSAPP_VERIFY_TOKEN || "",
     graph: (e.GRAPH_URL || "https://graph.facebook.com").replace(/\/$/, ""), version: e.GRAPH_VERSION || "v27.0",
     clave: Buffer.from(e.CLAVE_DATOS || "", "base64"), archivo: e.ARCHIVO_DATOS || "datos.enc",
@@ -23,10 +29,36 @@ export function config(e = process.env) {
   const faltan = ["token", "telId", "secreto", "verifica"].filter(k => !c[k]);
   if (faltan.length) throw new Error(`Faltan variables de entorno: ${faltan.join(", ")}`);
   if (c.clave.length !== 32) throw new Error("CLAVE_DATOS debe ser de 32 bytes en base64. Genérala con: openssl rand -base64 32");
+  if (c.verifica.length < 16) console.warn("Aviso: WHATSAPP_VERIFY_TOKEN es corto. Usa uno largo y al azar: openssl rand -hex 24");
   return c;
 }
 
 const hash = t => crypto.createHash("sha256").update(String(t)).digest("hex");
+// Compara secretos sin dar pistas por el tiempo que tarda (también si miden distinto).
+export const igual = (a, b) => crypto.timingSafeEqual(crypto.createHash("sha256").update(String(a)).digest(), crypto.createHash("sha256").update(String(b)).digest());
+
+// Límite de peticiones en memoria: cuántas veces se permite algo por clave (una IP) en una ventana de tiempo.
+export function limitador(reloj = () => Date.now()) {
+  const cuentas = new Map();
+  const limpia = ahora => { for (const [k, x] of cuentas) if (x.hasta <= ahora && x.fin <= ahora) cuentas.delete(k); };
+  return {
+    // true si todavía se permite; cuenta el intento.
+    permite(clave, max, ventanaMs, bloqueoMs = 0) {
+      const ahora = reloj();
+      if (cuentas.size > 10_000) limpia(ahora);
+      let x = cuentas.get(clave);
+      if (x && x.hasta > ahora) return false;
+      if (!x || x.fin <= ahora) { x = { n: 0, fin: ahora + ventanaMs, hasta: 0 }; cuentas.set(clave, x); }
+      if (++x.n > max) { if (bloqueoMs) x.hasta = ahora + bloqueoMs; return false; }
+      return true;
+    },
+    bloqueado: clave => (cuentas.get(clave)?.hasta || 0) > reloj(),
+    espera: clave => { const x = cuentas.get(clave); return Math.max(1, Math.ceil(((x?.hasta > reloj() ? x.hasta : x?.fin) - reloj()) / 1000) || 60); },
+  };
+}
+const LOCAL = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
+// Cabeceras de seguridad en todas las respuestas del bot (solo devuelve JSON; nada se dibuja en un navegador).
+const SEGURIDAD = { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'", "X-Frame-Options": "DENY" };
 const tapa = tel => `…${String(tel).slice(-4)}`; // en los registros del servidor nunca va el número completo ni el texto
 
 // Meta firma cada POST con HMAC-SHA256 del cuerpo crudo usando el secreto de la app.
@@ -102,17 +134,24 @@ const leeCuerpo = (req, max) => new Promise((ok, mal) => {
 export function crearServidor(cfg, { db, guarda }, enviar = enviaWA(cfg), extras = {}) {
   const transcribir = extras.transcribir || (vozLista(cfg) ? async id => transcribe(cfg, await bajaAudio(cfg, id)) : null);
   const reloj = extras.reloj || (() => new Date());
+  const lim = extras.limitador || limitador();
+  const ipDe = req => {
+    const directa = req.socket.remoteAddress || "";
+    const reenviada = String(req.headers["x-forwarded-for"] || "").split(",").map(x => x.trim()).filter(Boolean).at(-1);
+    return cfg.confiarProxy && LOCAL.has(directa) && reenviada ? reenviada : directa;
+  };
   const cors = req => (cfg.origen && req.headers.origin === cfg.origen ? { "Access-Control-Allow-Origin": cfg.origen, Vary: "Origin" } : {});
   const json = (res, status, obj, extra = {}) => {
-    res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...extra });
+    res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...SEGURIDAD, ...extra });
     res.end(obj === undefined ? "" : JSON.stringify(obj));
   };
   const quien = req => {
     const t = (req.headers.authorization || "").replace(/^Bearer\s+/i, "");
     if (!/^[a-f0-9]{64}$/.test(t)) return null;
-    const h = hash(t), par = Object.entries(db.usuarios).find(([, u]) => u.tokenHash === h);
-    return par ? { tel: par[0], u: par[1], h } : Object.values(db.codigos).some(c => c.tokenHash === h) ? { h } : null;
+    const h = hash(t), par = Object.entries(db.usuarios).find(([, u]) => u.tokenHash && igual(u.tokenHash, h));
+    return par ? { tel: par[0], u: par[1], h } : Object.values(db.codigos).some(c => igual(c.tokenHash, h)) ? { h } : null;
   };
+  const demasiadas = (res, clave, extra = {}) => json(res, 429, { error: "demasiadas peticiones" }, { "Retry-After": String(lim.espera(clave)), ...extra });
 
   // Cinco códigos equivocados desde un número lo bloquean una hora (enlace con la app y permisos de tutor).
   const bloqueado = (tel, cuando) => (db.intentos?.[tel]?.hasta || "") > cuando;
@@ -272,17 +311,22 @@ export function crearServidor(cfg, { db, guarda }, enviar = enviaWA(cfg), extras
     try {
       const url = new URL(req.url, "http://local");
       const api = url.pathname.startsWith("/api/");
+      const ip = ipDe(req);
+      // Una IP que se equivoca mucho (firma, código de verificación o token) espera 15 minutos.
+      if (lim.bloqueado(`mal:${ip}`)) return demasiadas(res, `mal:${ip}`, cors(req));
+      if (api && req.method !== "OPTIONS" && !lim.permite(`api:${ip}`, 120, 60e3)) return demasiadas(res, `api:${ip}`, cors(req));
       if (req.method === "OPTIONS" && api) {
         return json(res, 204, undefined, { ...cors(req), "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE", "Access-Control-Allow-Headers": "Authorization, Content-Type", "Access-Control-Max-Age": "600" });
       }
       if (url.pathname === "/webhook" && req.method === "GET") {
         const q = url.searchParams;
-        if (q.get("hub.mode") === "subscribe" && q.get("hub.verify_token") === cfg.verifica) { res.writeHead(200, { "Content-Type": "text/plain" }); return res.end(q.get("hub.challenge") || ""); }
+        if (q.get("hub.mode") === "subscribe" && igual(q.get("hub.verify_token") || "", cfg.verifica)) { res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8", ...SEGURIDAD }); return res.end(String(q.get("hub.challenge") || "").slice(0, 200)); }
+        lim.permite(`mal:${ip}`, 10, 10 * 60e3, 15 * 60e3);
         return json(res, 403, { error: "token de verificación" });
       }
       if (url.pathname === "/webhook" && req.method === "POST") {
         const crudo = await leeCuerpo(req, 1 << 20);
-        if (!firmaValida(crudo, req.headers["x-hub-signature-256"], cfg.secreto)) return json(res, 401, { error: "firma" });
+        if (!firmaValida(crudo, req.headers["x-hub-signature-256"], cfg.secreto)) { lim.permite(`mal:${ip}`, 30, 10 * 60e3, 15 * 60e3); return json(res, 401, { error: "firma" }); }
         let cuerpo;
         try { cuerpo = JSON.parse(crudo); } catch { return json(res, 400, { error: "json" }); }
         const { salida, audios } = atiende(cuerpo, reloj());
@@ -298,7 +342,11 @@ export function crearServidor(cfg, { db, guarda }, enviar = enviaWA(cfg), extras
         let b;
         try { b = JSON.parse(await leeCuerpo(req, 4096)); } catch { return json(res, 400, { error: "json" }, h); }
         if (b?.permiso !== true) return json(res, 400, { error: "falta el permiso" }, h);
+        // Cada IP pide pocos códigos, y nunca hay más de MAX_CODIGOS vigentes: así nadie llena el servidor de códigos.
+        if (!lim.permite(`vincular:${ip}`, 5, 10 * 60e3)) return demasiadas(res, `vincular:${ip}`, h);
         const ahora = new Date(), token = crypto.randomBytes(32).toString("hex");
+        for (const [c, x] of Object.entries(db.codigos)) if (Date.parse(x.vence) < +ahora) delete db.codigos[c];
+        if (Object.keys(db.codigos).length >= cfg.maxCodigos) return json(res, 503, { error: "ocupado, intenta en un minuto" }, { ...h, "Retry-After": "60" });
         let codigo;
         do codigo = String(crypto.randomInt(0, 1e6)).padStart(6, "0"); while (db.codigos[codigo]);
         db.codigos[codigo] = {
@@ -310,7 +358,7 @@ export function crearServidor(cfg, { db, guarda }, enviar = enviaWA(cfg), extras
       }
       if (api) {
         const q = quien(req);
-        if (!q) return json(res, 401, { error: "token" }, h);
+        if (!q) { lim.permite(`mal:${ip}`, 20, 10 * 60e3, 15 * 60e3); return json(res, 401, { error: "token" }, h); }
         if (url.pathname === "/api/avance" && req.method === "GET") {
           if (!q.u) return json(res, 200, { vinculado: false, registros: [], cursor: 0 }, h);
           const desde = +url.searchParams.get("desde") || 0, nuevos = q.u.registros.filter(r => r.n > desde);
@@ -366,6 +414,8 @@ export function crearServidor(cfg, { db, guarda }, enviar = enviaWA(cfg), extras
     return salida;
   };
   srv.escuchando = () => colaVoz;
+  // Nadie deja una conexión colgada para acaparar el servidor.
+  srv.headersTimeout = 10_000; srv.requestTimeout = 20_000; srv.keepAliveTimeout = 5_000;
   return srv;
 }
 
@@ -376,5 +426,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   setInterval(() => { if (purga(almacen.db, new Date(), cfg.meses)) almacen.guarda().catch(e => console.error("No se pudo guardar:", e.message)); }, 6 * 3600e3).unref();
   const srv = crearServidor(cfg, almacen);
   setInterval(() => srv.recordatorios().catch(e => console.error("Recordatorios:", e.message)), 30_000).unref();
-  srv.listen(cfg.puerto, () => console.log(`Bot de PasoSeguro escuchando en el puerto ${cfg.puerto}. Notas de voz: ${vozLista(cfg) ? "sí" : "no"}. Plantilla de recordatorio: ${cfg.plantilla || "ninguna"}.`));
+  srv.listen(cfg.puerto, cfg.host, () => console.log(`Bot de PasoSeguro escuchando en ${cfg.host}:${cfg.puerto}. Notas de voz: ${vozLista(cfg) ? "sí" : "no"}. Plantilla de recordatorio: ${cfg.plantilla || "ninguna"}.`));
 }

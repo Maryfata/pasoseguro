@@ -180,6 +180,9 @@ Sin verificar tu negocio, Meta te deja iniciar conversaciones con 250 personas d
 | Variable | Para qué |
 |---|---|
 | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID` | Mandar mensajes con la API de Meta. |
+| `HOST` | Dónde escucha el bot. Por defecto `127.0.0.1`: solo Caddy, en la misma máquina, le habla. |
+| `CONFIAR_PROXY` | `1` (por defecto): para los límites usa la IP que pasa Caddy, solo si la conexión viene de la misma máquina. `0`: nunca. |
+| `MAX_CODIGOS` | Cuántos códigos para conectar la app puede haber vigentes a la vez. Por defecto 500. |
 | `WHATSAPP_APP_SECRET` | Revisar que cada mensaje venga de Meta (firma `X-Hub-Signature-256`). |
 | `WHATSAPP_VERIFY_TOKEN` | La verificación del webhook. |
 | `GRAPH_VERSION` | Versión de la API. Por defecto `v27.0`; usa la que muestre tu panel de Meta. |
@@ -214,6 +217,10 @@ Palabras: `AYUDA`, `MIS DATOS`, `BORRAR` (pide confirmar), `BORRAR TODO`, `BAJA`
 - Meta reintenta mensajes: cada uno cuenta una vez.
 - Cinco códigos equivocados desde un número lo bloquean una hora.
 - Los tokens de la app se guardan como hash SHA-256.
+- **Límites (rate limiting).** Cada IP puede hacer 120 peticiones por minuto a la API. Pedir códigos para conectar la app: 5 cada 10 minutos por IP, y nunca más de `MAX_CODIGOS` vigentes (si se llena, contesta 503 y «intenta en un minuto»). Firmas falsas, tokens equivocados o verificaciones malas de más bloquean esa IP 15 minutos. Siempre con `429` y `Retry-After`.
+- **Solo HTTPS.** El bot escucha en `127.0.0.1` y Caddy pone el certificado, manda a HTTPS y agrega HSTS por un año. Cada respuesta lleva `nosniff`, `no-referrer`, una política de seguridad que no deja cargar nada y `X-Frame-Options: DENY`. Peticiones lentas o gigantes se cortan: hasta 1 MB para los mensajes de Meta, unos pocos KB para la app y 20 segundos por petición (Caddy, además, no deja pasar nada de más de 2 MB).
+- **Encierro en el servidor.** El servicio de systemd no tiene permisos de administrador, solo escribe en su carpeta y en `/dev/shm`, y no ve el resto de la máquina. Revísalo con `systemd-analyze security pasoseguro-bot`.
+- **Secretos.** Viven solo en `/etc/pasoseguro-bot.env` (permiso 600), nunca en GitHub: `.gitignore` deja fuera `.env` y `datos.enc`, y GitHub revisa cada subida y frena las que traen una llave (escaneo de secretos con protección al subir). Si una llave se filtra, cámbiala en Meta y genera otra `CLAVE_DATOS`.
 - Se borran solos: registros de más de `RETENCION_MESES`, pláticas sin permiso de más de 30 días y códigos vencidos.
 - **Notas de voz.** Solo se escuchan de quien ya dio su permiso. El audio se baja con el token de Meta, se revisa su tamaño (máximo 2 MB) y su huella SHA-256, se guarda en memoria (`/dev/shm`) y se borra en cuanto termina, salga bien o mal. Se guarda solo el texto, cifrado como lo demás. Se escuchan de una en una, para no ahogar la máquina.
 - **Por voz solo se anota.** `BORRAR`, `BAJA` y los permisos se escriben, para que un error al escuchar no borre nada.

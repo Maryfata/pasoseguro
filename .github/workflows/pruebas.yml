@@ -1,0 +1,45 @@
+# Pruebas y revisiones de seguridad en cada cambio, y cada lunes por si aparece una falla nueva.
+# Si algo sale en rojo, el mensaje de ese paso dice qué pasó y cómo arreglarlo (o pídeselo a Claude).
+name: Pruebas y seguridad
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 13 * * 1"
+permissions:
+  contents: read
+jobs:
+  pagina:
+    name: Página y app
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: La política de seguridad está al día con los scripts
+        run: node herramientas/csp.mjs --revisar
+      - name: Enlaces, imágenes, encabezados y política de cada página
+        run: node herramientas/revisa_sitio.mjs
+  secretos:
+    name: Sin llaves ni contraseñas en el código
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: node herramientas/secretos.mjs
+  bot:
+    name: Bot de WhatsApp
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bot
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Pruebas del bot (firmas, cifrado, permisos, límites, recordatorios y notas de voz)
+        run: npm test
+      - name: Auditoría de dependencias
+        run: npm audit --audit-level=moderate

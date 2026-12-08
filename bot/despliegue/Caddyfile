@@ -1,4 +1,18 @@
-# Cambia el dominio si usaste otro nombre en DuckDNS. Caddy saca y renueva el certificado HTTPS solo.
+# Cambia el dominio si usaste otro nombre en DuckDNS. Caddy saca y renueva el certificado HTTPS solo,
+# y manda a HTTPS a quien llegue por HTTP.
 pasoseguro-bot.duckdns.org {
+	header {
+		# Solo HTTPS durante un año, también en subdominios (HSTS)
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		X-Frame-Options "DENY"
+		# No decir qué programa contesta
+		-Server
+	}
+	# Nada más grande que 2 MB llega al bot. Las notas de voz no pasan por aquí: el bot las baja de Meta.
+	request_body {
+		max_size 2MB
+	}
 	reverse_proxy 127.0.0.1:8787
 }

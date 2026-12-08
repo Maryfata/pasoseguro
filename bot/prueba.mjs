@@ -7,7 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import { execFile } from "node:child_process";
 import { interpreta, conversa, purga, horaDe } from "./nucleo.mjs";
-import { config, firmaValida, cifra, descifra, abreAlmacen, crearServidor, cuerpoWA, horaLocal } from "./servidor.mjs";
+import { config, firmaValida, cifra, descifra, abreAlmacen, crearServidor, cuerpoWA, horaLocal, igual, limitador } from "./servidor.mjs";
 import { transcribe, bajaAudio, limpiaTranscripcion } from "./voz.mjs";
 
 const SECRETO = "secreto-de-prueba", ORIGEN = "https://app.pasoseguro.test";
@@ -377,4 +377,77 @@ test("voz: ffmpeg convierte, whisper escucha y el audio se borra", async () => {
   assert.equal(limpiaTranscripcion("Subtítulos realizados por la comunidad de Amara.org"), "");
   assert.equal(limpiaTranscripcion(" Glucosa 130 (música)"), "Glucosa 130");
   await assert.rejects(bajaAudio({ graph: "https://graph.invalid", version: "v27.0", token: "t", audioMaxBytes: 1e6 }, "../../me"), /id de audio raro/);
+});
+
+test("seguridad: escucha solo en la propia máquina, compara secretos en tiempo constante y pone cabeceras", async () => {
+  const base = { WHATSAPP_TOKEN: "t", WHATSAPP_PHONE_ID: "1", WHATSAPP_APP_SECRET: SECRETO, WHATSAPP_VERIFY_TOKEN: "verifica", CLAVE_DATOS: crypto.randomBytes(32).toString("base64") };
+  assert.equal(config(base).host, "127.0.0.1");
+  assert.equal(config({ ...base, HOST: "0.0.0.0" }).host, "0.0.0.0");
+  assert.equal(igual("abc", "abc"), true);
+  assert.equal(igual("abc", "abd"), false);
+  assert.equal(igual("abc", "abcd"), false);
+  const s = await levanta();
+  try {
+    const r = await fetch(`${s.base}/salud`);
+    assert.equal(r.headers.get("x-content-type-options"), "nosniff");
+    assert.equal(r.headers.get("referrer-policy"), "no-referrer");
+    assert.match(r.headers.get("content-security-policy"), /default-src 'none'; frame-ancestors 'none'/);
+    assert.equal(r.headers.get("cache-control"), "no-store");
+    assert.equal(s.srv.requestTimeout, 20_000);
+    const v = await fetch(`${s.base}/webhook?hub.mode=subscribe&hub.verify_token=verifica&hub.challenge=123`);
+    assert.equal(v.status, 200); assert.equal(await v.text(), "123"); assert.equal(v.headers.get("x-content-type-options"), "nosniff");
+  } finally { await s.cierra(); }
+});
+
+test("seguridad: límites de peticiones y de códigos para conectar la app", async () => {
+  const pide = (s, ip) => fetch(`${s.base}/api/vincular`, { method: "POST", headers: { Origin: ORIGEN, "Content-Type": "application/json", "X-Forwarded-For": ip }, body: JSON.stringify({ permiso: true }) });
+  // Nunca hay más de MAX_CODIGOS vigentes.
+  let s = await levanta({ MAX_CODIGOS: "3" });
+  try {
+    for (const ip of ["10.0.0.1", "10.0.0.2", "10.0.0.3"]) assert.equal((await pide(s, ip)).status, 201);
+    const lleno = await pide(s, "10.0.0.4");
+    assert.equal(lleno.status, 503); assert.equal(lleno.headers.get("retry-after"), "60");
+    assert.equal(lleno.headers.get("access-control-allow-origin"), ORIGEN, "la app puede leer el aviso");
+  } finally { await s.cierra(); }
+  s = await levanta();
+  try {
+    // Cada IP pide 5 códigos cada 10 minutos; otra IP sigue normal.
+    for (let i = 0; i < 5; i++) assert.equal((await pide(s, "10.0.1.1")).status, 201);
+    const r = await pide(s, "10.0.1.1");
+    assert.equal(r.status, 429); assert.ok(+r.headers.get("retry-after") > 0);
+    assert.equal((await pide(s, "10.0.1.2")).status, 201);
+    // Sin proxy de confianza, X-Forwarded-For no cuenta: la IP es la de la conexión.
+    // Tokens equivocados: a los 20 la IP espera 15 minutos, aunque luego mande uno bueno.
+    const malo = ip => fetch(`${s.base}/api/avance`, { headers: { Authorization: "Bearer " + "0".repeat(64), "X-Forwarded-For": ip } });
+    for (let i = 0; i < 21; i++) assert.equal((await malo("10.0.2.1")).status, 401);
+    assert.equal((await malo("10.0.2.1")).status, 429);
+    assert.equal((await fetch(`${s.base}/salud`, { headers: { "X-Forwarded-For": "10.0.2.1" } })).status, 429);
+    assert.equal((await malo("10.0.2.2")).status, 401, "otra IP no paga por la primera");
+    // Firmas falsas en el webhook: a las 30 se bloquea esa IP.
+    const falsa = ip => fetch(`${s.base}/webhook`, { method: "POST", headers: { "X-Hub-Signature-256": "sha256=" + "0".repeat(64), "X-Forwarded-For": ip }, body: "{}" });
+    for (let i = 0; i < 31; i++) assert.equal((await falsa("10.0.3.1")).status, 401);
+    assert.equal((await falsa("10.0.3.1")).status, 429);
+    assert.equal(await s.escribe("5213300000099", "hola"), 200, "Meta, desde su IP, sigue entrando");
+    // Muchas peticiones buenas a la API desde una IP: más de 120 por minuto esperan.
+    const { token } = await (await pide(s, "10.0.4.1")).json();
+    const estados = [];
+    for (let i = 0; i < 121; i++) estados.push((await fetch(`${s.base}/api/avance`, { headers: { Authorization: `Bearer ${token}`, "X-Forwarded-For": "10.0.4.1" } })).status);
+    assert.deepEqual([...new Set(estados.slice(0, 119))], [200]);
+    assert.deepEqual(estados.slice(119), [429, 429]);
+  } finally { await s.cierra(); }
+  // Sin confiar en el proxy, la cabecera no sirve para esquivar el límite.
+  s = await levanta({ CONFIAR_PROXY: "0" });
+  try {
+    for (let i = 0; i < 5; i++) assert.equal((await pide(s, `10.1.0.${i}`)).status, 201);
+    assert.equal((await pide(s, "10.1.0.99")).status, 429);
+  } finally { await s.cierra(); }
+});
+
+test("seguridad: el limitador cuenta por ventana y bloquea", () => {
+  let t = 0; const l = limitador(() => t);
+  assert.equal(l.permite("a", 2, 1000), true); assert.equal(l.permite("a", 2, 1000), true); assert.equal(l.permite("a", 2, 1000), false);
+  t = 1001; assert.equal(l.permite("a", 2, 1000), true, "se reinicia al pasar la ventana");
+  assert.equal(l.permite("b", 1, 1000, 5000), true); assert.equal(l.permite("b", 1, 1000, 5000), false);
+  t = 2500; assert.equal(l.bloqueado("b"), true); assert.equal(l.permite("b", 1, 1000, 5000), false);
+  t = 7000; assert.equal(l.bloqueado("b"), false); assert.equal(l.permite("b", 1, 1000, 5000), true);
 });

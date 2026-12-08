@@ -7,7 +7,7 @@
 <meta name="description" content="Tu glucosa, tus pastillas, tus pies, tus citas y tu familia en uno o dos toques. Se instala en tu teléfono y abre sin internet.">
 <meta name="referrer" content="no-referrer">
 <!-- Política de seguridad: solo corren los scripts de esta página. Si cambias el código de un script de esta página, corre «node herramientas/csp.mjs» para actualizar los sha256. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-P58pq8k19Wrd/X1MD4BdI+5zUnccN59OpASjy3IGLa8=' 'sha256-ucXwI6su/a4fatsQ1DhBTWQ2gYHi2/VNk0TJPJugqgI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8a1vADAmXOfwEehRvGNDt1t4ZfMpWxAHpTJohwshyvI=' 'sha256-KWtG7NqOQBqSQOGlsiRsk5bI3N8Sj4zv8aUxbsI1m7w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22 width=%22256%22 height=%22256%22%3E%3Ctitle%3EPasoSeguro%3C/title%3E%3Cg transform=%22translate%28-26.24 -27.75%29 scale%281.205%29%22%3E%3Cpath fill=%22%232B2F8F%22 fill-rule=%22evenodd%22 d=%22M164 23 C188 23 205 49 205 79 C205 111 200.67 133.51 195 165 C192.34 179.76 184.5 193 172 193 C161 193 152 179 152 163 C152 149 157 137 157 123 C157 103 139 91 139 71 C139 45 149 23 164 23Z M145 69 A17 17 0 1 0 179 69 A17 17 0 1 0 145 69Z%22/%3E%3Cpath fill=%22%232B2F8F%22 d=%22M92 57 C68 57 51 83 51 113 C51 145 55.33 167.51 61 199 C63.66 213.76 71.5 227 84 227 C95 227 104 213 104 197 C104 183 99 171 99 157 C99 137 117 125 117 105 C117 79 107 57 92 57Z%22/%3E%3Cpath fill=%22%23F26B2A%22 d=%22M145 69 A17 17 0 1 1 179 69 A17 17 0 1 1 145 69Z%22/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
 <meta name="theme-color" content="#F1EFE8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13152A" media="(prefers-color-scheme: dark)">
@@ -21,6 +21,8 @@
 (function () {
   var ps = window.__ps = { app: false, letras: false };
   document.documentElement.classList.add("js");
+  // Modo claro u oscuro elegido en Más (o en la página de inicio): se pone antes de pintar para que no parpadee.
+  try { var tema = localStorage.getItem("pasoseguro:tema"); if (tema === "claro" || tema === "oscuro") document.documentElement.setAttribute("data-theme", tema === "oscuro" ? "dark" : "light"); } catch (e) {}
   function quita() {
     if (ps.fuera) return; ps.fuera = true;
     var e = document.getElementById("esqueleto"); if (!e) return;
@@ -936,6 +938,11 @@ html{scroll-padding-top:76px}
    <div class="btns"><button class="btn main" type="button" id="ins-btn" hidden>Instalar la app</button><button class="btn" type="button" id="ins-compartir" hidden>Mándasela a alguien</button></div>
    <p class="small" id="ins-estado" aria-live="polite"></p>
  </article>
+ <article class="card" id="tema-card" aria-labelledby="t-tema">
+   <h2 id="t-tema">Modo claro u oscuro</h2>
+   <p class="small" id="tema-n">Con «Como el teléfono», la app cambia sola cuando tu teléfono cambia.</p>
+   <div class="seg" role="group" aria-labelledby="t-tema" aria-describedby="tema-n" id="tema-seg"><button type="button" data-tema="" aria-pressed="true">Como el teléfono</button><button type="button" data-tema="claro" aria-pressed="false">Claro</button><button type="button" data-tema="oscuro" aria-pressed="false">Oscuro</button></div>
+ </article>
  <nav class="lista-mas" aria-label="Más secciones">
   <a class="fila-mas" href="#medicinas"><svg class="arco" viewBox="0 0 80 110" aria-hidden="true" focusable="false"><path class="marco" d="M8 106V40a32 32 0 0 1 64 0v66z"/><g transform="translate(0 12)"><g transform="rotate(-38 35 38)"><rect x="17" y="30" width="36" height="16" rx="8"/><path d="M35 30v16"/></g><circle cx="52" cy="60" r="10"/><path d="M45 67l14-14"/></g></svg><span><b>Tus medicinas</b><small>Horarios y recordatorios por WhatsApp</small></span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></a>
   <a class="fila-mas" href="#pies"><svg class="arco" viewBox="0 0 80 110" aria-hidden="true" focusable="false"><path class="marco" d="M8 106V40a32 32 0 0 1 64 0v66z"/><g transform="translate(0 12)"><path d="M38.48 36 C43.04 36 46.27 40.94 46.27 46.64 C46.27 52.72 45.45 57 44.37 62.98 C43.87 65.78 42.38 68.3 40 68.3 C37.91 68.3 36.2 65.64 36.2 62.6 C36.2 59.94 37.15 57.66 37.15 55 C37.15 51.2 33.73 48.92 33.73 45.12 C33.73 40.18 35.63 36 38.48 36Z"/></g></svg><span><b>Tus pies y tu báscula</b><small>Tu báscula, medir, fotos y la prueba del tacto</small></span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></a>
@@ -1323,7 +1330,7 @@ html{scroll-padding-top:76px}
 </section>
 <section class="view" data-view="cookies" aria-labelledby="t-cookies" hidden>
  <header class="vhead"><p class="fecha"><a href="#privacidad">Tus datos</a></p><h1 id="t-cookies" tabindex="-1">Cookies</h1><p class="lede">Solo lo necesario, a menos que digas que sí.</p></header>
- <div class="stack una"><article class="card" aria-labelledby="ck-1"><h2 id="ck-1">Tu elección</h2><p><b>Necesarias, siempre encendidas.</b> Guardan en este teléfono tus registros (solo si diste tu permiso), tu elección de cookies, si preferiste ver la demostración y una copia de la app para que abra sin internet. Esa copia solo tiene la página, las letras y los dibujos, nunca tus datos. Sin ellas la app no recuerda nada.</p><label class='casilla'><input type='checkbox' id='ck-medicion'><span><b>Medición sin tu nombre (opcional).</b> Contar qué pantallas se usan para mejorar la app. Hoy no hay ninguna herramienta de medición instalada: si la agregamos, te diremos cuál y te volveremos a preguntar.</span></label><div class='btns'><button class='btn main' type='button' id='ck-guardar'>Guardar mi elección</button></div><p class='small' id='ck-estado' aria-live='polite'></p></article><article class="card" aria-labelledby="ck-2"><h2 id="ck-2">Lo que no usamos</h2><p>No usamos cookies de publicidad, píxeles de redes sociales ni rastreadores de otras empresas. Las letras, los íconos y las ilustraciones viven dentro de la app: no se cargan de otros sitios.</p></article><article class="card" aria-labelledby="ck-3"><h2 id="ck-3">Dónde se abre la app</h2><p>La página y la app se sirven desde GitHub Pages, de GitHub. La versión de prueba también se abre dentro de Claude, de Anthropic. Cada uno ve datos técnicos de tu visita, como tu dirección IP, y tiene su propio aviso de privacidad. Tus registros no se les mandan: se quedan en tu teléfono.</p><p class='small'>Última actualización: 7 de diciembre de 2026.</p></article></div>
+ <div class="stack una"><article class="card" aria-labelledby="ck-1"><h2 id="ck-1">Tu elección</h2><p><b>Necesarias, siempre encendidas.</b> Guardan en este teléfono tus registros (solo si diste tu permiso), tu elección de cookies, si preferiste ver la demostración, el modo claro u oscuro si lo cambiaste y una copia de la app para que abra sin internet. Esa copia solo tiene la página, las letras y los dibujos, nunca tus datos. Sin ellas la app no recuerda nada.</p><label class='casilla'><input type='checkbox' id='ck-medicion'><span><b>Medición sin tu nombre (opcional).</b> Contar qué pantallas se usan para mejorar la app. Hoy no hay ninguna herramienta de medición instalada: si la agregamos, te diremos cuál y te volveremos a preguntar.</span></label><div class='btns'><button class='btn main' type='button' id='ck-guardar'>Guardar mi elección</button></div><p class='small' id='ck-estado' aria-live='polite'></p></article><article class="card" aria-labelledby="ck-2"><h2 id="ck-2">Lo que no usamos</h2><p>No usamos cookies de publicidad, píxeles de redes sociales ni rastreadores de otras empresas. Las letras, los íconos y las ilustraciones viven dentro de la app: no se cargan de otros sitios.</p></article><article class="card" aria-labelledby="ck-3"><h2 id="ck-3">Dónde se abre la app</h2><p>La página y la app se sirven desde GitHub Pages, de GitHub. La versión de prueba también se abre dentro de Claude, de Anthropic. Cada uno ve datos técnicos de tu visita, como tu dirección IP, y tiene su propio aviso de privacidad. Tus registros no se les mandan: se quedan en tu teléfono.</p><p class='small'>Última actualización: 7 de diciembre de 2026.</p></article></div>
 </section>
 <section class="view" data-view="proveedores" aria-labelledby="t-proveedores" hidden>
  <header class="vhead"><p class="fecha"><a href="#privacidad">Tus datos</a></p><h1 id="t-proveedores" tabindex="-1">Proveedores</h1><p class="lede">Quién nos ayuda con tus datos y con qué contrato.</p></header>
@@ -2342,7 +2349,12 @@ $("hu-talla").addEventListener("change", e => { S.talla = +e.target.value; pinta
 function agregaFoto(inp, cont, despues) {
   const f = inp.files && inp.files[0]; if (!f) return;
   const fig = document.createElement("figure");
-  fig.innerHTML = `<img src="${URL.createObjectURL(f)}" alt="Foto de hoy, ${fHora(hm())}"><figcaption>Hoy, ${fHora(hm())}</figcaption>`;
+  // Enlace temporal a la foto: se suelta en cuanto se dibuja, así no queda abierto en memoria.
+  const u = URL.createObjectURL(f);
+  fig.innerHTML = `<img src="${u}" alt="Foto de hoy, ${fHora(hm())}"><figcaption>Hoy, ${fHora(hm())}</figcaption>`;
+  const suelta = () => URL.revokeObjectURL(u);
+  fig.querySelector("img").addEventListener("load", suelta, { once: true });
+  fig.querySelector("img").addEventListener("error", suelta, { once: true });
   cont.prepend(fig); inp.value = ""; if (despues) despues();
 }
 $("foto-in").addEventListener("change", e => agregaFoto(e.target, $("fotos"), () => { fotos.push(hm()); pintarCitas(); aviso("Guardamos tu foto para tu podólogo."); }));
@@ -3481,6 +3493,30 @@ function arranca(data) {
   if (S.modo !== "real" && leerLS(CLAVE_ELECCION) !== "demo") abreBienvenida(1); else muestraCookies();
   sincronizar();
 }
+// ---------- modo claro u oscuro ----------
+// Se guarda en este teléfono con la clave pasoseguro:tema, la misma que usa el botón de la página de inicio.
+const CLAVE_TEMA = "pasoseguro:tema";
+const leeTema = () => { try { const v = localStorage.getItem(CLAVE_TEMA); return v === "claro" || v === "oscuro" ? v : ""; } catch { return ""; } };
+let temaElegido = leeTema();
+function pintaTema() {
+  const r = document.documentElement;
+  if (temaElegido) r.setAttribute("data-theme", temaElegido === "oscuro" ? "dark" : "light"); else r.removeAttribute("data-theme");
+  qsa('meta[name="theme-color"][media]').forEach(m => {
+    const o = m.dataset.media || m.getAttribute("media"); m.dataset.media = o;
+    m.setAttribute("media", !temaElegido ? o : (temaElegido === "oscuro") === /dark/.test(o) ? "all" : "not all");
+  });
+  qsa("#tema-seg [data-tema]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tema === temaElegido)));
+}
+$("tema-seg")?.addEventListener("click", e => {
+  const b = e.target.closest("[data-tema]"); if (!b || b.dataset.tema === temaElegido) return;
+  temaElegido = b.dataset.tema;
+  try { if (temaElegido) localStorage.setItem(CLAVE_TEMA, temaElegido); else localStorage.removeItem(CLAVE_TEMA); } catch {}
+  pintaTema();
+  aviso(temaElegido === "claro" ? "Listo: ahora ves la app en modo claro." : temaElegido === "oscuro" ? "Listo: ahora ves la app en modo oscuro." : "Listo: la app cambia sola, como tu teléfono.");
+});
+addEventListener("storage", e => { if (e.key === CLAVE_TEMA || e.key === null) { temaElegido = leeTema(); pintaTema(); } });
+pintaTema();
+
 // ---------- tenerla en tu teléfono (app instalable) y sin internet ----------
 const enMarco = (() => { try { return window.top !== window.self; } catch { return true; } })();
 const yaInstalada = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;

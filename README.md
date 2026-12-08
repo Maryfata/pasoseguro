@@ -9,17 +9,19 @@ Se publica sola con GitHub Pages desde la rama `main` de este repositorio: cada 
 
 ```
 index.html        La landing
+tema.js           El botón de modo claro u oscuro (lo único con JavaScript en la landing)
 app/              La app (index.html, ilustraciones, íconos, manifest.webmanifest y sw.js)
 legal/            Aviso de privacidad, términos, reembolsos, cookies y proveedores
 404.html          Página para enlaces rotos, con botones a la app y al inicio
-img/              Capturas de la app y compartir.jpg (la vista previa al mandar el enlace)
+img/              Capturas de la app, compartir.jpg (la vista previa al mandar el enlace) y marca/ (piezas del manual v4)
 fuentes/          Atkinson Hyperlegible, Lexend y Fraunces, con su licencia
 estilo.css        Estilos de la landing y de los avisos
 sitemap.xml       Lista de páginas para Google
 bot/              Servidor del bot de WhatsApp (no se publica en la página)
 docs/             Plantilla de contrato con proveedores (no se publica)
-herramientas/     csp.mjs, que pone al día la política de seguridad (no se publica)
-.github/          Revisión automática de la política de seguridad en cada cambio
+herramientas/     csp.mjs (política de seguridad), revisa_sitio.mjs (prueba de las páginas) y secretos.mjs (no se publica)
+.github/          Pruebas y revisiones de seguridad en cada cambio, y Dependabot
+SECURITY.md       Cómo avisarnos de una falla de seguridad y qué protege hoy a PasoSeguro
 _config.yml       Le dice a GitHub Pages que no publique bot/, docs/ ni herramientas/
 ```
 
@@ -30,7 +32,7 @@ El repositorio es público porque GitHub Pages gratis solo publica repositorios 
 Abre el archivo en github.com, toca el lápiz, haz el cambio y toca **Commit changes**. En uno o dos minutos se ve en la página.
 
 - Textos, avisos legales, el domicilio y `config-ps` se cambian así, sin más.
-- Si cambias el código de un `<script>` (los que no dicen `type="application/json"`), corre `node herramientas/csp.mjs` en una terminal o pídeselo a Claude, y sube el cambio. Si no, el navegador no deja correr ese código y la app no abre. GitHub lo revisa en cada cambio: si en **Actions** sale una cruz roja en «Revisar la política de seguridad», es esto.
+- Si cambias el código de un `<script>` (los que no dicen `type="application/json"`), corre `node herramientas/csp.mjs` en una terminal o pídeselo a Claude, y sube el cambio. Si no, el navegador no deja correr ese código y la app no abre. GitHub lo revisa en cada cambio: si en **Actions** sale una cruz roja en «Pruebas y seguridad», abre el paso en rojo y te dice qué pasó (política de seguridad, un enlace roto, una llave en el código o una prueba del bot).
 
 ## Publicar en otra cuenta (desde una computadora, sin terminal)
 
@@ -41,7 +43,7 @@ Abre el archivo en github.com, toca el lápiz, haz el cambio y toca **Commit cha
 5. En uno o dos minutos aparece tu dirección: `https://TU-USUARIO.github.io/pasoseguro/`. La app queda en `.../pasoseguro/app/`.
 6. Busca `maryfata.github.io/pasoseguro` en `index.html` y `sitemap.xml` y cámbialo por tu dirección, para que la vista previa al compartir y Google apunten a ella.
 
-Si al arrastrar no se suben `.gitignore` ni la carpeta `.github` (en Mac lo que empieza con punto se esconde), crea `.gitignore` con **Add file**, **Create new file**, y copia su contenido del zip. `.github` es opcional: solo trae la revisión automática.
+Si al arrastrar no se suben `.gitignore` ni la carpeta `.github` (en Mac lo que empieza con punto se esconde), crea `.gitignore` con **Add file**, **Create new file**, y copia su contenido del zip. `.github` es opcional: trae las pruebas automáticas y Dependabot.
 
 ## La app en tu teléfono (sin tienda de apps)
 
@@ -84,7 +86,7 @@ En el servidor, pon `APP_ORIGEN=https://maryfata.github.io` y `AVISO_URL=https:/
 
 ## Privacidad de la página
 
-La landing no usa cookies, ni rastreadores, ni JavaScript. Las letras, los íconos y las ilustraciones viven en el propio sitio: no se piden a otros servidores. GitHub Pages ve datos técnicos de cada visita, como la dirección IP, según su propia declaración de privacidad.
+La landing no usa cookies ni rastreadores. Su único JavaScript es `tema.js`, el botón de modo claro u oscuro: guarda tu elección en el navegador (`pasoseguro:tema`, la misma clave que usa la app) solo si lo tocas. Las letras, los íconos y las ilustraciones viven en el propio sitio: no se piden a otros servidores. GitHub Pages ve datos técnicos de cada visita, como la dirección IP, según su propia declaración de privacidad.
 
 Cada página trae su política de seguridad (`Content-Security-Policy`) y no manda la dirección de donde viene al abrir un enlace (`referrer`). La política solo deja correr el código de la propia app, comprobado con su sha256: un código metido desde fuera no corre. Como GitHub Pages no deja poner encabezados, va dentro de cada página, en una etiqueta `<meta>`.
 

@@ -10,7 +10,31 @@ EnvironmentFile=/etc/pasoseguro-bot.env
 ExecStart=/usr/bin/node servidor.mjs
 Restart=always
 RestartSec=3
+
+# Encierro del bot: solo puede escribir en su carpeta (datos.enc) y en /dev/shm (el audio de paso).
+# Para ver qué tan encerrado quedó: systemd-analyze security pasoseguro-bot
 NoNewPrivileges=true
+UMask=0077
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/ubuntu/pasoseguro-bot
+ProtectProc=invisible
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+LockPersonality=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+# Node necesita escribir y ejecutar memoria para su JIT: por eso no va MemoryDenyWriteExecute.
 
 [Install]
 WantedBy=multi-user.target
