@@ -7,7 +7,7 @@
 <meta name="description" content="Tu glucosa, tus pastillas, tus pies, tus citas y tu familia en uno o dos toques. Se instala en tu teléfono y abre sin internet.">
 <meta name="referrer" content="no-referrer">
 <!-- Política de seguridad: solo corren los scripts de esta página. Si cambias el código de un script de esta página, corre «node herramientas/csp.mjs» para actualizar los sha256. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8a1vADAmXOfwEehRvGNDt1t4ZfMpWxAHpTJohwshyvI=' 'sha256-ChAdfIPJdZ7HhLeziNwqJ8t9Rcrjvn4LJkILZFPuVVk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8a1vADAmXOfwEehRvGNDt1t4ZfMpWxAHpTJohwshyvI=' 'sha256-1u6tTh58Nhk+BHvb0Y/51/VK8fFjcVH5hrJFGanHyoI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22 width=%22256%22 height=%22256%22%3E%3Ctitle%3EPasoSeguro%3C/title%3E%3Cg transform=%22translate%28-26.24 -27.75%29 scale%281.205%29%22%3E%3Cpath fill=%22%232B2F8F%22 fill-rule=%22evenodd%22 d=%22M164 23 C188 23 205 49 205 79 C205 111 200.67 133.51 195 165 C192.34 179.76 184.5 193 172 193 C161 193 152 179 152 163 C152 149 157 137 157 123 C157 103 139 91 139 71 C139 45 149 23 164 23Z M145 69 A17 17 0 1 0 179 69 A17 17 0 1 0 145 69Z%22/%3E%3Cpath fill=%22%232B2F8F%22 d=%22M92 57 C68 57 51 83 51 113 C51 145 55.33 167.51 61 199 C63.66 213.76 71.5 227 84 227 C95 227 104 213 104 197 C104 183 99 171 99 157 C99 137 117 125 117 105 C117 79 107 57 92 57Z%22/%3E%3Cpath fill=%22%23F26B2A%22 d=%22M145 69 A17 17 0 1 1 179 69 A17 17 0 1 1 145 69Z%22/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
 <meta name="theme-color" content="#F1EFE8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13152A" media="(prefers-color-scheme: dark)">
@@ -2455,10 +2455,12 @@ function resumenRutina(ses, dia) {
     proxima: inicio ? diaAntes(inicio, -7 * semana) : null
   };
 }
+// Solo nombres de la lista: «constructor» o «__proto__» también «existen» en cualquier objeto y no son ejercicios.
+const esEjercicio = id => typeof id === "string" && Object.prototype.hasOwnProperty.call(EJERCICIOS, id);
 // Guarda una sesión: sube o baja el nivel de cada ejercicio que marcaste. Los que saltaste se quedan igual.
 // Si no marcaste ninguno, no cuenta como sesión.
 function cierraSesion(r, plan, como, dia, hora) {
-  const niv = { ...(r?.niv || {}) }, hechos = plan.filter(id => EJERCICIOS[id] && COMO.includes(como[id]));
+  const niv = { ...(r?.niv || {}) }, hechos = plan.filter(id => esEjercicio(id) && COMO.includes(como?.[id]));
   let subio = 0, bajo = 0;
   for (const id of hechos) {
     const antes = niv[id]?.n ?? 0, nv = siguienteNivel(niv[id], como[id], EJERCICIOS[id].niveles.length);
@@ -2472,7 +2474,7 @@ function cierraSesion(r, plan, como, dia, hora) {
 // Lo que necesitas para una sesión, según el nivel de cada ejercicio (el de recoger cambia de algodón a lápiz y a pelota).
 function cosasDe(plan, niv = {}) {
   const set = new Set(["silla"]);
-  for (const id of plan) { const e = EJERCICIOS[id], n = Math.min(niv[id]?.n ?? 0, e.niveles.length - 1); if (e.cosas) set.add(e.cosas[e.cosas.length > 1 ? n : 0]); }
+  for (const id of plan) { if (!esEjercicio(id)) continue; const e = EJERCICIOS[id], n = Math.min(niv[id]?.n ?? 0, e.niveles.length - 1); if (e.cosas) set.add(e.cosas[e.cosas.length > 1 ? n : 0]); }
   return [...set];
 }
 // <<< núcleo de rutina
@@ -4114,8 +4116,8 @@ function normaliza() {
   Object.values(esObj(S.pies) ? S.pies : {}).forEach(e => { if (!esObj(e)) return; if (!seis(e.d) || !seis(e.i)) { delete e.d; delete e.i; } ["ayer", "piel"].forEach(c => { if (e[c] !== true) delete e[c]; }); });
   // La rutina de pies: solo ejercicios que existen, niveles dentro de su rango y sesiones con fecha, de la más vieja a la más nueva.
   const ru = esObj(S.rutina) ? S.rutina : {}, niv = {};
-  for (const [id, v] of Object.entries(esObj(ru.niv) ? ru.niv : {})) if (EJERCICIOS[id] && esObj(v) && Number.isInteger(v.n)) niv[id] = { n: Math.min(Math.max(v.n, 0), EJERCICIOS[id].niveles.length - 1), c: v.c === 1 ? 1 : 0 };
-  S.rutina = { ok: esFecha(String(ru.ok)) ? ru.ok : null, niv, ses: (Array.isArray(ru.ses) ? ru.ses : []).filter(x => esObj(x) && esFecha(String(x.k))).map(x => ({ k: x.k, h: /^\d{1,2}:\d{2}$/.test(x.h) ? x.h : "", hechos: [...new Set((Array.isArray(x.hechos) ? x.hechos : []).filter(id => typeof id === "string" && EJERCICIOS[id]))] })).sort((a, b) => a.k.localeCompare(b.k)) };
+  for (const [id, v] of Object.entries(esObj(ru.niv) ? ru.niv : {})) if (esEjercicio(id) && esObj(v) && Number.isInteger(v.n)) niv[id] = { n: Math.min(Math.max(v.n, 0), EJERCICIOS[id].niveles.length - 1), c: v.c === 1 ? 1 : 0 };
+  S.rutina = { ok: esFecha(String(ru.ok)) ? ru.ok : null, niv, ses: (Array.isArray(ru.ses) ? ru.ses : []).filter(x => esObj(x) && esFecha(String(x.k))).map(x => ({ k: x.k, h: /^\d{1,2}:\d{2}$/.test(x.h) ? x.h : "", hechos: [...new Set((Array.isArray(x.hechos) ? x.hechos : []).filter(esEjercicio))] })).sort((a, b) => a.k.localeCompare(b.k)) };
   S.tacto = Array.isArray(S.tacto) ? S.tacto.filter(t => t && /^\d{4}-\d{2}-\d{2}$/.test(t.k) && Array.isArray(t.no)).map(t => ({ k: t.k, h: String(t.h || "").slice(0, 5), no: [...new Set(t.no.filter(x => SITIOS.includes(x)))] })) : [];
   S.recWA = { on: !!S.recWA?.on, nombre: !!S.recWA?.nombre };
   S.lectura = { vel: [0, 1, 2].includes(S.lectura?.vel) ? S.lectura.vel : 0 };

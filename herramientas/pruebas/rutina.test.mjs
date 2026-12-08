@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { nucleo, azar } from "./nucleo.mjs";
 
-const { GRUPOS, EJERCICIOS, PLANTILLAS, PROGRAMA, COMO, siguienteNivel, resumenRutina, cierraSesion, cosasDe, diaAntes } = nucleo("pies", "rutina");
+const { GRUPOS, EJERCICIOS, PLANTILLAS, PROGRAMA, COMO, siguienteNivel, resumenRutina, cierraSesion, cosasDe, esEjercicio, diaAntes } = nucleo("pies", "rutina");
 const { DIBUJO } = nucleo("dibujos");
 const HOY = "2026-12-08", hace = n => diaAntes(HOY, n);
 const IDS = Object.keys(EJERCICIOS);
@@ -151,6 +151,17 @@ test("si no marcaste ningún ejercicio, no cuenta como sesión", () => {
   const x = cierraSesion(r, PLANTILLAS[1], { pelota: "quién sabe" }, HOY, "9:00");
   assert.equal(x.hechos, 0);
   assert.equal(x.r, r);
+});
+
+test("un nombre que no es de la lista no cuenta como ejercicio, ni los que tiene cualquier objeto", () => {
+  for (const raro of ["constructor", "__proto__", "toString", "hasOwnProperty", "valueOf", "", "ARRIBA", 3, null, undefined]) assert.equal(esEjercicio(raro), false, String(raro));
+  assert.ok(IDS.every(esEjercicio));
+  const plan = ["constructor", "arriba", "__proto__", "toString"];
+  const c = cierraSesion({ niv: {}, ses: [] }, plan, { constructor: "facil", arriba: "facil", toString: "mucho" }, HOY, "10:00");
+  assert.deepEqual(c.r.ses.at(-1).hechos, ["arriba"]);
+  assert.deepEqual(Object.keys(c.r.niv), ["arriba"]);
+  assert.deepEqual(cosasDe(["constructor", "toalla", "no-existe"]), ["silla", "toalla"]);
+  assert.equal(cierraSesion({ niv: {}, ses: [] }, ["arriba"], undefined, HOY, "10:00").hechos, 0, "sin respuestas no truena");
 });
 
 test("lo que necesitas cambia con el nivel: algodón, luego lápiz y luego pelota", () => {
