@@ -85,8 +85,8 @@ details p{padding-bottom:16px}
 .manifiesto{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:12px}
 .manifiesto li{position:relative;padding-left:24px;font:600 clamp(19px,2.2vw,23px)/1.25 Fraunces,Georgia,serif}
 .manifiesto li::before{content:"";position:absolute;left:0;top:.42em;width:10px;height:10px;border-radius:50%;background:var(--calm)}
-.equipo{position:relative;padding-top:72px;margin-top:28px}
-.equipo .sello{position:absolute;top:-30px;right:20px;width:200px;height:auto;transform:rotate(-6deg);filter:drop-shadow(0 10px 16px rgb(19 21 42 / .2))}
+.equipo{position:relative;padding-bottom:76px;margin-top:28px}
+.equipo .sello{position:absolute;bottom:-30px;right:20px;width:200px;height:auto;transform:rotate(-6deg);filter:drop-shadow(0 10px 16px rgb(19 21 42 / .2))}
 @media(prefers-reduced-motion:no-preference){.equipo .sello{transition:transform .3s ease}.equipo:hover .sello{transform:rotate(-3deg)}}
 
 /* Modo claro u oscuro (tema.js): sin tocar nada sigue al teléfono; el botón de arriba lo cambia */
@@ -122,7 +122,6 @@ main{overflow-x:hidden;overflow-x:clip}
 .lamina{border-radius:14px}
 :root[data-theme=dark] .lamina{background:#F2F0EA url(app/img/fondo-papel.jpg) center/cover;padding:10px;box-shadow:0 18px 30px -18px rgb(0 0 0 / .6)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .lamina{background:#F2F0EA url(app/img/fondo-papel.jpg) center/cover;padding:10px;box-shadow:0 18px 30px -18px rgb(0 0 0 / .6)}}
-.isotermas{display:block;aspect-ratio:1;background:var(--tinta);opacity:.5;-webkit-mask:url(img/marca/isotermas.svg) center/contain no-repeat;mask:url(img/marca/isotermas.svg) center/contain no-repeat}
 .escena .barra{position:absolute;left:2%;bottom:18%;width:80%;height:auto;transform:rotate(-7deg)}
 .telefono{z-index:1}
 .escena .sticker{position:absolute;z-index:2;left:-2%;bottom:7%;width:min(200px,44%);height:auto;transform:rotate(-6deg);filter:drop-shadow(0 10px 14px rgb(19 21 42 / .22))}
@@ -144,3 +143,78 @@ main{overflow-x:hidden;overflow-x:clip}
 .banda-patron{position:absolute;left:0;top:0;width:100%;height:92px;object-fit:cover;-webkit-mask-image:linear-gradient(#000 30%,transparent);mask-image:linear-gradient(#000 30%,transparent)}
 @media(max-width:879px){.banda{padding-top:108px}}
 @media(min-width:880px){.banda-patron{left:auto;right:0;width:42%;height:100%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 55%);mask-image:linear-gradient(90deg,transparent,#000 55%)}.banda>:not(.banda-patron){max-width:56%}}
+
+/* Piezas nuevas del kit (8 dic 2026): stickers «En dos toques» y «Tú decides.» (uno por pantalla), isotermas de la
+   planta, puntos en medio tono, tira de grabados sobre lámina y collage de Preguntas. Nunca texto sobre patrones. */
+.puntos{position:absolute;right:-4%;top:-3%;width:72%;aspect-ratio:4/3;background:var(--tinta);opacity:.2;pointer-events:none;-webkit-mask:url(img/marca/puntos.svg) center/contain no-repeat;mask:url(img/marca/puntos.svg) center/contain no-repeat}
+.collage .sticker{filter:drop-shadow(0 10px 14px rgb(19 21 42 / .22))}
+.camino{display:block;width:100%;height:34px;margin:14px 0 -4px;color:var(--calmring);overflow:visible}
+.camino path{fill:none;stroke:currentColor;stroke-width:5px;stroke-linecap:round;stroke-dasharray:0 15px;vector-effect:non-scaling-stroke}
+.pasos{position:relative}
+.pasos>.sticker{position:absolute;z-index:1;right:-6px;bottom:-44px;width:min(176px,46%);height:auto;transform:rotate(-6deg);filter:drop-shadow(0 10px 14px rgb(19 21 42 / .22))}
+#como{padding-bottom:104px}
+#incluye{position:relative;isolation:isolate}
+.fondo-circulo{position:absolute;z-index:-1;right:-14vw;top:40px;width:min(600px,70vw);height:auto;opacity:.16;pointer-events:none}
+.planta-iso{color:var(--tinta);opacity:.42;overflow:visible}
+.planta-iso path{fill:none;stroke:currentColor;stroke-width:2.6px;stroke-linecap:round;stroke-linejoin:round}
+.tira{display:flex;justify-content:center;overflow:hidden;overflow:clip;padding:12px 0 20px}
+.tira-fila{flex:none;display:flex;align-items:center;gap:clamp(30px,5vw,84px);width:max-content;padding-inline:clamp(18px,6vw,90px)}
+.tira-fila img{display:block;flex:none;height:clamp(96px,12vw,164px);width:auto;transform:rotate(var(--g,0deg))}
+.tira-fila .ancha{height:clamp(58px,7vw,100px)}
+.preguntas-dos{display:grid;gap:28px}
+.collage-preg{display:none;width:min(340px,100%)}
+@media(min-width:980px){.preguntas-dos{grid-template-columns:minmax(0,720px) 1fr;align-items:start}.collage-preg{display:block;position:sticky;top:120px;margin-top:40px}}
+
+/* Movimiento al hacer scroll. Solo si la persona no pidió reducir movimiento; el scroll lo hace el navegador (sin
+   JavaScript) y, donde no sabe animar con el scroll, todo se ve quieto y completo. Solo opacidad y posición. */
+@media screen and (prefers-reduced-motion:no-preference){
+.escena .puntos{animation:entra-suave 1.2s ease .2s both}
+.escena .barra{animation:entra-barra .9s cubic-bezier(.2,.7,.2,1) .1s both}
+.escena .pies{animation:entra-sube 1s cubic-bezier(.2,.7,.2,1) both}
+.escena .sticker{animation:entra-sticker .7s cubic-bezier(.3,.8,.3,1.4) .55s both}
+details[open]>p{animation:abre .35s ease both}
+@keyframes entra-suave{from{opacity:0}}
+@keyframes entra-barra{from{opacity:0;translate:-48px 0}}
+@keyframes entra-sube{from{opacity:0;translate:0 28px}}
+@keyframes entra-sticker{from{opacity:0;scale:.55}}
+@keyframes abre{from{opacity:0;translate:0 -6px}}
+@media(hover:hover){
+.pasos .tarjeta,.rejilla .tarjeta{transition:transform .25s ease,box-shadow .25s ease}
+.pasos .tarjeta:hover,.rejilla .tarjeta:hover{transform:translateY(-4px);box-shadow:0 24px 36px -28px rgb(19 21 42 / .55)}
+.sticker{transition:rotate .35s cubic-bezier(.3,.8,.3,1.4)}
+.sticker:hover{rotate:5deg}
+}
+@supports(animation-timeline:view()){
+.cabeza::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--calmring);transform-origin:0 50%;scale:0 1;animation:avanza linear both;animation-timeline:scroll(root)}
+.seccion :is(.ojo,h2,.lede),.seccion .dos>div>p,.mural-texto>p,.pasos .tarjeta,.rejilla .tarjeta,.cinco li,.lista-check li,.piezas li,details,.equipo,.pasos>.sticker,.tira{animation:revela linear both;animation-timeline:view();animation-range:entry 0% entry 80%}
+.pasos .tarjeta:nth-child(2),.rejilla .tarjeta:nth-child(3n+2),.cinco li:nth-child(2),.cinco li:nth-child(4),.piezas li:nth-child(3n+2){animation-range:entry 10% entry 90%}
+.pasos .tarjeta:nth-child(3),.rejilla .tarjeta:nth-child(3n),.cinco li:nth-child(3),.cinco li:nth-child(5),.piezas li:nth-child(3n){animation-range:entry 20% entry 100%}
+.pasos>.sticker{animation-name:pega;animation-range:entry 30% cover 45%}
+.chat-demo li{animation:mensaje linear both;animation-timeline:view();animation-range:entry 15% entry 95%}
+.chat-demo .yo{--desde:30px}
+.manifiesto li{animation:enciende linear both;animation-timeline:view();animation-range:cover 12% cover 40%}
+.collage{view-timeline:--collage block}
+.collage>*{animation:deriva linear both;animation-timeline:--collage;animation-range:cover}
+.collage>:nth-child(1){--d:12px}.collage>:nth-child(2){--d:-16px}.collage>:nth-child(3){--d:24px}.collage>:nth-child(4){--d:-28px}
+.planta-iso path{stroke-dasharray:1 1;animation:traza linear both;animation-timeline:--collage;animation-range:entry 15% cover 38%}
+.planta-iso path:nth-child(even){animation-range:entry 25% cover 44%}
+.arco{view-timeline:--arco block}
+.cinco .arco *,.pasos .arco *{stroke-dasharray:260px;animation:dibuja linear both;animation-timeline:--arco;animation-range:entry 20% cover 40%}
+.camino{animation:camino linear both;animation-timeline:view();animation-range:entry 10% cover 42%}
+.tira-fila{animation:desliza linear both;animation-timeline:view();animation-range:cover}
+.piezas .objeto{animation:flota linear both;animation-timeline:view();animation-range:cover}
+.piezas li:nth-child(even) .objeto{--d:-12px}
+.fondo-circulo{--d:70px;animation:deriva linear both;animation-timeline:view();animation-range:cover}
+@keyframes avanza{to{scale:1 1}}
+@keyframes revela{from{opacity:0;translate:0 32px}}
+@keyframes pega{from{opacity:0;scale:.6}}
+@keyframes mensaje{from{opacity:0;translate:var(--desde,-30px) 12px}}
+@keyframes enciende{from{opacity:.3}}
+@keyframes deriva{from{translate:0 var(--d,16px)}to{translate:0 calc(var(--d,16px) * -1)}}
+@keyframes traza{from{stroke-dashoffset:1}}
+@keyframes dibuja{from{stroke-dashoffset:260px}}
+@keyframes camino{from{clip-path:inset(0 100% 0 0)}}
+@keyframes desliza{from{translate:14% 0}to{translate:-14% 0}}
+@keyframes flota{from{translate:0 var(--d,12px)}to{translate:0 calc(var(--d,12px) * -1)}}
+}
+}
