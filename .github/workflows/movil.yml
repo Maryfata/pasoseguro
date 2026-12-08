@@ -1,0 +1,106 @@
+# Compila las apps de Android e iPhone (Capacitor) a partir de la app web, en cada cambio de la app o de movil/.
+# Android deja un APK de prueba para instalar en un teléfono. iPhone compila para el simulador y deja capturas
+# de cómo abre, en modo claro y oscuro. Las dos apps salen de la misma carpeta app/, igual que el sitio.
+name: App de teléfono
+on:
+  push:
+    branches: [main, app-movil]
+    paths: ["app/**", "fuentes/**", "movil/**", ".github/workflows/movil.yml"]
+  pull_request:
+    paths: ["app/**", "fuentes/**", "movil/**", ".github/workflows/movil.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: movil-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  android:
+    name: Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: movil
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: movil/package-lock.json
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Instalar Capacitor
+        run: npm ci
+      - name: Copiar la app web a la app de Android
+        run: npm run arma && npx cap sync android
+      - name: Compilar el APK de prueba
+        working-directory: movil/android
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pasoseguro-android-prueba
+          path: movil/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
+  ios:
+    name: iPhone
+    runs-on: macos-26
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: movil
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: movil/package-lock.json
+      - name: Instalar Capacitor
+        run: npm ci
+      - name: Copiar la app web a la app de iPhone
+        run: npm run arma && npx cap sync ios
+      - name: Compilar para el simulador
+        run: |
+          xcodebuild -version
+          if ! xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > compilacion.log 2>&1; then
+            grep -n -E "error:|BUILD FAILED" compilacion.log | head -n 60 || true
+            tail -n 80 compilacion.log
+            exit 1
+          fi
+          tail -n 15 compilacion.log
+      - name: Abrirla en el simulador y tomar capturas
+        run: |
+          APP=$(find build/Build/Products/Debug-iphonesimulator -maxdepth 1 -name '*.app' | head -n 1)
+          # El iPhone del iOS más nuevo que traiga la máquina.
+          DEV=$(xcrun simctl list devices available -j | python3 -c "
+          import json, re, sys
+          d = json.load(sys.stdin)['devices']
+          ver = lambda k: tuple(int(n) for n in re.findall(r'iOS-(\d+)-(\d+)', k)[0]) if 'iOS-' in k else (0, 0)
+          rs = sorted((k for k in d if any(x['name'].startswith('iPhone') for x in d[k])), key=ver)
+          print([x for x in d[rs[-1]] if x['name'].startswith('iPhone')][0]['udid'])
+          ")
+          echo "Simulador: $DEV"
+          xcrun simctl boot "$DEV" && xcrun simctl bootstatus "$DEV" -b
+          xcrun simctl install "$DEV" "$APP"
+          mkdir -p capturas
+          for modo in light dark; do
+            xcrun simctl ui "$DEV" appearance "$modo"
+            xcrun simctl launch --terminate-running-process "$DEV" app.pasoseguro
+            sleep 15
+            xcrun simctl io "$DEV" screenshot "capturas/iphone-$modo.png"
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pasoseguro-iphone-capturas
+          path: movil/capturas/
+          retention-days: 14

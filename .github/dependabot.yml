@@ -9,3 +9,7 @@ updates:
     directory: "/bot"
     schedule:
       interval: "weekly"
+  - package-ecosystem: "npm"
+    directory: "/movil"
+    schedule:
+      interval: "weekly"

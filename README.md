@@ -20,9 +20,10 @@ sitemap.xml       Lista de páginas para Google
 bot/              Servidor del bot de WhatsApp (no se publica en la página)
 docs/             Plantilla de contrato con proveedores (no se publica)
 herramientas/     csp.mjs (política de seguridad), revisa_sitio.mjs (prueba de las páginas) y secretos.mjs (no se publica)
-.github/          Pruebas y revisiones de seguridad en cada cambio, y Dependabot
+movil/           La app para Android y iPhone (Capacitor), armada desde app/ (no se publica)
+.github/          Pruebas y revisiones de seguridad en cada cambio, la compilación de la app de teléfono y Dependabot
 SECURITY.md       Cómo avisarnos de una falla de seguridad y qué protege hoy a PasoSeguro
-_config.yml       Le dice a GitHub Pages que no publique bot/, docs/ ni herramientas/
+_config.yml       Le dice a GitHub Pages que no publique bot/, docs/, herramientas/ ni movil/
 ```
 
 El repositorio es público porque GitHub Pages gratis solo publica repositorios públicos. Cualquiera puede leer el código, también el del bot, pero aquí no hay claves: van en el servidor, en el archivo `.env`, que nunca se sube.
@@ -60,10 +61,12 @@ Cómo funciona: `app/manifest.webmanifest` le dice al teléfono el nombre, los c
 - Si cambias una imagen o las letras, abre `app/sw.js` y sube la fecha de `VERSION` (por ejemplo `ps-2026-12-08`). Si agregas una imagen nueva, súmala a la lista `BASICOS`.
 - La vista previa dentro de Claude no se puede instalar: ahí no se permite la copia sin internet. La instalación es desde GitHub Pages.
 
-### Si después la quieren en las tiendas
+### La app de tienda (Android y iPhone)
 
-- **Google Play:** cuenta de desarrollador de US$25, un solo pago. Esta misma app se empaqueta con Bubblewrap (Trusted Web Activity), sin reescribirla. Pide un archivo `/.well-known/assetlinks.json` en la raíz del dominio, así que hace falta un dominio propio (por ejemplo `pasoseguro.mx`) o publicar en el repositorio `TU-USUARIO.github.io`. Las cuentas personales nuevas deben hacer una prueba cerrada con al menos 12 personas durante 14 días antes de publicar.
-- **App Store:** US$99 al año. Apple pide algo más que una página empaquetada, así que haría falta una app nativa (por ejemplo con Capacitor). Mientras tanto, en iPhone se instala desde Safari sin tienda.
+Se arma con Capacitor en `movil/`, a partir de esta misma carpeta `app/`: cada cambio a la app web llega también a las apps de teléfono. Cómo armarla y qué falta para subirla está en `movil/README.md`. En GitHub, el workflow «App de teléfono» compila un APK de prueba para Android y abre la de iPhone en un simulador.
+
+- **Google Play:** US$25, un solo pago. **App Store:** US$99 al año.
+- Las dos tiendas piden que una app de salud la publique una organización, no una cuenta personal.
 
 ## Antes de abrir la página al público
 
@@ -71,7 +74,7 @@ Cómo funciona: `app/manifest.webmanifest` le dice al teléfono el nombre, los c
 - [ ] Revisión del aviso de privacidad y los términos con un abogado.
 - [ ] Contrato de tratamiento de datos con cada proveedor que toque datos: plantilla en `docs/contrato-de-encargo.md`.
 - [ ] Si conectas el bot, agrega su servidor a la lista de proveedores.
-- [ ] Dominio propio (por ejemplo `pasoseguro.mx`), en **Settings**, **Pages**, **Custom domain**. Hoy la app vive en `maryfata.github.io`, que comparten todas las páginas de GitHub Pages de esta cuenta: lo que la app guarda en el teléfono lo podría leer otra página publicada en esa misma dirección. Con dominio propio queda aparte. Al cambiarlo, cambia también la dirección en `index.html` y `sitemap.xml`.
+- [ ] Dominio propio (por ejemplo `pasoseguro.app`), en **Settings**, **Pages**, **Custom domain**. Hoy la app vive en `maryfata.github.io`, que comparten todas las páginas de GitHub Pages de esta cuenta: lo que la app guarda en el teléfono lo podría leer otra página publicada en esa misma dirección. Con dominio propio queda aparte. Al cambiarlo, cambia también la dirección en `index.html` y `sitemap.xml`.
 - [ ] Para que Google la encuentre más rápido: en Google Search Console agrega `https://maryfata.github.io/pasoseguro/` y envía `sitemap.xml`.
 
 ## Conectar el bot de WhatsApp

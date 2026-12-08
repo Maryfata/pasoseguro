@@ -1,0 +1,19 @@
+{
+  "appId": "app.pasoseguro",
+  "appName": "PasoSeguro",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "appStartPath": "app/index.html"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native",
+      "initialViewportFitValueHint": "cover"
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_pasoseguro",
+      "iconColor": "#2B2F8F"
+    }
+  }
+}

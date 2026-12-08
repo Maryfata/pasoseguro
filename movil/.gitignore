@@ -1,0 +1,3 @@
+# Se arma con «npm run arma» a partir de la carpeta app: no se sube.
+www/
+node_modules/

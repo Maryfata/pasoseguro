@@ -7,7 +7,7 @@
 <meta name="description" content="Tu glucosa, tus pastillas, tus pies, tus citas y tu familia en uno o dos toques. Se instala en tu teléfono y abre sin internet.">
 <meta name="referrer" content="no-referrer">
 <!-- Política de seguridad: solo corren los scripts de esta página. Si cambias el código de un script de esta página, corre «node herramientas/csp.mjs» para actualizar los sha256. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8a1vADAmXOfwEehRvGNDt1t4ZfMpWxAHpTJohwshyvI=' 'sha256-KWtG7NqOQBqSQOGlsiRsk5bI3N8Sj4zv8aUxbsI1m7w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8a1vADAmXOfwEehRvGNDt1t4ZfMpWxAHpTJohwshyvI=' 'sha256-5iu33jn4Seb7xGWFgoW5I2sMDO/uHQ85HuEl85X0n3I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22 width=%22256%22 height=%22256%22%3E%3Ctitle%3EPasoSeguro%3C/title%3E%3Cg transform=%22translate%28-26.24 -27.75%29 scale%281.205%29%22%3E%3Cpath fill=%22%232B2F8F%22 fill-rule=%22evenodd%22 d=%22M164 23 C188 23 205 49 205 79 C205 111 200.67 133.51 195 165 C192.34 179.76 184.5 193 172 193 C161 193 152 179 152 163 C152 149 157 137 157 123 C157 103 139 91 139 71 C139 45 149 23 164 23Z M145 69 A17 17 0 1 0 179 69 A17 17 0 1 0 145 69Z%22/%3E%3Cpath fill=%22%232B2F8F%22 d=%22M92 57 C68 57 51 83 51 113 C51 145 55.33 167.51 61 199 C63.66 213.76 71.5 227 84 227 C95 227 104 213 104 197 C104 183 99 171 99 157 C99 137 117 125 117 105 C117 79 107 57 92 57Z%22/%3E%3Cpath fill=%22%23F26B2A%22 d=%22M145 69 A17 17 0 1 1 179 69 A17 17 0 1 1 145 69Z%22/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
 <meta name="theme-color" content="#F1EFE8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13152A" media="(prefers-color-scheme: dark)">
@@ -3519,12 +3519,15 @@ pintaTema();
 
 // ---------- tenerla en tu teléfono (app instalable) y sin internet ----------
 const enMarco = (() => { try { return window.top !== window.self; } catch { return true; } })();
+// Dentro de la app de Android o iPhone (Capacitor) ya está instalada: no se ofrece instalarla ni se usa el service worker.
+const nativa = !!window.Capacitor?.isNativePlatform?.();
 const yaInstalada = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 const esIOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 let pideInstalar = null;
 function pintarInstalar() {
   const card = $("instalar"); if (!card) return;
-  card.hidden = yaInstalada();
+  card.hidden = nativa || yaInstalada();
+  if (nativa) return;
   const btn = $("ins-btn"), pasos = $("ins-pasos");
   if (enMarco) {
     btn.hidden = true; pasos.hidden = true; $("ins-compartir").hidden = true;
@@ -3554,7 +3557,7 @@ $("ins-compartir").addEventListener("click", async () => {
 });
 matchMedia("(display-mode: standalone)").addEventListener?.("change", pintarInstalar);
 // La copia para abrir sin internet. No guarda tus registros: esos ya viven en tu teléfono.
-if ("serviceWorker" in navigator && isSecureContext && !enMarco && document.querySelector('link[rel="manifest"]')) {
+if ("serviceWorker" in navigator && isSecureContext && !enMarco && !nativa && document.querySelector('link[rel="manifest"]')) {
   const registra = () => navigator.serviceWorker.register("sw.js").catch(() => {});
   if (document.readyState === "complete") registra(); else addEventListener("load", registra);
 }

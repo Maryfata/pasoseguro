@@ -1,0 +1,23 @@
+{
+  "name": "pasoseguro-movil",
+  "private": true,
+  "version": "0.1.0",
+  "description": "La app de PasoSeguro para Android e iPhone, hecha con Capacitor a partir de la app web (carpeta app).",
+  "type": "module",
+  "scripts": {
+    "arma": "node arma.mjs",
+    "sync": "node arma.mjs && cap sync",
+    "android": "node arma.mjs && cap sync android && cap open android",
+    "ios": "node arma.mjs && cap sync ios && cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.1.1",
+    "@capacitor/core": "9.1.1",
+    "@capacitor/ios": "9.1.1",
+    "@capacitor/local-notifications": "9.0.0",
+    "@capacitor/preferences": "9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.1.1"
+  }
+}
