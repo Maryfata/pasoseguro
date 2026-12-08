@@ -7,7 +7,7 @@
 <meta name="description" content="Tu glucosa, tus pastillas, tus pies, tus citas y tu familia en uno o dos toques. Se instala en tu teléfono y abre sin internet.">
 <meta name="referrer" content="no-referrer">
 <!-- Política de seguridad: solo corren los scripts de esta página. Si cambias el código de un script de esta página, corre «node herramientas/csp.mjs» para actualizar los sha256. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8a1vADAmXOfwEehRvGNDt1t4ZfMpWxAHpTJohwshyvI=' 'sha256-B+V7fHwdQ+2aQURBZ9ejna8YPNKTWpKJMg6SGx1z9Go='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8a1vADAmXOfwEehRvGNDt1t4ZfMpWxAHpTJohwshyvI=' 'sha256-s0ob9Ytax+jtdoQ4w7a7BGENZJ9iFy7s5oF9ATFAQso='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22 width=%22256%22 height=%22256%22%3E%3Ctitle%3EPasoSeguro%3C/title%3E%3Cg transform=%22translate%28-26.24 -27.75%29 scale%281.205%29%22%3E%3Cpath fill=%22%232B2F8F%22 fill-rule=%22evenodd%22 d=%22M164 23 C188 23 205 49 205 79 C205 111 200.67 133.51 195 165 C192.34 179.76 184.5 193 172 193 C161 193 152 179 152 163 C152 149 157 137 157 123 C157 103 139 91 139 71 C139 45 149 23 164 23Z M145 69 A17 17 0 1 0 179 69 A17 17 0 1 0 145 69Z%22/%3E%3Cpath fill=%22%232B2F8F%22 d=%22M92 57 C68 57 51 83 51 113 C51 145 55.33 167.51 61 199 C63.66 213.76 71.5 227 84 227 C95 227 104 213 104 197 C104 183 99 171 99 157 C99 137 117 125 117 105 C117 79 107 57 92 57Z%22/%3E%3Cpath fill=%22%23F26B2A%22 d=%22M145 69 A17 17 0 1 1 179 69 A17 17 0 1 1 145 69Z%22/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
 <meta name="theme-color" content="#F1EFE8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13152A" media="(prefers-color-scheme: dark)">
@@ -433,6 +433,12 @@ tr.warm .dif{color:var(--warmink)}
 .enf-urg .lista.alarma small{display:block;font-weight:400;font-size:15px;color:var(--muted)}
 .mal-card .small.pie{margin-top:12px}
 #mal-enf[hidden],#mal-enf-n[hidden],.enf-urg .lista.alarma small[hidden]{display:none}
+/* ---------- las dos preguntas del mes sobre tu ánimo ---------- */
+.resp{display:grid;gap:8px}
+.resp button{display:flex;align-items:center;gap:12px;min-height:48px;border:0;border-radius:16px;background:var(--soft);color:var(--ink);font:16.5px/1.3 "Atkinson Hyperlegible",Arial,sans-serif;text-align:left;padding:10px 16px;cursor:pointer}
+.resp button::before{content:"";flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--borde);box-sizing:border-box}
+.resp button[aria-pressed=true]{background:var(--brandfill);color:var(--onbrand)}
+.resp button[aria-pressed=true]::before{border-color:currentColor;background:currentColor;box-shadow:inset 0 0 0 3px var(--brandfill)}
 .carrusel{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;scrollbar-width:none}
 .carrusel::-webkit-scrollbar{display:none}
 .slide{flex:0 0 100%;scroll-snap-align:start;display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:24px;align-items:center;background:var(--surface);border-radius:var(--r);padding:22px}
@@ -913,7 +919,7 @@ html{scroll-padding-top:76px}
  :root{--muted:light-dark(#34364C,#DCDDF2);--borde:light-dark(#3A3C55,#B9BBE6);--line:light-dark(#8E8CA6,#5A5E95);--soft2:light-dark(#B9B7CC,#4A4E85)}
  input[type=text],input[type=number],input[type=date],input[type=time],select,textarea{border-width:2px}
  .chip{border-width:2px}
- .btn:not(.main):not(.lite),.seg button,.escala button,.vaso,.opcion{box-shadow:inset 0 0 0 1.5px var(--borde)}
+ .btn:not(.main):not(.lite),.seg button,.escala button,.vaso,.opcion,.resp button{box-shadow:inset 0 0 0 1.5px var(--borde)}
  .btn.lite,.enlace,a{text-decoration:underline;text-underline-offset:3px}
 }
 
@@ -1349,6 +1355,19 @@ html{scroll-padding-top:76px}
     <ul class="lista aclara"><li>Tu podólogo o un fisioterapeuta aprueba tu rutina antes de empezar.</li><li>No los hagas con una herida abierta en la planta.</li><li>Si un ejercicio te causa dolor o calambre, para y coméntalo en tu cita.</li></ul>
     <p><a href="#rutina">Ir a tu rutina</a></p>
    </div></details>
+  <details class="card" id="apr-animo"><summary id="t-apr-animo"><span class="t">Tu ánimo también es salud</span><span class="d">Dos preguntas al mes y a quién llamar</span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></summary>
+   <div class="cuerpo">
+    <p>Vivir con diabetes pide mucho cada día: medirte, cuidar lo que comes, tomar tus medicinas e ir a tus citas. Es común que a veces canse o preocupe. Cerca de 1 de cada 4 personas con diabetes tiene síntomas de depresión, y eso tiene tratamiento.</p>
+    <p>Por eso, una vez al mes, cuando anotas cómo te sientes, la app te hace dos preguntas sobre tus últimas 2 semanas. Si tus respuestas suman 3 o más, te sugerimos platicarlo con tu médico. La Asociación Americana de Diabetes pide revisar el ánimo de cada persona con diabetes por lo menos una vez al año.</p>
+    <div class="btns" style="margin:4px 0 14px"><button class="btn main" type="button" data-abrir="phq" id="apr-phq">Contestar las dos preguntas</button></div>
+    <p class="nota-calma">Si necesitas hablar con alguien hoy: Línea de la Vida, <a href="tel:8009112000">800 911 2000</a>. Es gratis y contestan a cualquier hora.</p>
+    <p class="small">Son las preguntas del PHQ-2. En México se probaron con 223 adultos de Chiapas y funcionaron bien con ese mismo corte de 3. Las crearon los doctores Robert L. Spitzer, Janet B. W. Williams, Kurt Kroenke y colegas, con una beca educativa de Pfizer Inc., y se pueden usar sin pedir permiso.</p>
+    <ol class="fuentes">
+     <li>American Diabetes Association Professional Practice Committee for Diabetes. (2026). 5. Facilitating positive health behaviors and well-being to improve health outcomes: Standards of Care in Diabetes—2026. <i>Diabetes Care, 49</i>(Supl. 1), S89–S131. <a href="https://doi.org/10.2337/dc26-S005">https://doi.org/10.2337/dc26-S005</a></li>
+     <li>Kroenke, K., Spitzer, R. L. y Williams, J. B. W. (2003). The Patient Health Questionnaire-2: Validity of a two-item depression screener. <i>Medical Care, 41</i>(11), 1284–1292. <a href="https://pubmed.ncbi.nlm.nih.gov/14583691/">https://pubmed.ncbi.nlm.nih.gov/14583691/</a></li>
+     <li>Arrieta, J., Aguerrebere, M., Raviola, G., Flores, H., Elliott, P., Espinosa, A., … Franke, M. F. (2017). Validity and utility of the Patient Health Questionnaire (PHQ)-2 and PHQ-9 for screening and diagnosis of depression in rural Chiapas, Mexico: A cross-sectional study. <i>Journal of Clinical Psychology, 73</i>(9), 1076–1090. <a href="https://doi.org/10.1002/jclp.22390">https://doi.org/10.1002/jclp.22390</a></li>
+    </ol>
+   </div></details>
   <details class="card"><summary><span class="t">Ciencia que viene</span><span class="d">Lo que un murciélago le enseña a la diabetes</span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></summary>
    <div class="cuerpo">
     <p>Un equipo de la Universidad de California en San Francisco estudió el páncreas de un murciélago que come fruta. Tiene más células de las que hacen insulina y cambios en los genes que la regulan, y procesa mucha azúcar sin enfermarse.</p>
@@ -1783,6 +1802,8 @@ function muestra() {
     enf: "1. Sigue con tus medicinas. Si vomitas o no puedes comer, llama al consultorio antes de tu siguiente toma.\n2. Mide tu glucosa cada 4 horas y anótala.\n3. Toma agua seguido, a sorbos si tienes náuseas.\n4. Si tu glucosa sale arriba de 250 dos veces seguidas, llama al consultorio." };
   // Se enfermó de gripa hace una semana, dos días.
   s.enfermedad = [{ k: k(5), h: "9:20", fin: k(6) }];
+  // Contestó las dos preguntas del mes hace 30 días: ya toca otra vez.
+  s.phq = [{ k: k(-17), r: [1, 1] }]; s.phqDespues = null;
   s.familia = [{ nombre: "Daniel", rel: "tu hijo", tel: "" }];
   s.avisosFam = { semanal: true, tibio: true, mal: true, pastillas: false };
   s.recordar = { a1c: true, rinon: false, ojos: true, pies: true, dientes: false, vacunas: false, presion: false };
@@ -2051,8 +2072,9 @@ function pintarPatrones() {
    ${ani7.length ? `<p>Tu energía promedio fue "${ENERGIA[Math.round(prom(ani7.map(a => a.e))) - 1].toLowerCase()}".</p>` : ""}
    ${pist ? `<p>${esc(pist)}</p>` : ""}
    ${triste >= 5 ? `<p class="nota-calma">Llevas varios días con tristeza. Cuéntaselo a tu médico o a alguien de confianza; también es parte de tu salud.</p>` : ""}
+   ${phqPatron()}
    <p class="small">Preocuparte por la diabetes es común: le pasa a cerca de una de cada tres personas que viven con ella. Tu equipo de salud te puede ayudar. Si necesitas hablar hoy: Línea de la Vida, 800 911 2000.</p>
-   <div class="btns" style="margin-top:12px"><button class="btn main" data-abrir="animo">Registrar cómo te sientes</button></div>`;
+   <div class="btns" style="margin-top:12px"><button class="btn main" type="button" data-abrir="animo" id="ani-reg">Registrar cómo te sientes</button>${phqBoton()}</div>`;
   // pastillas
   let tom = 0, deb = 0; dias.forEach(k => { const t = tomasDia(k); tom += t.tomadas; deb += k === KT ? t.debidas : t.total; });
   $("pd-pas").textContent = `${Math.min(tom, deb)} de ${deb} tomas esta semana`;
@@ -2119,6 +2141,8 @@ function resumen() {
   if (an.length) L.push(`Antojos: ${an.length} registros, la mayoría en la tarde y de dulce; más fuertes los días con menos de 6 horas de sueño.`);
   if (ch.length) L.push(`Sueño: ${r1(prom(ch.map(c => c.sueno)))} horas en promedio. Agua: ${r1(prom(ch.map(c => c.agua)))} vasos al día.`);
   if (ani.length) L.push(`Ánimo: ${dif} de ${ani.length} días con cansancio, ansiedad, irritación o tristeza.`);
+  const phqU = ultimaPhq(S.phq, KT);
+  if (phqU && diasEntre(phqU.k, KT) <= 31) L.push(`Ánimo de las 2 semanas antes del ${diaLargo(phqU.k)} (PHQ-2): ${puntajePhq(phqU.r)} de 6.`);
   if (sint.length) L.push(`Molestias: ${sint.map(k => `${S.chequeo[k].sint.map(s => SINT[s].toLowerCase()).join(" y ")} el ${fDia(fromK(k), { weekday: "long", day: "numeric" })}`).join("; ")}.`);
   const malD = (S.mal || []).filter(x => dias.includes(x.k));
   const hilo = malD.filter(x => x.tipo === "hi" || x.tipo === "lo"), malS = malD.filter(x => !hilo.includes(x));
@@ -2222,6 +2246,10 @@ const FORMS = {
       <div class="grupo"><span class="t">¿Cómo está tu energía?</span>${escala("e", ENERGIA, hoy?.e || 3)}</div>
       <p class="small" id="n-err" aria-live="polite"></p><button class="btn main" type="submit" style="width:100%">${hoy ? "Guardar el cambio" : "Guardar"}</button>${hoy ? BORRAR_HOY("animo") : ""}
       <p class="small pie">Si necesitas hablar con alguien hoy: Línea de la Vida, <a href="tel:8009112000">800 911 2000</a>. Es gratis y contestan a cualquier hora.</p></form>` }; },
+  phq: () => { const hoy = (S.phq || []).find(x => x.k === KT); return { t: "Tus últimas 2 semanas", h: `<p class="intro" id="phq-intro">${hoy ? "Esto contestaste hoy. " : ""}Durante las últimas 2 semanas, ¿qué tan seguido has tenido molestias por lo siguiente?</p><form id="f-phq" novalidate>
+      ${PHQ_PREG.map((p, i) => `<div class="grupo"><span class="t" id="phq-t${i}">${i + 1}. ${p}</span>${respuestas(`p${i}`, RESP_PHQ, i ? `phq-t${i}` : `phq-intro phq-t${i}`, hoy?.r[i])}</div>`).join("")}
+      <p class="small" id="phq-err" aria-live="polite"></p><button class="btn main" type="submit" style="width:100%">${hoy ? "Guardar el cambio" : "Guardar"}</button>
+      <p class="small pie">Son las dos preguntas del PHQ-2, que usan médicos de muchos países. Lo que contestas se queda en tu teléfono. <a href="#aprender" data-foco="t-apr-animo">De dónde salen</a></p></form>` }; },
   chequeo: () => { const hoy = S.chequeo[KT]; return { t: "¿Cómo está tu cuerpo hoy?", h: `${hoy ? '<p class="intro">Esto anotaste hoy. Cámbialo si quieres.</p>' : ""}<form id="f-che" novalidate>
       <div class="grupo"><span class="t">¿Cuántas horas dormiste?</span><div class="paso-num"><button class="tip" type="button" data-sueno="-0.5" aria-label="Menos media hora">−</button><output id="c-sueno" aria-live="polite">${r1(hoy?.sueno ?? 7)} h</output><button class="tip" type="button" data-sueno="0.5" aria-label="Más media hora">+</button></div></div>
       <div class="grupo"><span class="t">Vasos de agua de hoy</span><div class="vasos" id="c-vasos">${Array.from({ length: 8 }, (_, i) => `<button class="vaso tip" type="button" data-vaso="${i + 1}" aria-pressed="${i < (hoy?.agua || 0)}" aria-label="${i + 1} ${i ? "vasos" : "vaso"}">${I("agua")}</button>`).join("")}</div></div>
@@ -2243,7 +2271,7 @@ function abrir(tipo) {
   if (!hoja.classList.contains("abierto")) { antesFoco = document.activeElement; antesId = antesFoco?.id || ""; }
   hoja.classList.add("abierto"); velo.classList.add("abierto");
   document.body.style.overflow = "hidden";
-  const primero = hoja.querySelector("input:not([type=hidden]),.opcion,.chip,button.chip") || $("hoja-x");
+  const primero = hoja.querySelector("input:not([type=hidden]),.opcion,.chip,button.chip,.resp button") || $("hoja-x");
   setTimeout(() => primero.focus({ preventScroll: true }), 30);
   enlazar(tipo); enlazarEco(tipo);
 }
@@ -2317,11 +2345,30 @@ function enlazar(tipo) {
     if (!tags.length) { $("n-err").textContent = "Elige al menos una, la que más se parezca."; c.querySelector(".chip").focus(); return; }
     const antes = instantanea(), habia = !!S.animo[KT];
     S.animo[KT] = { tags, e: +(leerGrupo(c, "e")[0] || 3) }; pintarTodo();
+    // Una vez al mes, después de anotar cómo te sientes, te ofrecemos las dos preguntas del mes (o «Ahora no»).
+    const pide = tocaPhq(S.phq, KT, S.phqDespues), listo = { titulo: habia ? "Lo cambiamos" : "Gracias por contarnos", texto: habia ? "Quedó cómo te sientes hoy, con el cambio." : "Anotamos cómo te sientes hoy.", progreso: true, deshacer: antes };
     if (tags.includes("tristeza") || tags.includes("ansiedad")) {
       $("hoja-t").textContent = "Gracias por contarnos";
-      c.innerHTML = `<p>Hay días pesados. Si la tristeza o la ansiedad duran más de dos semanas, cuéntaselo a tu médico o a alguien de confianza.</p><p class="nota-calma">Si piensas en hacerte daño, llama a la Línea de la Vida: <a href="tel:8009112000"><b>800 911 2000</b></a>. Es gratis y contestan a cualquier hora. Si hay peligro inmediato, llama al <a href="tel:911">911</a>.</p><div class="btns" style="margin-top:12px"><button class="btn main" type="button" id="n-ok">Listo</button><button class="btn lite" type="button" data-abrir="animo">Cambiar lo que anoté</button></div>`;
-      $("n-ok").addEventListener("click", cerrar); $("n-ok").focus();
-    } else { cerrar(); notifica({ titulo: habia ? "Lo cambiamos" : "Gracias por contarnos", texto: habia ? "Quedó cómo te sientes hoy, con el cambio." : "Anotamos cómo te sientes hoy.", progreso: true, deshacer: antes }); }
+      c.innerHTML = `<p>Hay días pesados. Si la tristeza o la ansiedad duran más de dos semanas, cuéntaselo a tu médico o a alguien de confianza.</p>${LINEA_VIDA}${pide ? `<p>${PHQ_INVITA}</p>` : ""}<div class="btns" style="margin-top:12px">${pide ? botonesPhq() : `<button class="btn main" type="button" id="n-ok">Listo</button>`}<button class="btn lite" type="button" data-abrir="animo">Cambiar lo que anoté</button></div>`;
+      if (pide) enlazaInvitaPhq(); else { $("n-ok").addEventListener("click", cerrar); $("n-ok").focus(); }
+    } else if (pide) {
+      $("hoja-t").textContent = "Dos preguntas de este mes";
+      c.innerHTML = `<p>${PHQ_INVITA}</p><div class="btns" style="margin-top:12px">${botonesPhq()}</div>`;
+      notifica(listo); enlazaInvitaPhq();
+    } else { cerrar(); notifica(listo); }
+  });
+  if (tipo === "phq") $("f-phq").addEventListener("submit", e => {
+    e.preventDefault();
+    const r = [0, 1].map(i => leerGrupo(c, `p${i}`)[0]), falta = r.indexOf(undefined);
+    if (falta >= 0) { $("phq-err").textContent = r[0] === undefined && r[1] === undefined ? "Elige una respuesta en cada pregunta." : `Te falta la pregunta ${falta + 1}.`; c.querySelector(`[data-grupo="p${falta}"] button`).focus(); return; }
+    const antes = instantanea(), resp = r.map(Number);
+    S.phq = limpiaPhq([...(S.phq || []).filter(x => x.k !== KT), { k: KT, r: resp }]); S.phqDespues = null; pintarTodo();
+    $("hoja-t").textContent = phqPositivo(resp) ? "Gracias por contarnos" : "Gracias por contestar";
+    c.innerHTML = resultadoPhq(resp);
+    notifica({ titulo: "Lo anotamos", texto: "Guardamos tus respuestas de este mes.", deshacer: antes });
+    $("phq-ok").addEventListener("click", cerrar);
+    $("phq-cita")?.addEventListener("click", () => { cerrar(); anotaEnCita("Estas semanas he tenido poco interés en las cosas o me he sentido sin ánimo. ¿Me puede ayudar?", /m[eé]dic|psic|endocrin|familiar|general|internist/i, "Todavía no tienes una cita con tu médico. Cuando la agendes, platícale cómo te has sentido.", true); });
+    const t = $("hoja-t"); t.setAttribute("tabindex", "-1"); t.focus();
   });
   if (tipo === "chequeo") {
     let sueno = S.chequeo[KT]?.sueno ?? 7, agua = S.chequeo[KT]?.agua || 0;
@@ -2729,6 +2776,40 @@ function limpiaEnfermedad(x) {
   return l;
 }
 // <<< núcleo de enfermedad
+// >>> núcleo de ánimo: las dos preguntas del mes sobre tu ánimo (PHQ-2), solo cálculos y sin pantalla. Lo prueba herramientas/pruebas/animo.test.mjs.
+// PHQ-2 (Kroenke, Spitzer y Williams, 2003): dos preguntas sobre las últimas 2 semanas, de 0 («Ningún día») a 3 («Casi todos
+// los días») cada una. Con 3 o más conviene platicarlo con el médico; en México se probó con ese mismo corte (Arrieta y colegas,
+// 2017). Aquí se pregunta cada 28 días y «Ahora no» lo deja para 3 días después. Lo revisa el líder clínico.
+// Usa las fechas de los núcleos de pies y de enfermedad: nucleo("pies", "enfermedad", "ánimo").
+const PHQ2 = Object.freeze({ corte: 3, cada: 28, despues: 3 });
+// Las palabras del PHQ-2 en español, de tú y sin marcar género. Las respuestas son las del PHQ en español.
+const PHQ_PREG = Object.freeze(["Poco interés o placer en hacer cosas", "Te has sentido sin ánimo, con depresión o sin esperanzas"]);
+const RESP_PHQ = Object.freeze(["Ningún día", "Varios días", "Más de la mitad de los días", "Casi todos los días"]);
+// La suma de tus dos respuestas, de 0 a 6; null si no son dos números enteros de 0 a 3.
+function puntajePhq(r) { return Array.isArray(r) && r.length === 2 && r.every(n => Number.isInteger(n) && n >= 0 && n <= 3) ? r[0] + r[1] : null; }
+function phqPositivo(r) { const p = puntajePhq(r); return p !== null && p >= PHQ2.corte; }
+// Tus respuestas más recientes hasta hoy. Una fecha de más adelante (por un reloj mal puesto) no cuenta.
+function ultimaPhq(lista, hoy) {
+  let u = null;
+  for (const x of Array.isArray(lista) ? lista : []) if (x && esDia(x.k) && (!esDia(hoy) || x.k <= hoy) && puntajePhq(x.r) !== null && (!u || x.k >= u.k)) u = x;
+  return u;
+}
+// El día en que tocan otra vez: 28 días después de las últimas. null si nunca las has contestado.
+function proximaPhq(lista, hoy) { const u = ultimaPhq(lista, hoy); return u ? diaAntes(u.k, -PHQ2.cada) : null; }
+// Si hoy toca preguntarte. «Ahora no» guarda el día desde el que se vuelve a preguntar; si quedó a más de 3 días, no cuenta.
+function tocaPhq(lista, hoy, despues) {
+  if (esDia(despues) && despues > hoy && diasEntre(hoy, despues) <= PHQ2.despues) return false;
+  const p = proximaPhq(lista, hoy);
+  return p === null || hoy >= p;
+}
+// Lo que se guarda: { k: día, r: [respuesta 1, respuesta 2] }, una vez por día (la última de ese día gana), de la más vieja
+// a la más nueva. Lo que no tiene esa forma se descarta.
+function limpiaPhq(x) {
+  const m = new Map();
+  for (const e of Array.isArray(x) ? x : []) if (e && typeof e === "object" && esDia(e.k) && puntajePhq(e.r) !== null) m.set(e.k, { k: e.k, r: [e.r[0], e.r[1]] });
+  return [...m.values()].sort((a, b) => a.k.localeCompare(b.k));
+}
+// <<< núcleo de ánimo
 // >>> núcleo de dibujos: los dibujos de la rutina (piernas, pies, silla y flechas) y de tus zapatos, con trazos simples. Los colores salen del tema.
 const DIBUJO = (() => {
   const G = Math.PI / 180, r = n => Math.round(n * 10) / 10;
@@ -3675,9 +3756,9 @@ function terminaSesion(parado) {
   pintarTodo();
 }
 // Anota una pregunta en tu próxima cita con quien toca (si no hay, en la próxima que tengas), con Deshacer.
-function anotaEnCita(duda, quien, sinCita) {
+function anotaEnCita(duda, quien, sinCita, solo = false) {
   const prox = (S.citas || []).filter(c => c.k >= KT).sort((a, b) => (a.k + a.h).localeCompare(b.k + b.h));
-  const c = prox.find(c => quien.test(c.quien)) || prox[0];
+  const c = prox.find(c => quien.test(c.quien)) || (solo ? null : prox[0]);
   if (!c) { aviso(sinCita); return; }
   const cuando = `${fDia(fromK(c.k))} (${c.quien})`;
   if (!(c.dudas ||= []).includes(duda)) { const antes = instantanea(); c.dudas.push(duda); pintarTodo(); notifica({ titulo: "Lo anotamos", texto: `Quedó en las preguntas de tu cita del ${cuando}.`, deshacer: antes }); }
@@ -3869,11 +3950,13 @@ document.addEventListener("click", e => {
 });
 // Llevar a una parte de otra vista (por ejemplo, al plan de tu médico en Tus rangos).
 let irFoco = null;
-document.addEventListener("click", e => { const a = e.target.closest("a[data-foco]"); if (a) irFoco = a.dataset.foco; });
+document.addEventListener("click", e => { const a = e.target.closest("a[data-foco]"); if (!a) return; irFoco = a.dataset.foco; if (a.hash === location.hash) { e.preventDefault(); cerrar(); enfocaFoco(); } });
 function enfocaFoco() {
   const f = irFoco && $(irFoco); irFoco = null;
   if (!f || f.closest("[hidden]")) return;
-  f.setAttribute("tabindex", "-1"); f.focus({ preventScroll: true }); f.scrollIntoView({ block: "start" });
+  const d = f.closest("details"); if (d) d.open = true;
+  if (!f.matches("a[href],button,summary,input,select,textarea")) f.setAttribute("tabindex", "-1");
+  f.focus({ preventScroll: true }); f.scrollIntoView({ block: "start" });
 }
 // La hora de tu siguiente glucosa cambia sola con el reloj: cada minuto, y al volver a la app, se revisa si ya toca.
 // Si cambió, la tarjeta se vuelve a pintar y lo que tenías enfocado sigue enfocado.
@@ -3887,6 +3970,34 @@ function refrescaEnf() {
 }
 setInterval(refrescaEnf, 60000);
 document.addEventListener("visibilitychange", refrescaEnf);
+// ---------- las dos preguntas del mes sobre tu ánimo (PHQ-2) ----------
+// Una vez al mes, al anotar cómo te sientes, te ofrecemos dos preguntas sobre tus últimas 2 semanas. Con 3 o más te sugerimos
+// platicarlo con tu médico y te mostramos la Línea de la Vida. Lo que contestas se queda en tu teléfono.
+const PHQ_INVITA = "Una vez al mes te hacemos dos preguntas sobre tus últimas 2 semanas. Te toman un minuto y te ayudan a saber cuándo platicarlo con tu médico.";
+const LINEA_VIDA = `<p class="nota-calma">Si piensas en hacerte daño, llama a la Línea de la Vida: <a href="tel:8009112000"><b>800 911 2000</b></a>. Es gratis y contestan a cualquier hora. Si hay peligro inmediato, llama al <a href="tel:911">911</a>.</p>`;
+// Una respuesta por pregunta, como botones que se ven elegidos con un punto (no solo con el color).
+const respuestas = (nombre, labels, por, sel) => `<div class="resp" role="group" aria-labelledby="${por}" data-grupo="${nombre}" data-uno="1">${labels.map((l, i) => `<button type="button" data-v="${i}" aria-pressed="${sel === i}">${l}</button>`).join("")}</div>`;
+const botonesPhq = () => `<button class="btn main" type="button" data-abrir="phq" id="n-phq">Contestar ahora</button><button class="btn" type="button" id="n-luego">Ahora no</button>`;
+function enlazaInvitaPhq() {
+  $("n-luego").addEventListener("click", () => { S.phqDespues = diaAntes(KT, -PHQ2.despues); pintarTodo(); cerrar(); });
+  $("n-phq").focus();
+}
+function resultadoPhq(r) {
+  if (!phqPositivo(r)) return `<p>Te volvemos a preguntar el ${diaLargo(diaAntes(KT, -PHQ2.cada))}. Si un día pesa más, cuéntanos en «¿Cómo te sientes hoy?».</p><div class="btns" style="margin-top:12px"><button class="btn main" type="button" id="phq-ok">Listo</button></div>`;
+  return `<p>Tus respuestas dicen que estas dos semanas han pesado. Platícalo con tu médico: el ánimo también es parte de tu salud y tiene ayuda.</p>${LINEA_VIDA}
+   <div class="btns" style="margin-top:12px"><button class="btn main" type="button" id="phq-cita">Anotarlo en mi próxima cita</button><button class="btn lite" type="button" id="phq-ok">Listo</button></div>`;
+}
+// En Patrones, dentro de «Ánimo y energía»: cuándo contestaste, si pesaron esas semanas y cuándo toca otra vez.
+function phqPatron() {
+  const u = ultimaPhq(S.phq, KT);
+  if (!u) return `<p>Una vez al mes, dos preguntas sobre tus últimas 2 semanas te ayudan a saber cuándo platicar tu ánimo con tu médico.</p>`;
+  const sig = tocaPhq(S.phq, KT, null) ? "Ya toca contestarlas otra vez." : `Te volvemos a preguntar el ${diaLargo(proximaPhq(S.phq, KT))}.`;
+  return `<p>${u.k === KT ? "Hoy" : `El ${diaLargo(u.k)}`} contestaste las dos preguntas del mes${phqPositivo(u.r) ? ": esas dos semanas pesaron. Platícalo con tu médico" : ""}. ${sig}</p>`;
+}
+function phqBoton() {
+  const u = ultimaPhq(S.phq, KT), hoy = u?.k === KT;
+  return hoy || tocaPhq(S.phq, KT, null) ? `<button class="btn" type="button" data-abrir="phq" id="ani-phq">${hoy ? "Cambiar mis respuestas" : "Contestar las dos preguntas"}</button>` : "";
+}
 // ---------- interfaz: confirmación, avisos con campana y esqueletos de imágenes ----------
 function confirmar(titulo, texto, si) {
   const d = $("confirma");
@@ -3940,11 +4051,12 @@ function purgar(s, meses, hoy = T0) {
   if (Array.isArray(s.rutina?.ses)) { const a = s.rutina.ses.length; s.rutina.ses = s.rutina.ses.filter(x => !x.k || x.k >= corte); n += a - s.rutina.ses.length; }
   if (s.zapatos) { for (const k in s.zapatos.rev || {}) if (k < corte) { delete s.zapatos.rev[k]; n++; } if (s.zapatos.fondo?.k < corte) { s.zapatos.fondo = null; n++; } }
   if (Array.isArray(s.enfermedad)) { const a = s.enfermedad.length; s.enfermedad = s.enfermedad.filter(e => !e?.k || (e.fin ?? e.k) >= corte); n += a - s.enfermedad.length; }
+  if (Array.isArray(s.phq)) { const a = s.phq.length; s.phq = s.phq.filter(x => !x?.k || x.k >= corte); n += a - s.phq.length; }
   return n;
 }
 function vacio() {
   const s = muestra();
-  Object.assign(s, { modo: "real", nombre: "", gluc: [], meds: [], tomas: {}, antojos: [], animo: {}, chequeo: {}, pies: {}, citas: [], peso: {}, balanceo: {}, camina: {}, menos: {}, rutina: { ok: null, niv: {}, ses: [] }, zapatos: { rev: {}, indicado: false, fondo: null }, enfermedad: [], presion: [], mal: [], familia: [], notis: [], consent: [], tacto: [], recWA: { on: false, nombre: false } });
+  Object.assign(s, { modo: "real", nombre: "", gluc: [], meds: [], tomas: {}, antojos: [], animo: {}, chequeo: {}, pies: {}, citas: [], peso: {}, balanceo: {}, camina: {}, menos: {}, rutina: { ok: null, niv: {}, ses: [] }, zapatos: { rev: {}, indicado: false, fondo: null }, enfermedad: [], phq: [], phqDespues: null, presion: [], mal: [], familia: [], notis: [], consent: [], tacto: [], recWA: { on: false, nombre: false } });
   return s;
 }
 function pintarNombre() {
@@ -4074,7 +4186,7 @@ $("pv-subir").addEventListener("change", async () => {
   const obj = x => !!x && typeof x === "object" && !Array.isArray(x);
   const etiquetas = x => typeof x === "string" ? /<[a-z!\/]/i.test(x) : x && typeof x === "object" ? Object.values(x).some(etiquetas) : false;
   const bien = obj(d) && d.v === 5 && d.modo === "real" && typeof d.nombre === "string" && obj(d.privacidad) && obj(d.plan) && obj(d.metas)
-    && ["gluc", "meds", "antojos", "citas", "presion", "consent"].every(k => Array.isArray(d[k])) && ["tomas", "animo", "chequeo", "pies", "peso", "camina"].every(k => obj(d[k])) && (d.menos === undefined || obj(d.menos)) && (d.tacto === undefined || Array.isArray(d.tacto)) && (d.rutina === undefined || obj(d.rutina)) && (d.zapatos === undefined || obj(d.zapatos)) && (d.enfermedad === undefined || Array.isArray(d.enfermedad)) && (d.plan.enf === undefined || typeof d.plan.enf === "string") && !etiquetas(d);
+    && ["gluc", "meds", "antojos", "citas", "presion", "consent"].every(k => Array.isArray(d[k])) && ["tomas", "animo", "chequeo", "pies", "peso", "camina"].every(k => obj(d[k])) && (d.menos === undefined || obj(d.menos)) && (d.tacto === undefined || Array.isArray(d.tacto)) && (d.rutina === undefined || obj(d.rutina)) && (d.zapatos === undefined || obj(d.zapatos)) && (d.enfermedad === undefined || Array.isArray(d.enfermedad)) && (d.phq === undefined || Array.isArray(d.phq)) && (d.plan.enf === undefined || typeof d.plan.enf === "string") && !etiquetas(d);
   if (!bien) return no();
   // Cada campo con su forma: fechas, horas, números e identificadores. Así nada de la copia puede colarse como código.
   const fecha = x => typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x), hora = x => x === undefined || x === "" || (typeof x === "string" && /^\d{1,2}:\d{2}$/.test(x));
@@ -4085,7 +4197,8 @@ $("pv-subir").addEventListener("change", async () => {
     && (!d.rutina || ((d.rutina.ok == null || fecha(d.rutina.ok)) && lista(d.rutina.ses) && (d.rutina.ses || []).every(x => fecha(x?.k) && hora(x.h) && lista(x.hechos) && (x.hechos || []).every(ident))))
     && (!d.zapatos || ((d.zapatos.rev === undefined || (obj(d.zapatos.rev) && Object.entries(d.zapatos.rev).every(([k, h]) => fecha(k) && typeof h === "string" && hora(h))))
       && (d.zapatos.fondo == null || (obj(d.zapatos.fondo) && fecha(d.zapatos.fondo.k) && lista(d.zapatos.fondo.senales) && (d.zapatos.fondo.senales || []).every(ident)))))
-    && (d.enfermedad || []).every(e => obj(e) && fecha(e.k) && hora(e.h) && (e.fin == null || fecha(e.fin)));
+    && (d.enfermedad || []).every(e => obj(e) && fecha(e.k) && hora(e.h) && (e.fin == null || fecha(e.fin)))
+    && (d.phq || []).every(x => obj(x) && fecha(x.k) && Array.isArray(x.r) && x.r.length === 2 && x.r.every(n => Number.isInteger(n) && n >= 0 && n <= 3)) && (d.phqDespues == null || fecha(d.phqDespues));
   if (!forma) return no();
   confirmar("¿Recuperar esta copia?", `Es de ${d.nombre}. Reemplaza lo que hay ahora en este teléfono.`, "Sí, recuperar").then(ok => {
     if (!ok) return;
@@ -4591,6 +4704,8 @@ function normaliza() {
     indicado: za.indicado === true, fondo: esObj(za.fondo) && esFecha(String(za.fondo.k)) ? { k: za.fondo.k, senales: senalesDe((Array.isArray(za.fondo.senales) ? za.fondo.senales : []).filter(esSenal)) } : null };
   // Los días que te enfermaste: cada vez con su inicio y su fin, y solo la última abierta. El plan de tu médico para estos días es texto.
   S.enfermedad = limpiaEnfermedad(S.enfermedad);
+  // Las dos preguntas del mes sobre tu ánimo: una vez por día, con dos respuestas de 0 a 3. «Ahora no» guarda solo una fecha.
+  S.phq = limpiaPhq(S.phq); S.phqDespues = esDia(S.phqDespues) ? S.phqDespues : null;
   if (esObj(S.plan) && typeof S.plan.enf !== "string") S.plan.enf = "";
   S.tacto = Array.isArray(S.tacto) ? S.tacto.filter(t => t && /^\d{4}-\d{2}-\d{2}$/.test(t.k) && Array.isArray(t.no)).map(t => ({ k: t.k, h: String(t.h || "").slice(0, 5), no: [...new Set(t.no.filter(x => SITIOS.includes(x)))] })) : [];
   S.recWA = { on: !!S.recWA?.on, nombre: !!S.recWA?.nombre };
