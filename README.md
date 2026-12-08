@@ -19,7 +19,7 @@ estilo.css        Estilos de la landing y de los avisos
 sitemap.xml       Lista de páginas para Google
 bot/              Servidor del bot de WhatsApp (no se publica en la página)
 docs/             Plantilla de contrato con proveedores (no se publica)
-herramientas/     csp.mjs (política de seguridad), revisa_sitio.mjs (prueba de las páginas), secretos.mjs y pruebas/ (la regla del punto tibio y la rutina de pies) (no se publica)
+herramientas/     csp.mjs (política de seguridad), revisa_sitio.mjs (prueba de las páginas), secretos.mjs y pruebas/ (la regla del punto tibio, la rutina de pies y tus zapatos) (no se publica)
 movil/           La app para Android y iPhone (Capacitor), armada desde app/ (no se publica)
 .github/          Pruebas y revisiones de seguridad en cada cambio, la compilación de la app de teléfono y Dependabot
 SECURITY.md       Cómo avisarnos de una falla de seguridad y qué protege hoy a PasoSeguro
@@ -33,7 +33,7 @@ El repositorio es público porque GitHub Pages gratis solo publica repositorios 
 Abre el archivo en github.com, toca el lápiz, haz el cambio y toca **Commit changes**. En uno o dos minutos se ve en la página.
 
 - Textos, avisos legales, el domicilio y `config-ps` se cambian así, sin más.
-- Si cambias el código de un `<script>` (los que no dicen `type="application/json"`), corre `node herramientas/csp.mjs` en una terminal o pídeselo a Claude, y sube el cambio. Si no, el navegador no deja correr ese código y la app no abre. GitHub lo revisa en cada cambio: si en **Actions** sale una cruz roja en «Pruebas y seguridad», abre el paso en rojo y te dice qué pasó (política de seguridad, un enlace roto, una llave en el código, una prueba de la regla del punto tibio o de la rutina de pies, o una prueba del bot).
+- Si cambias el código de un `<script>` (los que no dicen `type="application/json"`), corre `node herramientas/csp.mjs` en una terminal o pídeselo a Claude, y sube el cambio. Si no, el navegador no deja correr ese código y la app no abre. GitHub lo revisa en cada cambio: si en **Actions** sale una cruz roja en «Pruebas y seguridad», abre el paso en rojo y te dice qué pasó (política de seguridad, un enlace roto, una llave en el código, una prueba de la regla del punto tibio, de la rutina de pies o de tus zapatos, o una prueba del bot).
 
 ## Publicar en otra cuenta (desde una computadora, sin terminal)
 

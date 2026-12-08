@@ -7,7 +7,7 @@
 <meta name="description" content="Tu glucosa, tus pastillas, tus pies, tus citas y tu familia en uno o dos toques. Se instala en tu teléfono y abre sin internet.">
 <meta name="referrer" content="no-referrer">
 <!-- Política de seguridad: solo corren los scripts de esta página. Si cambias el código de un script de esta página, corre «node herramientas/csp.mjs» para actualizar los sha256. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8a1vADAmXOfwEehRvGNDt1t4ZfMpWxAHpTJohwshyvI=' 'sha256-1u6tTh58Nhk+BHvb0Y/51/VK8fFjcVH5hrJFGanHyoI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8a1vADAmXOfwEehRvGNDt1t4ZfMpWxAHpTJohwshyvI=' 'sha256-LyklICzNrb7isAZrXkqZ7IG/vSvCJPbGn4WyG1A3LbE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22 width=%22256%22 height=%22256%22%3E%3Ctitle%3EPasoSeguro%3C/title%3E%3Cg transform=%22translate%28-26.24 -27.75%29 scale%281.205%29%22%3E%3Cpath fill=%22%232B2F8F%22 fill-rule=%22evenodd%22 d=%22M164 23 C188 23 205 49 205 79 C205 111 200.67 133.51 195 165 C192.34 179.76 184.5 193 172 193 C161 193 152 179 152 163 C152 149 157 137 157 123 C157 103 139 91 139 71 C139 45 149 23 164 23Z M145 69 A17 17 0 1 0 179 69 A17 17 0 1 0 145 69Z%22/%3E%3Cpath fill=%22%232B2F8F%22 d=%22M92 57 C68 57 51 83 51 113 C51 145 55.33 167.51 61 199 C63.66 213.76 71.5 227 84 227 C95 227 104 213 104 197 C104 183 99 171 99 157 C99 137 117 125 117 105 C117 79 107 57 92 57Z%22/%3E%3Cpath fill=%22%23F26B2A%22 d=%22M145 69 A17 17 0 1 1 179 69 A17 17 0 1 1 145 69Z%22/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
 <meta name="theme-color" content="#F1EFE8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13152A" media="(prefers-color-scheme: dark)">
@@ -384,6 +384,39 @@ tr.warm .dif{color:var(--warmink)}
 .rd .hueco{fill:var(--lav);stroke:none}
 .rd .pliegue{fill:none;stroke:var(--icono);stroke-width:2.2;stroke-linecap:round}
 .rd .golpe{fill:none;stroke:var(--icono);stroke-width:2.6;stroke-linecap:round}
+/* ---------- tus zapatos ---------- */
+[data-view=zapatos] .stack{gap:16px}
+.zap-fig{margin:4px 0 14px;max-width:460px}
+.zap-listo{display:flex;gap:10px;align-items:center;margin:4px 0 10px}
+.zap-listo .ic{width:26px;height:26px;color:var(--calm)}
+.zap-semana{list-style:none;margin:16px 0 6px;padding:0;display:flex;gap:4px;max-width:420px}
+.zap-semana li{flex:1;display:grid;justify-items:center;gap:6px;font:500 12.5px Lexend,sans-serif;color:var(--muted)}
+.zap-semana i{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--calmring)}
+.zap-semana li.si i{background:var(--calm);box-shadow:none}
+.zap-cifras{display:flex;flex-wrap:wrap;gap:12px 36px;margin:10px 0 6px}
+.zap-cifras p{margin:0;display:grid;gap:4px}
+.zap-cifras .cifra{font:600 40px/1 Fraunces,Georgia,serif;color:var(--brand)}
+.zap-cifras .cifra i{font-size:24px;font-weight:400;color:var(--unidad)}
+.zap-cifras .etq{font:500 12.5px Lexend,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.zap-ind{margin-top:16px;min-height:44px;align-items:center}
+.zap-senales{border:0;margin:6px 0 16px;padding:0;display:grid;gap:10px}
+.zap-senales legend{padding:0;margin-bottom:10px;font-size:16px}
+.zap-senales .marca-pie{min-height:44px;align-items:center}
+.zap-res{border-radius:22px;background:var(--calmsoft);padding:16px 18px;margin-top:16px}
+.zap-res.alerta{background:var(--warmsoft)}
+.zap-res h3{margin:0 0 6px}
+.zap-res .btns{margin:12px 0 4px}
+.zap-res-etq{font:500 12.5px Lexend,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--warmink);margin:0 0 6px}
+.zap-res-etq::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--warm);margin-right:8px;vertical-align:1px}
+.rd .suela{fill:#2B2F8F}
+.rd .franja{fill:none;stroke:#3EA6B3;stroke-width:6;stroke-linecap:round}
+.rd .zap-borde{fill:var(--icono);stroke:var(--icono);stroke-linejoin:round}
+.rd .zap-dentro{fill:#FBFAF6;stroke:#FBFAF6;stroke-linejoin:round}
+.rd .dentro path{fill:none;stroke:#16182E;stroke-width:2.4;stroke-dasharray:4 6;stroke-linecap:round;opacity:.6}
+.rd .piedra{fill:#16182E}
+.rd .cota{fill:none;stroke:var(--icono);stroke-width:2;stroke-dasharray:3 4;stroke-linecap:round;opacity:.7}
+.rd .cifra{font:600 20px Fraunces,Georgia,serif;fill:var(--brand)}
+.rd .cifra .u{font-style:italic;font-weight:400;fill:var(--unidad)}
 .carrusel{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;scrollbar-width:none}
 .carrusel::-webkit-scrollbar{display:none}
 .slide{flex:0 0 100%;scroll-snap-align:start;display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:24px;align-items:center;background:var(--surface);border-radius:var(--r);padding:22px}
@@ -1029,6 +1062,7 @@ html{scroll-padding-top:76px}
   <a class="fila-mas" href="#medicinas"><svg class="arco" viewBox="0 0 80 110" aria-hidden="true" focusable="false"><path class="marco" d="M8 106V40a32 32 0 0 1 64 0v66z"/><g transform="translate(0 12)"><g transform="rotate(-38 35 38)"><rect x="17" y="30" width="36" height="16" rx="8"/><path d="M35 30v16"/></g><circle cx="52" cy="60" r="10"/><path d="M45 67l14-14"/></g></svg><span><b>Tus medicinas</b><small>Horarios y recordatorios por WhatsApp</small></span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></a>
   <a class="fila-mas" href="#pies"><svg class="arco" viewBox="0 0 80 110" aria-hidden="true" focusable="false"><path class="marco" d="M8 106V40a32 32 0 0 1 64 0v66z"/><g transform="translate(0 12)"><path d="M38.48 36 C43.04 36 46.27 40.94 46.27 46.64 C46.27 52.72 45.45 57 44.37 62.98 C43.87 65.78 42.38 68.3 40 68.3 C37.91 68.3 36.2 65.64 36.2 62.6 C36.2 59.94 37.15 57.66 37.15 55 C37.15 51.2 33.73 48.92 33.73 45.12 C33.73 40.18 35.63 36 38.48 36Z"/></g></svg><span><b>Tus pies y tu báscula</b><small>Tu báscula, medir, fotos y la prueba del tacto</small></span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></a>
   <a class="fila-mas" href="#rutina"><svg class="arco" viewBox="0 0 80 110" aria-hidden="true" focusable="false"><path class="marco" d="M8 106V40a32 32 0 0 1 64 0v66z"/><g transform="translate(0 12)"><path d="M27 28v24c0 5-5 7-5 13 0 4 3 6 7 6h25c5 0 6-4 2-6-6-3-13-4-18-7-4-2-6-6-6-10V28"/><path d="M46 30a14 14 0 0 1 12 12"/><path d="M58 34v8h-8"/></g></svg><span><b>Rutina para tus pies</b><small>Ejercicios de pies y tobillos, paso a paso</small></span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></a>
+  <a class="fila-mas" href="#zapatos"><svg class="arco" viewBox="0 0 80 110" aria-hidden="true" focusable="false"><path class="marco" d="M8 106V40a32 32 0 0 1 64 0v66z"/><g transform="translate(0 12)"><path d="M18 61V49c0-5 3-8 8-8h6l4 7h7l12 8c4 2 8 3 8 5z"/><rect x="15" y="61" width="50" height="7" rx="3.5"/><path d="M39 51l3-4M44 54l3-4"/></g></svg><span><b>Tus zapatos</b><small>Revísalos cada día y sabe cuándo cambiarlos</small></span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></a>
   <a class="fila-mas" href="#familia"><svg class="arco" viewBox="0 0 80 110" aria-hidden="true" focusable="false"><path class="marco" d="M8 106V40a32 32 0 0 1 64 0v66z"/><g transform="translate(0 12)"><circle cx="31" cy="34" r="7"/><circle cx="51" cy="39" r="5.5"/><path d="M18 70c1-11 6-17 13-17s12 6 13 17M42 70c1-8 4-12 9-12s8 4 9 12"/></g></svg><span><b>Tu familia</b><small>Qué le llega a quien te acompaña</small></span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></a>
   <a class="fila-mas" href="#asistente"><svg class="arco" viewBox="0 0 80 110" aria-hidden="true" focusable="false"><path class="marco" d="M8 106V40a32 32 0 0 1 64 0v66z"/><g transform="translate(0 12)"><path d="M22 36a18 14 0 1 1 8 12l-9 4 3-8a14 14 0 0 1-2-8z"/><circle class="f" cx="32" cy="37" r="2"/><circle class="f" cx="40" cy="37" r="2"/><circle class="f" cx="48" cy="37" r="2"/></g></svg><span><b>Habla con PasoSeguro</b><small>Por WhatsApp o con tu voz</small></span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></a>
   <a class="fila-mas" href="#aparatos"><svg class="arco" viewBox="0 0 80 110" aria-hidden="true" focusable="false"><path class="marco" d="M8 106V40a32 32 0 0 1 64 0v66z"/><g transform="translate(0 12)"><rect x="37" y="12" width="6" height="12" rx="1"/><rect x="26" y="24" width="28" height="50" rx="10"/><rect x="31" y="30" width="18" height="15" rx="3"/><circle cx="34" cy="60" r="3.5"/><circle cx="46" cy="60" r="3.5"/></g></svg><span><b>Tus aparatos</b><small>Báscula, glucómetro y baumanómetro</small></span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></a>
@@ -1287,7 +1321,7 @@ html{scroll-padding-top:76px}
   <details class="card"><summary><span class="t">Caminar después de comer</span><span class="d">Por qué unos minutos cuentan</span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></summary>
    <div class="cuerpo con-dibujo"><img class="dibujo-s" src="img/aprender-tenis.webp" width="442" height="353" alt="" loading="lazy" decoding="async"><p>Cuando caminas después de comer, tus músculos usan parte del azúcar de esa comida y tu glucosa sube menos. En los estudios, moverse después de comer funcionó mejor que antes, y hasta 2 a 5 minutos de caminata ligera ayudaron.</p></div></details>
   <details class="card"><summary><span class="t">Por qué medir tus pies</span><span class="d">Un punto tibio puede avisar antes de una herida</span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></summary>
-   <div class="cuerpo"><img class="sticker sticker-22" src="img/sticker-dos-punto-dos.webp" width="260" height="259" alt="" loading="lazy" decoding="async"><p>La diabetes puede adormecer los nervios de tus pies. Entonces una ampolla o una piedra en el zapato ya no duelen, y es fácil no notarlas.</p><img class="dibujo-ancho lamina" src="img/aprender-nervio.webp" width="520" height="121" alt="" loading="lazy" decoding="async"><p>Cuando la piel se inflama, se calienta antes de que veas algo. Por eso la guía IWGDF 2023 recomienda considerar medir la temperatura una vez al día a personas con diabetes en riesgo moderado o alto: si un punto sale más de 2.2 °C arriba del mismo punto del otro pie dos días seguidos, toca caminar menos y consultar.</p><p><a href="#pies">Ir a tus pies</a></p></div></details>
+   <div class="cuerpo"><img class="sticker sticker-22" src="img/sticker-dos-punto-dos.webp" width="260" height="259" alt="" loading="lazy" decoding="async"><p>La diabetes puede adormecer los nervios de tus pies. Entonces una ampolla o una piedra en el zapato ya no duelen, y es fácil no notarlas.</p><img class="dibujo-ancho lamina" src="img/aprender-nervio.webp" width="520" height="121" alt="" loading="lazy" decoding="async"><p>Cuando la piel se inflama, se calienta antes de que veas algo. Por eso la guía IWGDF 2023 recomienda considerar medir la temperatura una vez al día a personas con diabetes en riesgo moderado o alto: si un punto sale más de 2.2 °C arriba del mismo punto del otro pie dos días seguidos, toca caminar menos y consultar.</p><p><a href="#pies">Ir a tus pies</a></p><p><a href="#zapatos">Revisar tus zapatos</a></p></div></details>
   <details class="card"><summary><span class="t">Ejercicios para tus pies</span><span class="d">Un programa de 12 semanas que ya se probó</span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></summary>
    <div class="cuerpo">
     <p>SOPeD es un programa de la Universidad de São Paulo con ejercicios de pies y tobillos: calentamiento, fuerza de los músculos del pie, fuerza del tobillo y equilibrio al caminar. En un ensayo con personas con neuropatía, quienes lo siguieron 12 semanas caminaron más rápido.</p>
@@ -1331,6 +1365,46 @@ html{scroll-padding-top:76px}
      <li>Ferreira, J. S. S. P., Sacco, I. C. N., Siqueira, A. A., Almeida, M. H. M., &amp; Sartor, C. D. (2019). Rehabilitation technology for self-care: Customised foot and ankle exercise software for people with diabetes. <i>PLOS ONE, 14</i>(6), e0218560. <a href="https://doi.org/10.1371/journal.pone.0218560">https://doi.org/10.1371/journal.pone.0218560</a></li>
      <li>Ferreira, J. S. S. P., Cruvinel-Júnior, R. H., da Silva, É. Q., Veríssimo, J. L., Monteiro, R. L., Duarte, M., Giacomozzi, C., &amp; Sacco, I. C. N. (2024). Effectiveness of a web-based foot-ankle exercise program for treating ulcer risk factors in diabetic neuropathy in a randomized controlled trial. <i>Scientific Reports, 14</i>, 27291. <a href="https://doi.org/10.1038/s41598-024-78188-7">https://doi.org/10.1038/s41598-024-78188-7</a></li>
      <li>Bus, S. A., Sacco, I. C. N., Monteiro-Soares, M., Raspovic, A., Paton, J., Rasmussen, A., Lavery, L. A., &amp; van Netten, J. J. (2024). Guidelines on the prevention of foot ulcers in persons with diabetes (IWGDF 2023 update). <i>Diabetes/Metabolism Research and Reviews, 40</i>(3), e3651. <a href="https://doi.org/10.1002/dmrr.3651">https://doi.org/10.1002/dmrr.3651</a></li>
+    </ol>
+   </div></details>
+ </div>
+</section>
+<section class="view" data-view="zapatos" aria-labelledby="t-zap" hidden>
+ <header class="vhead"><p class="fecha"><a href="#mas">Más</a></p><h1 id="t-zap" tabindex="-1">Tus zapatos</h1><p class="lede">Si tus pies sienten menos, una piedrita o una costura te pueden lastimar sin que lo notes. Revisa tus zapatos antes de ponértelos y úsalos también en casa.</p></header>
+ <div class="stack una">
+  <div id="zap-hoy"></div>
+  <article class="card zap-casa" aria-labelledby="t-zap-casa">
+   <h2 id="t-zap-casa">En casa también, con zapatos</h2>
+   <p>No camines descalzo, ni solo con calcetines, ni con pantuflas de suela delgada, tampoco dentro de tu casa. Para la casa sirven unos zapatos cómodos de suela firme.</p>
+   <p>En un estudio con 60 personas con alto riesgo en los pies, quienes tenían zapatos indicados los usaban así del tiempo que pasaban de pie:</p>
+   <div class="zap-cifras">
+    <p><span class="cifra">74 <i>%</i></span><span class="etq">fuera de casa</span></p>
+    <p><span class="cifra">59 <i>%</i></span><span class="etq">en casa</span></p>
+   </div>
+   <p class="small">Y en casa es donde más tiempo pasaban de pie: 2.2 horas al día, contra 1.2 afuera.</p>
+   <label class="marca-pie zap-ind"><input type="checkbox" id="zap-ind"> Tengo zapatos o plantillas que me indicó mi podólogo</label>
+  </article>
+  <div id="zap-fondo"></div>
+  <details class="card" id="zap-compra"><summary><span class="t">Cuando compres zapatos</span><span class="d">Cómo saber si te quedan bien</span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></summary>
+   <div class="cuerpo">
+    <figure class="zap-fig" id="zap-medida"></figure>
+    <ul class="lista aclara">
+     <li>Pruébatelos de pie y en la tarde, cuando el pie puede estar más hinchado.</li>
+     <li>Por dentro, de 1 a 2 cm más largos que tu pie. Que no aprieten ni te queden flojos.</li>
+     <li>Tan anchos como la parte más ancha de tu pie, y con espacio para que tus dedos quepan sin apretarse.</li>
+     <li>Sin costuras ni orillas ásperas por dentro.</li>
+     <li>Si no encuentras unos que te queden bien, pregúntale a tu podólogo por zapatos o plantillas hechos para tu pie.</li>
+    </ul>
+   </div></details>
+  <details class="card"><summary><span class="t">De dónde sale esto</span><span class="d">La guía internacional de pie diabético y un estudio</span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></summary>
+   <div class="cuerpo">
+    <p>Los pasos para revisar tus zapatos, las señales de que no te quedan bien y cómo escoger unos nuevos salen de la guía práctica de 2023 de la IWGDF, el grupo internacional que hace las guías de pie diabético. La guía también pide no volver a usar un zapato que hizo una herida.</p>
+    <p>Los porcentajes de casa y fuera de casa son de un estudio que midió durante 7 días cuánto usaban sus zapatos indicados 60 personas con alto riesgo de una herida en el pie. En las noches los usaban todavía menos: 40 % del tiempo que pasaban de pie.</p>
+    <p class="small">La app solo te recuerda los pasos y guarda en tu teléfono lo que marcas. Quien revisa tus pies y tus zapatos es tu podólogo.</p>
+    <ol class="fuentes">
+     <li>Schaper, N. C., van Netten, J. J., Apelqvist, J., Bus, S. A., Fitridge, R., Game, F., Monteiro-Soares, M., &amp; Senneville, E. (2024). Practical guidelines on the prevention and management of diabetes-related foot disease (IWGDF 2023 update). <i>Diabetes/Metabolism Research and Reviews, 40</i>(3), e3657. <a href="https://doi.org/10.1002/dmrr.3657">https://doi.org/10.1002/dmrr.3657</a></li>
+     <li>Bus, S. A., Sacco, I. C. N., Monteiro-Soares, M., Raspovic, A., Paton, J., Rasmussen, A., Lavery, L. A., &amp; van Netten, J. J. (2024). Guidelines on the prevention of foot ulcers in persons with diabetes (IWGDF 2023 update). <i>Diabetes/Metabolism Research and Reviews, 40</i>(3), e3651. <a href="https://doi.org/10.1002/dmrr.3651">https://doi.org/10.1002/dmrr.3651</a></li>
+     <li>Jarl, G., Hulshof, C. M., Tijhuis, K. A., Busch-Westbroek, T. E., Bus, S. A., &amp; van Netten, J. J. (2024). Adherence to wearing prescribed footwear in people at risk of diabetes-related foot ulcers. <i>Journal of Foot and Ankle Research, 17</i>(3), e70002. <a href="https://doi.org/10.1002/jfa2.70002">https://doi.org/10.1002/jfa2.70002</a></li>
     </ol>
    </div></details>
  </div>
@@ -1642,6 +1716,8 @@ function muestra() {
   // La rutina de pies: la revisó con su podólogo hace dos semanas y lleva 5 sesiones.
   s.rutina = { ok: k(0), niv: { arriba: { n: 1, c: 0 }, orillas: { n: 1, c: 0 }, planta: { n: 0, c: 0 }, piano: { n: 1, c: 1 }, toalla: { n: 1, c: 0 }, cupula: { n: 1, c: 0 }, acelerador: { n: 1, c: 0 }, unpie: { n: 0, c: 1 }, circulos: { n: 1, c: 0 }, pelota: { n: 0, c: 0 }, alterna: { n: 1, c: 0 }, objetos: { n: 1, c: 0 }, separador: { n: 0, c: 1 }, golpecitos: { n: 1, c: 0 }, pantorrilla: { n: 0, c: 0 }, puntas: { n: 1, c: 0 }, abc: { n: 1, c: 0 }, talones: { n: 0, c: 0 }, paso: { n: 0, c: 0 } },
     ses: [[1, "11:20", 0], [3, "11:05", 1], [5, "17:40", 2], [8, "11:15", 0], [10, "11:30", 1]].map(([i, h, p]) => ({ k: k(i), h, hechos: PLANTILLAS[p].filter(x => !(i === 10 && x === "separador")) })) };
+  // Sus zapatos: los revisa casi cada mañana (hoy todavía no) y hace unos días les notó un callo donde rozan.
+  s.zapatos = { rev: Object.fromEntries([0, 1, 2, 4, 5, 6, 8, 9, 10, 11, 12].map(i => [k(i), `7:${String(10 + (i % 5) * 7).padStart(2, "0")}`])), indicado: false, fondo: { k: k(9), senales: ["callo"] } };
   s.presion = [{ k: k(6), s: 128, d: 82 }];
   s.tacto = [{ k: K(dOff(-41)), h: "18:20", no: ["i5"] }];
   s.recWA = { on: false, nombre: false }; s.lectura = { vel: 0 };
@@ -1791,6 +1867,8 @@ function pistas() {
   out.push({ ic: "glucometro", c: ok >= a7.length * 0.7 ? "Para que tus mañanas sigan así, cena a la misma hora y un poco más ligero." : "Prueba cenar más temprano y más ligero. Mañana mide tu glucosa en ayunas y compara.", t: `${ok} de tus últimas ${a7.length} mañanas, tu glucosa en ayunas salió en tu rango.` });
   const sem = ultimos(7), tibio = sem.filter(k => S.pies[k] && S.pies[k].max > REGLA.tibio).at(-1), luego = tibio ? sem.filter(k => k > tibio && S.pies[k]) : [];
   if (luego.length && luego.every(k => !(S.pies[k].max > REGLA.tibio))) out.push({ ic: "plantilla", c: "Antes de ponerte los zapatos, revisa que no tengan piedritas ni costuras que lastimen.", t: `El ${fCorto(fromK(tibio))} un punto de tu pie salió tibio. ${luego[0] === diaAntes(tibio, -1) ? "Al día siguiente" : "Después"} bajó, y desde entonces tus pies van parejos.` });
+  const zap = semanaZapatos(S.zapatos?.rev, KT);
+  if (zap.n) out.push({ ic: "caminar", c: "Sigue revisando tus zapatos antes de ponértelos, y úsalos también en casa.", t: `En los últimos 7 días revisaste tus zapatos ${zap.n} ${zap.n === 1 ? "vez" : "veces"}.` });
   return out;
 }
 let iPista = 0;
@@ -1926,7 +2004,7 @@ function pintarCitas() {
      <div class="cuerpo"><p>${esc(c.donde)}${c.nota ? `. ${esc(c.nota)}` : ""}</p>
      <h3>Lo que quieres preguntar</h3><ul class="dudas">${c.dudas.map(q => `<li>${esc(q)}</li>`).join("") || `<li class="small" style="background:none;padding:0">Anota aquí lo que se te ocurra antes de la cita.</li>`}</ul>
      <form class="add-duda" data-duda="${esc(c.id)}"><label class="sr" for="d-${esc(c.id)}">Nueva pregunta</label><input type="text" id="d-${esc(c.id)}" placeholder="Escribe tu pregunta" autocomplete="off"><button class="btn" type="submit">Agregar</button></form>
-     <h3>Para llevar</h3><ul class="lleva">${LLEVA.map((t, j) => `<li><label><input type="checkbox" data-lleva="${esc(c.id)}:${j}" ${c.lleva[j] ? "checked" : ""}> ${t}</label></li>`).join("")}</ul></div></details>`;
+     <h3>Para llevar</h3><ul class="lleva">${(/pod[oó]log/i.test(c.quien) ? [...LLEVA, "Los zapatos que más usas"] : LLEVA).map((t, j) => `<li><label><input type="checkbox" data-lleva="${esc(c.id)}:${j}" ${c.lleva?.[j] ? "checked" : ""}> ${t}</label></li>`).join("")}</ul></div></details>`;
   }).join("") || `<article class="card"><p>No tienes citas próximas.</p></article>`;
   $("resumen-txt").textContent = resumen();
   const rp = resumenPod(); $("resumen-pod-txt").textContent = rp; $("wa-pod").href = "https://wa.me/?text=" + encodeURIComponent(rp);
@@ -1940,7 +2018,7 @@ $("citas-lista").addEventListener("submit", e => {
 });
 $("citas-lista").addEventListener("change", e => {
   const cb = e.target.closest("[data-lleva]"); if (!cb) return;
-  const [id, j] = cb.dataset.lleva.split(":"); S.citas.find(c => c.id === id).lleva[+j] = cb.checked;
+  const [id, j] = cb.dataset.lleva.split(":"), c = S.citas.find(c => c.id === id); (c.lleva ||= [])[+j] = cb.checked;
 });
 function resumen() {
   const dias = ultimos(14), m = S.metas;
@@ -2259,8 +2337,8 @@ const suelta = e => {
 noti.addEventListener("pointerup", suelta); noti.addEventListener("pointercancel", suelta);
 
 // ---------- rutas ----------
-const VISTAS = ["hoy", "patrones", "citas", "mas", "medicinas", "rangos", "pies", "rutina", "aprender", "equipo", "familia", "asistente", "aparatos", "privacidad", "aviso", "terminos", "reembolsos", "cookies", "proveedores"];
-const DE_MAS = ["medicinas", "rangos", "pies", "rutina", "aprender", "equipo", "familia", "asistente", "aparatos", "privacidad", "aviso", "terminos", "reembolsos", "cookies", "proveedores"];
+const VISTAS = ["hoy", "patrones", "citas", "mas", "medicinas", "rangos", "pies", "rutina", "zapatos", "aprender", "equipo", "familia", "asistente", "aparatos", "privacidad", "aviso", "terminos", "reembolsos", "cookies", "proveedores"];
+const DE_MAS = ["medicinas", "rangos", "pies", "rutina", "zapatos", "aprender", "equipo", "familia", "asistente", "aparatos", "privacidad", "aviso", "terminos", "reembolsos", "cookies", "proveedores"];
 const ALIAS = { tacto: ["pies", "tacto"] };
 function ir(primera) {
   const h0 = location.hash.replace("#", ""), al = ALIAS[h0], h = al ? al[0] : h0;
@@ -2274,6 +2352,7 @@ function ir(primera) {
     if (activo) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
   if (v === "rutina") pintarRutina(); else paraReloj();
+  if (v === "zapatos") pintarZapatos();
   cerrar();
   if (!primera) { window.scrollTo(0, 0); const t = document.querySelector(`.view[data-view="${v}"] h1`); t && t.focus({ preventScroll: true }); }
 }
@@ -2478,7 +2557,41 @@ function cosasDe(plan, niv = {}) {
   return [...set];
 }
 // <<< núcleo de rutina
-// >>> núcleo de dibujos: los dibujos de la rutina (piernas, pies, silla y flechas) con trazos simples. Los colores salen del tema.
+// >>> núcleo de zapatos: revisar tus zapatos cada día y las señales de que toca cambiarlos. Lo prueba herramientas/pruebas/zapatos.test.mjs.
+// Las señales salen de la guía práctica IWGDF 2023 (apéndice 3 y sección 3.4): que no aprieten ni queden flojos, sin costuras ni orillas
+// ásperas por dentro, sin suela delgada, y un callo, una marca roja o una herida donde rozan dicen que el zapato carga mal el pie.
+// t: lo que lees en la lista. yo: cómo queda en la pregunta para tu cita. corto: cómo lo lee tu podólogo en tu resumen («notó que…»).
+const SENALES = Object.freeze({
+  aprieta: Object.freeze({ t: "Te aprietan, te quedan flojos o te dejan marcas rojas.", yo: "me aprietan, me quedan flojos o me dejan marcas rojas", corto: "le aprietan, le quedan flojos o le dejan marcas rojas" }),
+  dentro: Object.freeze({ t: "Por dentro hay costuras que se sienten, orillas ásperas o algo roto.", yo: "por dentro tienen costuras, orillas ásperas o algo roto", corto: "por dentro tienen costuras, orillas ásperas o algo roto" }),
+  suela: Object.freeze({ t: "La suela está gastada, chueca o tan delgada que sientes las piedras.", yo: "la suela está gastada o delgada", corto: "la suela está gastada o delgada" }),
+  callo: Object.freeze({ t: "Te salió un callo donde te rozan.", yo: "me salió un callo donde rozan", corto: "le salió un callo donde rozan" }),
+  herida: Object.freeze({ t: "Te hicieron una ampolla o una herida.", yo: "me hicieron una ampolla o una herida", corto: "le hicieron una ampolla o una herida" })
+});
+// Solo nombres de la lista: «constructor» o «__proto__» también «existen» en cualquier objeto y no son señales.
+const esSenal = id => typeof id === "string" && Object.prototype.hasOwnProperty.call(SENALES, id);
+// Lo que marcaste, sin repetidos y en el orden de la lista.
+const senalesDe = s => Object.keys(SENALES).filter(id => Array.isArray(s) && s.includes(id));
+// Qué toca: «hoy» con una ampolla o una herida, «cita» con cualquier otra señal y «bien» sin ninguna.
+function queHacerZapatos(senales) {
+  const s = senalesDe(senales);
+  return s.includes("herida") ? "hoy" : s.length ? "cita" : "bien";
+}
+// La pregunta para tu cita, con lo que notaste.
+function dudaZapatos(senales) {
+  const s = senalesDe(senales).map(id => SENALES[id].yo);
+  if (!s.length) return "¿Me revisan mis zapatos?";
+  return `¿Me revisan mis zapatos? Noté que ${s.length < 2 ? s[0] : `${s.slice(0, -1).join(", ")} y ${s.at(-1)}`}.`;
+}
+// Los últimos 7 días, del más viejo a hoy, y cuántos los revisaste. rev: { "AAAA-MM-DD": "H:MM" }, con la hora en que los revisaste.
+function semanaZapatos(rev, dia) {
+  const r = rev && typeof rev === "object" && !Array.isArray(rev) ? rev : {};
+  const hecho = k => Object.prototype.hasOwnProperty.call(r, k) && typeof r[k] === "string" && /^\d{1,2}:\d{2}$/.test(r[k]);
+  const dias = Array.from({ length: 7 }, (_, i) => { const k = diaAntes(dia, 6 - i); return { k, hecho: hecho(k) }; });
+  return { dias, n: dias.filter(d => d.hecho).length, hoy: hecho(dia) ? r[dia] : null };
+}
+// <<< núcleo de zapatos
+// >>> núcleo de dibujos: los dibujos de la rutina (piernas, pies, silla y flechas) y de tus zapatos, con trazos simples. Los colores salen del tema.
 const DIBUJO = (() => {
   const G = Math.PI / 180, r = n => Math.round(n * 10) / 10;
   const mueve = (p, a, l) => [p[0] + Math.cos(a * G) * l, p[1] + Math.sin(a * G) * l];
@@ -2567,6 +2680,17 @@ const DIBUJO = (() => {
     const a = pierna({ cadera: cad, e: E, ...oA });
     return { f, a, cad, base: sillaDePie() + silueta(a.formas, "piel2") + silueta([...cuerpo(cad), ...f.formas]) };
   }
+
+  // El zapato de lado, con el talón en x y la suela en el piso: corte claro, suela índigo y una franja turquesa, como el tenis de la marca.
+  const SUELA = "M2-14H168C174-14 176-9 174-5L172-2C171 0 168 0 165 0H8C3 0 0-3 0-7Z";
+  const CORTE = "M4-14C1-30 2-44 8-54C12-58 18-58 24-56C42-50 60-46 80-45C104-44 128-38 148-30C164-24 172-20 170-14Z";
+  function zapato(x, e = 1) {
+    const t = tr([x, PISO], 0, e);
+    return `<g class="lin"><path d="${CORTE}" transform="${t}"/><path d="${SUELA}" transform="${t}"/></g><path class="blanco" d="${CORTE}" transform="${t}"/><path class="suela" d="${SUELA}" transform="${t}"/>`
+      + `<path class="franja" d="M28-28H64" transform="${t}"/>`;
+  }
+  // Una mano de perfil: palma y dedos juntos, hacia +x.
+  const PALMA = "M-14-12C-14-18-8-20-2-20H16C24-20 28-14 28-6V6C28 14 22 18 14 18H-2C-10 18-14 12-14 6Z";
 
   const escenas = {
     arriba() {
@@ -2674,6 +2798,27 @@ const DIBUJO = (() => {
     paso() {
       const s = escenaDePie({ muslo: 106, rodilla: 110, tobillo: 24, dedos: -24 }, { muslo: 74, rodilla: 86, tobillo: -16 });
       return s.base + recta([34, 74], [70, 74]) + recta([70, 90], [34, 90]) + piso();
+    },
+    "zapato-revisa"() {
+      // La mano entra al zapato y tienta hasta la punta. Lo que queda adentro se ve punteado; al fondo, una piedrita.
+      const brazo = [capsula(66, 12.5, 11), tr([34, 44], 40)], palma = [PALMA, tr([94, 104], 32)];
+      const dedos = [[capsula(76, 6, 5), tr([108, 119], 15)], [capsula(70, 5.5, 4.6), tr([105, 128], 11)]];
+      return piso() + silueta([brazo, palma], "mano") + zapato(36) + `<g class="dentro">${dedos.map(([d, t]) => `<path d="${d}" transform="${t}"/>`).join("")}</g>`
+        + `<path class="piedra" d="M177 151c0-4 3-6.5 6.5-6s4.5 3 4 6-3.5 3.5-6 3-4.5-1-4.5-3z"/>`;
+    },
+    "zapato-medida"() {
+      // Visto desde arriba: el pie dentro del zapato, con espacio en la punta para que los dedos no lleguen al fondo.
+      const cx = 104, cy = 116, e = .42, g = 40, o = 7 / e;
+      const t = huellaT(cx, cy, e);
+      const forma = `<path d="${HUELLA}"/><path d="${HUELLA}" transform="translate(0 ${-g})"/>`;
+      const zap = `<g transform="${t}"><g class="zap-borde" style="stroke-width:${r(2 * o + 12 / e)}">${forma}</g><g class="zap-dentro" style="stroke-width:${r(2 * o)}">${forma}</g></g>`;
+      const punta1 = enHuella(cx, cy, e, 150, 76), punta2 = enHuella(cx, cy, e, 150, 76 - g - o);
+      const y = cy - 58;
+      const cota = `<path class="cota" d="M${r(punta1[0])} ${r(punta1[1] - 4)}V${y - 8}M${r(punta2[0])} ${r(punta2[1] - 4)}V${y - 8}"/>`
+        + `<path class="flecha" d="M${r(punta1[0] + 3)} ${y}H${r(punta2[0] - 3)}"/>`
+        + `<path class="punta" d="M${r(punta1[0])} ${y}l7-4.5v9z"/><path class="punta" d="M${r(punta2[0])} ${y}l-7-4.5v9z"/>`
+        + `<text class="cifra" x="${r(punta2[0] + 4)}" y="${y - 14}" text-anchor="end">1 a 2 <tspan class="u">cm</tspan></text>`;
+      return zap + huella(cx, cy, e) + cota;
     }
   };
 
@@ -3141,6 +3286,10 @@ function resumenPod() {
   }
   const her = dias.filter(x => S.chequeo[x] && (S.chequeo[x].sint || []).includes("herida"));
   if (her.length) L.push(`Marcó herida o ampolla en su chequeo: ${her.map(corto).join(", ")}.`);
+  const z = S.zapatos || {}, rv = dias.filter(x => typeof z.rev?.[x] === "string");
+  if (rv.length) L.push(`Revisó sus zapatos antes de ponérselos: ${rv.length} de 14 días.`);
+  if (z.fondo) L.push(`Al revisar sus zapatos a fondo el ${corto(z.fondo.k)}, ${z.fondo.senales.length ? `notó que ${listaY(senalesDe(z.fondo.senales).map(x => SENALES[x].corto))}` : "no notó nada"}.`);
+  if (z.indicado) L.push("Tiene zapatos o plantillas indicados por su podólogo.");
   return L.join("\n");
 }
 $("copiar-pod").addEventListener("click", async () => {
@@ -3386,11 +3535,11 @@ function terminaSesion(parado) {
   S.rutina = x.r; rs.paso = "fin"; rs.parado = parado; rs.res = x;
   pintarTodo();
 }
-function anotaEnCita() {
+// Anota una pregunta en tu próxima cita con quien toca (si no hay, en la próxima que tengas), con Deshacer.
+function anotaEnCita(duda, quien, sinCita) {
   const prox = (S.citas || []).filter(c => c.k >= KT).sort((a, b) => (a.k + a.h).localeCompare(b.k + b.h));
-  const c = prox.find(c => /pod[oó]log|fisio/i.test(c.quien)) || prox[0];
-  const duda = "¿Puedo hacer la rutina de pies y tobillos de PasoSeguro? ¿Desde qué nivel empiezo?";
-  if (!c) { aviso("Todavía no tienes una cita anotada. Cuando la agendes, llévales esta rutina."); return; }
+  const c = prox.find(c => quien.test(c.quien)) || prox[0];
+  if (!c) { aviso(sinCita); return; }
   const cuando = `${fDia(fromK(c.k))} (${c.quien})`;
   if (!(c.dudas ||= []).includes(duda)) { const antes = instantanea(); c.dudas.push(duda); pintarTodo(); notifica({ titulo: "Lo anotamos", texto: `Quedó en las preguntas de tu cita del ${cuando}.`, deshacer: antes }); }
   else aviso(`Ya está en las preguntas de tu cita del ${cuando}.`);
@@ -3399,7 +3548,7 @@ $("rut-panel").addEventListener("click", e => {
   const b = e.target.closest("[data-rut]"); if (!b) return;
   const que = b.dataset.rut;
   if (que === "reloj") return cuentaRutina(+b.dataset.seg, b);
-  if (que === "cita") return anotaEnCita();
+  if (que === "cita") return anotaEnCita("¿Puedo hacer la rutina de pies y tobillos de PasoSeguro? ¿Desde qué nivel empiezo?", /pod[oó]log|fisio/i, "Todavía no tienes una cita anotada. Cuando la agendes, llévales esta rutina.");
   if (que === "ok") { const antes = instantanea(); rutina().ok = KT; pintarTodo(); notifica({ titulo: "Listo", texto: "Ya puedes empezar tu rutina.", deshacer: antes }); return enfocaRutina(); }
   if (que === "empezar") { const z = resumenRutina(rutina().ses, KT); rs = tibioActivo() ? { paso: "tibio" } : { paso: "revisa", plan: PLANTILLAS[z.toca], i: 0, como: {} }; }
   else if (que === "sigue") rs.paso = "ej";
@@ -3424,6 +3573,80 @@ function cuentaRutina(seg, b) {
 $("rut-todos").addEventListener("toggle", e => {
   const ol = $("rut-todos-lista"); if (!e.target.open || ol.childElementCount) return;
   ol.innerHTML = Object.entries(EJERCICIOS).map(([id, x]) => `<li><figure>${DIBUJO.svg(id, 0, x.dibujo)}</figure><div><p class="rut-etq">${GRUPOS[x.grupo]}</p><h3>${x.nombre}</h3><p class="small">${dondeDe(x)}</p><ol class="rut-pasos">${x.pasos.map(p => `<li>${p}</li>`).join("")}</ol><p class="small"><b>Niveles:</b> ${x.niveles.join(" · ")}</p></div></li>`).join("");
+});
+// ---------- tus zapatos ----------
+// Cada día: revisarlos antes de ponértelos (un toque). De vez en cuando: las señales de que toca cambiarlos o llevarlos a revisar.
+const zapatos = () => (S.zapatos ||= { rev: {}, indicado: false, fondo: null });
+const diaSemana = k => k === KT ? "hoy" : fDia(fromK(k), { weekday: "short" }).replace(/\.$/, "");
+const ALT_REVISA = "Una mano tienta por dentro un zapato hasta la punta, donde hay una piedrita.";
+const ALT_MEDIDA = "Un pie dentro de su zapato, visto desde arriba: entre los dedos y la punta del zapato quedan de 1 a 2 centímetros.";
+function pintarZapatos() {
+  const hoy = $("zap-hoy"); if (!hoy || !S) return;
+  const z = zapatos(), sem = semanaZapatos(z.rev, KT);
+  const pasos = ["Mete la mano y tienta por dentro, hasta la punta. Busca piedritas, arena o costuras que se sientan.",
+    "Voltéalos y sacúdelos. Mira que la plantilla esté plana, sin dobleces ni orillas ásperas.",
+    "Ponte calcetines limpios, sin costuras que se sientan y que no aprieten."];
+  if (z.indicado) pasos.push("Ponte los zapatos o las plantillas que te indicaron, también en casa.");
+  hoy.innerHTML = `<article class="card zap-hoy" aria-labelledby="t-zap-hoy">
+   <p class="rut-etq">Cada día</p>
+   <h2 id="t-zap-hoy" tabindex="-1">Antes de ponértelos</h2>
+   <figure class="zap-fig">${DIBUJO.svg("zapato-revisa", 0, ALT_REVISA)}</figure>
+   <ol class="rut-pasos">${pasos.map(p => `<li>${p}</li>`).join("")}</ol>
+   ${sem.hoy ? `<p class="nota-calma zap-listo">${I("check")}<span>Hoy los revisaste a las ${fHora(sem.hoy)}</span></p>
+   <div class="btns"><button class="btn lite" type="button" data-zap="quitar">Borrar lo de hoy</button></div>`
+    : `<div class="btns"><button class="btn main" type="button" data-zap="listo">Listo, ya los revisé</button></div>`}
+   ${sem.n ? `<ol class="zap-semana" aria-hidden="true">${sem.dias.map(d => `<li${d.hecho ? ' class="si"' : ""}><i></i>${diaSemana(d.k)}</li>`).join("")}</ol>
+   <p class="small">Los revisaste ${sem.n} de los últimos 7 días.</p>` : ""}
+  </article>`;
+  $("zap-ind").checked = !!z.indicado;
+  pintarZapFondo();
+  const m = $("zap-medida"); if (m && !m.firstChild) m.innerHTML = DIBUJO.svg("zapato-medida", 0, ALT_MEDIDA);
+}
+function pintarZapFondo() {
+  const f = zapatos().fondo, marcadas = f?.senales || [];
+  $("zap-fondo").innerHTML = `<article class="card zap-fondo" aria-labelledby="t-zap-fondo">
+   <p class="rut-etq">Antes de cada cita con tu podólogo</p>
+   <h2 id="t-zap-fondo">¿Ya toca cambiarlos o llevarlos a revisar?</h2>
+   <fieldset class="zap-senales"><legend>Revisa los que más usas y marca lo que veas:</legend>
+    ${Object.entries(SENALES).map(([id, s]) => `<label class="marca-pie"><input type="checkbox" name="zap-s" value="${id}"${marcadas.includes(id) ? " checked" : ""}> ${s.t}</label>`).join("")}
+   </fieldset>
+   <div class="btns"><button class="btn main" type="button" data-zap="ver">Ver qué hacer</button></div>
+   <div id="zap-res">${f ? resultadoZap(f) : ""}</div>
+  </article>`;
+}
+function resultadoZap(f) {
+  const que = queHacerZapatos(f.senales), cuando = `<p class="small">Los revisaste a fondo el ${fDia(fromK(f.k), { day: "numeric", month: "long" })}.</p>`;
+  if (que === "hoy") return `<div class="zap-res alerta"><p class="zap-res-etq">Hoy</p><h3 id="t-zap-res" tabindex="-1">Avísale hoy a tu podólogo</h3>
+   <p>Una ampolla o una herida en el pie la tiene que ver hoy, aunque no duela. Mientras, no te pongas ese par. Si te hizo una herida, no lo vuelvas a usar: así lo pide la guía.</p>${cuando}</div>`;
+  if (que === "cita") return `<div class="zap-res"><h3 id="t-zap-res" tabindex="-1">Llévalos a tu próxima cita</h3>
+   <p>Tu podólogo te dice si se pueden arreglar o si toca cambiarlos. Si te lastiman, no te los pongas mientras.</p>
+   <div class="btns"><button class="btn" type="button" data-zap="cita">Anotarlo en mi próxima cita</button></div>${cuando}</div>`;
+  return `<div class="zap-res"><h3 id="t-zap-res" tabindex="-1">Se ven bien</h3>
+   <p>Vuelve a revisarlos antes de tu próxima cita, y lleva los que más usas: tu podólogo también los revisa.</p>${cuando}</div>`;
+}
+$("zap-hoy").addEventListener("click", e => {
+  const b = e.target.closest("[data-zap]"); if (!b) return;
+  const z = zapatos(), antes = instantanea();
+  if (b.dataset.zap === "listo") {
+    z.rev[KT] = hm(); pintarTodo();
+    notifica({ titulo: "¡Bien hecho!", texto: "Anotamos que hoy revisaste tus zapatos.", deshacer: antes });
+  } else if (b.dataset.zap === "quitar") {
+    delete z.rev[KT]; pintarTodo();
+    notifica({ titulo: "Lo borramos", texto: "Quitamos tu revisión de hoy.", deshacer: antes });
+  }
+  const h = $("t-zap-hoy"); h && h.focus({ preventScroll: true });
+});
+$("zap-ind").addEventListener("change", e => { zapatos().indicado = e.target.checked; pintarTodo(); });
+$("zap-fondo").addEventListener("click", e => {
+  const b = e.target.closest("[data-zap]"); if (!b) return;
+  const z = zapatos();
+  if (b.dataset.zap === "ver") {
+    z.fondo = { k: KT, senales: senalesDe([...document.querySelectorAll('#zap-fondo input[name="zap-s"]:checked')].map(c => c.value)) };
+    pintarTodo();
+    const h = $("t-zap-res"); h && (h.focus({ preventScroll: true }), h.scrollIntoView({ behavior: quieto() ? "auto" : "smooth", block: "center" }));
+  } else if (b.dataset.zap === "cita" && z.fondo) {
+    anotaEnCita(dudaZapatos(z.fondo.senales), /pod[oó]log/i, "Todavía no tienes una cita anotada. Cuando la agendes, lleva los zapatos que más usas.");
+  }
 });
 // ---------- interfaz: confirmación, avisos con campana y esqueletos de imágenes ----------
 function confirmar(titulo, texto, si) {
@@ -3476,11 +3699,12 @@ function purgar(s, meses, hoy = T0) {
   ["gluc", "antojos", "presion", "mal", "citas", "notis", "tacto"].forEach(c => { if (Array.isArray(s[c])) { const a = s[c].length; s[c] = s[c].filter(x => !x.k || x.k >= corte); n += a - s[c].length; } });
   ["tomas", "chequeo", "animo", "pies", "peso", "balanceo", "camina", "menos"].forEach(c => { for (const k in s[c] || {}) if (k < corte) { delete s[c][k]; n++; } });
   if (Array.isArray(s.rutina?.ses)) { const a = s.rutina.ses.length; s.rutina.ses = s.rutina.ses.filter(x => !x.k || x.k >= corte); n += a - s.rutina.ses.length; }
+  if (s.zapatos) { for (const k in s.zapatos.rev || {}) if (k < corte) { delete s.zapatos.rev[k]; n++; } if (s.zapatos.fondo?.k < corte) { s.zapatos.fondo = null; n++; } }
   return n;
 }
 function vacio() {
   const s = muestra();
-  Object.assign(s, { modo: "real", nombre: "", gluc: [], meds: [], tomas: {}, antojos: [], animo: {}, chequeo: {}, pies: {}, citas: [], peso: {}, balanceo: {}, camina: {}, menos: {}, rutina: { ok: null, niv: {}, ses: [] }, presion: [], mal: [], familia: [], notis: [], consent: [], tacto: [], recWA: { on: false, nombre: false } });
+  Object.assign(s, { modo: "real", nombre: "", gluc: [], meds: [], tomas: {}, antojos: [], animo: {}, chequeo: {}, pies: {}, citas: [], peso: {}, balanceo: {}, camina: {}, menos: {}, rutina: { ok: null, niv: {}, ses: [] }, zapatos: { rev: {}, indicado: false, fondo: null }, presion: [], mal: [], familia: [], notis: [], consent: [], tacto: [], recWA: { on: false, nombre: false } });
   return s;
 }
 function pintarNombre() {
@@ -3610,7 +3834,7 @@ $("pv-subir").addEventListener("change", async () => {
   const obj = x => !!x && typeof x === "object" && !Array.isArray(x);
   const etiquetas = x => typeof x === "string" ? /<[a-z!\/]/i.test(x) : x && typeof x === "object" ? Object.values(x).some(etiquetas) : false;
   const bien = obj(d) && d.v === 5 && d.modo === "real" && typeof d.nombre === "string" && obj(d.privacidad) && obj(d.plan) && obj(d.metas)
-    && ["gluc", "meds", "antojos", "citas", "presion", "consent"].every(k => Array.isArray(d[k])) && ["tomas", "animo", "chequeo", "pies", "peso", "camina"].every(k => obj(d[k])) && (d.menos === undefined || obj(d.menos)) && (d.tacto === undefined || Array.isArray(d.tacto)) && (d.rutina === undefined || obj(d.rutina)) && !etiquetas(d);
+    && ["gluc", "meds", "antojos", "citas", "presion", "consent"].every(k => Array.isArray(d[k])) && ["tomas", "animo", "chequeo", "pies", "peso", "camina"].every(k => obj(d[k])) && (d.menos === undefined || obj(d.menos)) && (d.tacto === undefined || Array.isArray(d.tacto)) && (d.rutina === undefined || obj(d.rutina)) && (d.zapatos === undefined || obj(d.zapatos)) && !etiquetas(d);
   if (!bien) return no();
   // Cada campo con su forma: fechas, horas, números e identificadores. Así nada de la copia puede colarse como código.
   const fecha = x => typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x), hora = x => x === undefined || x === "" || (typeof x === "string" && /^\d{1,2}:\d{2}$/.test(x));
@@ -3618,7 +3842,9 @@ $("pv-subir").addEventListener("change", async () => {
   const forma = d.gluc.every(g => fecha(g?.k) && hora(g.h) && Number.isFinite(g.v)) && d.meds.every(m => ident(m?.id) && hora(m.hora))
     && d.citas.every(c => ident(c?.id) && fecha(c.k) && hora(c.h)) && ["tomas", "animo", "chequeo", "pies", "peso", "camina", "balanceo", "menos"].every(k => Object.keys(d[k] || {}).every(fecha))
     && ["notis", "mal", "familia", "tacto"].every(k => lista(d[k])) && (d.notis || []).every(n => n?.ir === undefined || /^#[a-z-]{1,30}$/.test(n.ir))
-    && (!d.rutina || ((d.rutina.ok == null || fecha(d.rutina.ok)) && lista(d.rutina.ses) && (d.rutina.ses || []).every(x => fecha(x?.k) && hora(x.h) && lista(x.hechos) && (x.hechos || []).every(ident))));
+    && (!d.rutina || ((d.rutina.ok == null || fecha(d.rutina.ok)) && lista(d.rutina.ses) && (d.rutina.ses || []).every(x => fecha(x?.k) && hora(x.h) && lista(x.hechos) && (x.hechos || []).every(ident))))
+    && (!d.zapatos || ((d.zapatos.rev === undefined || (obj(d.zapatos.rev) && Object.entries(d.zapatos.rev).every(([k, h]) => fecha(k) && typeof h === "string" && hora(h))))
+      && (d.zapatos.fondo == null || (obj(d.zapatos.fondo) && fecha(d.zapatos.fondo.k) && lista(d.zapatos.fondo.senales) && (d.zapatos.fondo.senales || []).every(ident)))));
   if (!forma) return no();
   confirmar("¿Recuperar esta copia?", `Es de ${d.nombre}. Reemplaza lo que hay ahora en este teléfono.`, "Sí, recuperar").then(ok => {
     if (!ok) return;
@@ -4118,6 +4344,10 @@ function normaliza() {
   const ru = esObj(S.rutina) ? S.rutina : {}, niv = {};
   for (const [id, v] of Object.entries(esObj(ru.niv) ? ru.niv : {})) if (esEjercicio(id) && esObj(v) && Number.isInteger(v.n)) niv[id] = { n: Math.min(Math.max(v.n, 0), EJERCICIOS[id].niveles.length - 1), c: v.c === 1 ? 1 : 0 };
   S.rutina = { ok: esFecha(String(ru.ok)) ? ru.ok : null, niv, ses: (Array.isArray(ru.ses) ? ru.ses : []).filter(x => esObj(x) && esFecha(String(x.k))).map(x => ({ k: x.k, h: /^\d{1,2}:\d{2}$/.test(x.h) ? x.h : "", hechos: [...new Set((Array.isArray(x.hechos) ? x.hechos : []).filter(esEjercicio))] })).sort((a, b) => a.k.localeCompare(b.k)) };
+  // Tus zapatos: días con su hora, si tienes zapatos indicados y la última revisión a fondo, solo con señales de la lista.
+  const za = esObj(S.zapatos) ? S.zapatos : {};
+  S.zapatos = { rev: Object.fromEntries(Object.entries(esObj(za.rev) ? za.rev : {}).filter(([k, h]) => esFecha(k) && typeof h === "string" && /^\d{1,2}:\d{2}$/.test(h))),
+    indicado: za.indicado === true, fondo: esObj(za.fondo) && esFecha(String(za.fondo.k)) ? { k: za.fondo.k, senales: senalesDe((Array.isArray(za.fondo.senales) ? za.fondo.senales : []).filter(esSenal)) } : null };
   S.tacto = Array.isArray(S.tacto) ? S.tacto.filter(t => t && /^\d{4}-\d{2}-\d{2}$/.test(t.k) && Array.isArray(t.no)).map(t => ({ k: t.k, h: String(t.h || "").slice(0, 5), no: [...new Set(t.no.filter(x => SITIOS.includes(x)))] })) : [];
   S.recWA = { on: !!S.recWA?.on, nombre: !!S.recWA?.nombre };
   S.lectura = { vel: [0, 1, 2].includes(S.lectura?.vel) ? S.lectura.vel : 0 };
@@ -4262,7 +4492,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && lector.act
 addEventListener("pagehide", () => lector.para());
 $("bienvenida").addEventListener("close", () => { if (lector.raiz()?.closest("dialog")) lector.para(); });
 // ---------- arranque ----------
-function pintarTodo() { pintarNombre(); pintarPrivacidad(); pintarHoy(); pintarPatrones(); pintarCitas(); pintarMeds(); pintarRangos(); pintarHuella(); pintarSeguir(); pintarFamilia(); pintarAparatos(); pintarAsistente(); pintarRecWA(); pintarTacto(false); pintarRutina(); guardar(); }
+function pintarTodo() { pintarNombre(); pintarPrivacidad(); pintarHoy(); pintarPatrones(); pintarCitas(); pintarMeds(); pintarRangos(); pintarHuella(); pintarSeguir(); pintarFamilia(); pintarAparatos(); pintarAsistente(); pintarRecWA(); pintarTacto(false); pintarRutina(); pintarZapatos(); guardar(); }
 // Al terminar de abrir, se quita el esqueleto (aunque algo falle).
 function start(data) { try { arranca(data); } finally { window.__ps?.listo?.(); } }
 function arranca(data) {
