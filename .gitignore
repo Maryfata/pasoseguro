@@ -1,0 +1,6 @@
+.env
+*.env
+datos.enc
+*.tmp
+node_modules/
+.DS_Store

@@ -1,0 +1,6 @@
+# GitHub Pages: no publicar el código del bot ni los documentos internos
+exclude:
+  - bot
+  - docs
+  - README.md
+  - herramientas

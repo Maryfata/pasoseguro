@@ -1,0 +1,4 @@
+# Cambia el dominio si usaste otro nombre en DuckDNS. Caddy saca y renueva el certificado HTTPS solo.
+pasoseguro-bot.duckdns.org {
+	reverse_proxy 127.0.0.1:8787
+}

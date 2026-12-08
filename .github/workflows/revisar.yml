@@ -1,0 +1,16 @@
+# Revisa en cada cambio que la política de seguridad de las páginas coincida con sus scripts.
+# Si sale en rojo: corre «node herramientas/csp.mjs» (o pídeselo a Claude) y sube el cambio.
+name: Revisar la política de seguridad
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  politica:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Scripts y política al día
+        run: node herramientas/csp.mjs --revisar
