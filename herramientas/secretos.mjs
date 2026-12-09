@@ -1,7 +1,7 @@
 // Busca llaves y contraseñas que no deberían estar en el repositorio (escaneo de secretos).
 // Uso: node herramientas/secretos.mjs      Sale con error si encuentra algo, y nunca imprime el secreto completo.
 // GitHub también lo revisa en cada subida (secret scanning con protección al subir); esta es una segunda red.
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, readdirSync, lstatSync } from "node:fs";
 import { join, dirname, relative, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -24,7 +24,9 @@ const REGLAS = [
 function* archivos(dir) {
   for (const nombre of readdirSync(dir)) {
     if (SALTA.has(nombre)) continue;
-    const ruta = join(dir, nombre), st = statSync(ruta);
+    const ruta = join(dir, nombre), st = lstatSync(ruta);
+    // Un enlace no es contenido del repositorio y puede apuntar fuera de él (movil/…/capacitor-ios va a node_modules).
+    if (st.isSymbolicLink()) continue;
     if (st.isDirectory()) yield* archivos(ruta);
     else if (st.isFile() && !BINARIOS.has(extname(nombre).toLowerCase()) && st.size < 3_000_000) yield ruta;
   }
