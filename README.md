@@ -19,7 +19,7 @@ estilo.css        Estilos de la landing y de los avisos
 sitemap.xml       Lista de páginas para Google
 bot/              Servidor del bot de WhatsApp (no se publica en la página)
 docs/             Plantilla de contrato con proveedores (no se publica)
-herramientas/     csp.mjs (política de seguridad), revisa_sitio.mjs (prueba de las páginas), secretos.mjs y pruebas/ (la regla del punto tibio, la rutina de pies, tus zapatos, los días de enfermedad y las preguntas del ánimo) (no se publica)
+herramientas/     csp.mjs (política de seguridad), revisa_sitio.mjs (prueba de las páginas), secretos.mjs y pruebas/ (la regla del punto tibio, la rutina de pies, tus zapatos, los días de enfermedad, las preguntas del ánimo y tu plato) (no se publica)
 movil/           La app para Android y iPhone (Capacitor), armada desde app/ (no se publica)
 .github/          Pruebas y revisiones de seguridad en cada cambio, la compilación de la app de teléfono y Dependabot
 SECURITY.md       Cómo avisarnos de una falla de seguridad y qué protege hoy a PasoSeguro
