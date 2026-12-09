@@ -7,8 +7,8 @@ import os from "node:os";
 import path from "node:path";
 import { execFile } from "node:child_process";
 import { interpreta, conversa, purga, horaDe } from "./nucleo.mjs";
-import { config, firmaValida, cifra, descifra, abreAlmacen, crearServidor, cuerpoWA, horaLocal, igual, limitador } from "./servidor.mjs";
-import { transcribe, bajaAudio, limpiaTranscripcion } from "./voz.mjs";
+import { config, firmaValida, cifra, descifra, abreAlmacen, crearServidor, cuerpoWA, horaLocal, igual, limitador, ipCorta } from "./servidor.mjs";
+import { transcribe, bajaAudio, limpiaTranscripcion, urlDeMeta, esOgg } from "./voz.mjs";
 
 const SECRETO = "secreto-de-prueba", ORIGEN = "https://app.pasoseguro.test";
 const firma = cuerpo => "sha256=" + crypto.createHmac("sha256", SECRETO).update(cuerpo).digest("hex");
@@ -450,4 +450,144 @@ test("seguridad: el limitador cuenta por ventana y bloquea", () => {
   assert.equal(l.permite("b", 1, 1000, 5000), true); assert.equal(l.permite("b", 1, 1000, 5000), false);
   t = 2500; assert.equal(l.bloqueado("b"), true); assert.equal(l.permite("b", 1, 1000, 5000), false);
   t = 7000; assert.equal(l.bloqueado("b"), false); assert.equal(l.permite("b", 1, 1000, 5000), true);
+});
+
+// ---- Auditoría Zero Trust (dic 2026): lo que llega de la app o de la red no se cree a ciegas ----
+const pideCodigo = async (s, cuerpo) => (await fetch(`${s.base}/api/vincular`, { method: "POST", headers: { Origin: ORIGEN, "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) })).json();
+const conAuth = token => ({ headers: { Authorization: `Bearer ${token}`, Origin: ORIGEN } });
+
+test("zero trust: un menor que conecta desde la app necesita el permiso del tutor por WhatsApp", async () => {
+  const s = await levanta();
+  try {
+    const v = await pideCodigo(s, { permiso: true, quien: "Beto", menor: true });
+    await s.escribe("5213310000001", `VINCULAR ${v.codigo}`);
+    const u = s.almacen.db.usuarios["5213310000001"];
+    assert.equal(u.estado, "tutor", "la casilla de la app no basta");
+    assert.match(s.enviados.at(-1)[1], /PERMISO \d{6}/);
+    await s.escribe("5213310000001", "glucosa 130");
+    assert.equal(u.registros.length, 0, "sin permiso del tutor no se guarda nada");
+    const mis = await (await fetch(`${s.base}/api/mis-datos`, conAuth(v.token))).json();
+    assert.equal(mis.codigoTutor, undefined, "la API no entrega el código del tutor");
+    await s.escribe("5213310000002", `PERMISO ${u.codigoTutor} Ana López Ruiz`);
+    assert.equal(u.estado, "permiso");
+    await s.escribe("5213310000001", "ACEPTO");
+    assert.equal(u.estado, "activo");
+    const mis2 = await (await fetch(`${s.base}/api/mis-datos`, conAuth(v.token))).json();
+    assert.equal(mis2.tutorTel, "…0002", "del tutor solo van los últimos 4 dígitos");
+    assert.equal(mis2.tokenHash, undefined);
+    // Quien dijo por WhatsApp que es menor no se vuelve adulto con la app.
+    await s.escribe("5213310000003", "hola"); await s.escribe("5213310000003", "no");
+    const v2 = await pideCodigo(s, { permiso: true, menor: false });
+    await s.escribe("5213310000003", `VINCULAR ${v2.codigo}`);
+    assert.equal(s.almacen.db.usuarios["5213310000003"].estado, "tutor");
+  } finally { await s.cierra(); }
+});
+
+test("zero trust: lo que firma la app se limpia y la versión del aviso tiene forma de fecha", async () => {
+  const s = await levanta();
+  try {
+    assert.equal((await fetch(`${s.base}/api/vincular`, { method: "POST", headers: { Origin: ORIGEN }, body: "[1]" })).status, 400);
+    const v = await pideCodigo(s, { permiso: true, quien: "<img src=x onerror=alert(1)>\u0000Ana", version: "'; DROP TABLE--", menor: "true", isAdmin: true, role: "admin" });
+    const c = s.almacen.db.codigos[v.codigo];
+    assert.equal(c.consent[0].quien, "img src=x onerror=alert(1)Ana");
+    assert.match(c.consent[0].version, /^\d{4}-\d{2}-\d{2}$/);
+    assert.equal(c.menor, false, "solo true cuenta");
+    assert.deepEqual(Object.keys(c).sort(), ["consent", "menor", "tokenHash", "vence"], "campos de más (role, isAdmin) se ignoran");
+  } finally { await s.cierra(); }
+});
+
+test("zero trust: DESCONECTAR y el token que no se usa en 90 días dejan de servir", async () => {
+  let ahora = new Date("2026-12-09T15:00:00Z");
+  const s = await levanta({}, { reloj: () => ahora });
+  try {
+    const v = await pideCodigo(s, { permiso: true });
+    await s.escribe("5213320000001", `VINCULAR ${v.codigo}`);
+    await s.escribe("5213320000001", "glucosa 120");
+    assert.equal((await fetch(`${s.base}/api/avance`, conAuth(v.token))).status, 200);
+    await s.escribe("5213320000001", "mis datos");
+    assert.match(s.enviados.at(-1)[1], /DESCONECTAR/);
+    await s.escribe("5213320000001", "DESCONECTAR");
+    assert.equal((await fetch(`${s.base}/api/avance`, conAuth(v.token))).status, 401);
+    const u = s.almacen.db.usuarios["5213320000001"];
+    assert.equal(u.registros.length, 1, "los registros se quedan");
+    assert.equal(u.consent.at(-1).si, false);
+    // Otro token, sin usarse 91 días: se borra y la app recibe 401.
+    const v2 = await pideCodigo(s, { permiso: true });
+    await s.escribe("5213320000001", `VINCULAR ${v2.codigo}`);
+    assert.equal((await fetch(`${s.base}/api/avance`, conAuth(v2.token))).status, 200);
+    ahora = new Date(+ahora + 89 * 864e5);
+    assert.equal((await fetch(`${s.base}/api/avance`, conAuth(v2.token))).status, 200, "usarlo lo renueva");
+    ahora = new Date(+ahora + 91 * 864e5);
+    const r = await fetch(`${s.base}/api/avance`, conAuth(v2.token));
+    assert.equal(r.status, 401);
+    assert.equal(u.tokenHash, undefined);
+  } finally { await s.cierra(); }
+});
+
+test("zero trust: muchos códigos equivocados desde muchos números pausan los códigos", async () => {
+  const avisos = [], warn = console.warn;
+  console.warn = m => avisos.push(String(m));
+  const s = await levanta();
+  try {
+    const v = await pideCodigo(s, { permiso: true });
+    for (let i = 0; i < 31; i++) await s.escribe(`52133300${String(i).padStart(5, "0")}`, `VINCULAR ${v.codigo === "000001" ? "000002" : "000001"}`);
+    await s.escribe("5213339999999", `VINCULAR ${v.codigo}`);
+    assert.match(s.enviados.at(-1)[1], /muchos intentos/, "ni el código bueno pasa durante la pausa");
+    assert.ok(s.almacen.db.codigos[v.codigo], "el código sigue vigente para después");
+    assert.ok(avisos.some(a => /^seguridad: demasiados códigos equivocados/.test(a)));
+    assert.ok(avisos.every(a => !/521333000/.test(a)), "el registro no lleva números completos");
+  } finally { console.warn = warn; await s.cierra(); }
+});
+
+test("zero trust: cabeceras, registro de seguridad sin datos personales e IP recortada", async () => {
+  const avisos = [], warn = console.warn;
+  console.warn = m => avisos.push(String(m));
+  const s = await levanta();
+  try {
+    const r = await fetch(`${s.base}/salud`);
+    assert.equal(r.headers.get("cross-origin-resource-policy"), "same-origin");
+    await fetch(`${s.base}/webhook`, { method: "POST", headers: { "X-Hub-Signature-256": "sha256=00", "X-Forwarded-For": "203.0.113.77" }, body: "{}" });
+    await fetch(`${s.base}/api/avance`, { headers: { Authorization: "Bearer " + "1".repeat(64), "X-Forwarded-For": "203.0.113.78" } });
+    assert.ok(avisos.includes("seguridad: firma de Meta inválida (203.0.113.x)"));
+    assert.ok(avisos.includes("seguridad: token de la app equivocado (203.0.113.x)"));
+    assert.equal(ipCorta("2001:db8:85a3::8a2e:370:7334"), "2001:db8:85a3:x");
+  } finally { console.warn = warn; await s.cierra(); }
+});
+
+test("zero trust: el audio solo se baja de Meta, con tope, y solo se escucha si es OGG de verdad", async () => {
+  assert.equal(urlDeMeta("https://lookaside.fbsbx.com/whatsapp_business/attachments/?mid=1"), true);
+  for (const u of ["http://lookaside.fbsbx.com/x", "https://169.254.169.254/latest", "https://fbsbx.com.evil.test/x", "https://user:pw@lookaside.fbsbx.com/x", "file:///etc/passwd", ""]) assert.equal(urlDeMeta(u), false, u);
+  assert.equal(esOgg(Buffer.from("OggS\0\x02rest")), true);
+  assert.equal(esOgg(Buffer.from("#EXTM3U\nhttp://169.254.169.254/\n")), false);
+  const cfg = { graph: "https://graph.facebook.com", version: "v27.0", token: "t", audioMaxBytes: 64 };
+  const fetchReal = globalThis.fetch;
+  const finge = (info, cuerpo, url = info.url) => { globalThis.fetch = async u => (String(u).startsWith(cfg.graph) ? new Response(JSON.stringify(info)) : Object.defineProperty(new Response(cuerpo), "url", { value: url })); };
+  try {
+    finge({ url: "http://169.254.169.254/latest/meta-data/" }, "x");
+    await assert.rejects(bajaAudio(cfg, "123"), /no es de Meta/);
+    finge({ url: "https://lookaside.fbsbx.com/a" }, "x", "https://evil.test/a");
+    await assert.rejects(bajaAudio(cfg, "123"), /no es de Meta/);
+    finge({ url: "https://lookaside.fbsbx.com/a", mime_type: "audio/mpeg" }, "x");
+    await assert.rejects(bajaAudio(cfg, "123"), e => e.formato === true);
+    finge({ url: "https://lookaside.fbsbx.com/a" }, "#EXTM3U\n#EXTINF:1,\nhttp://169.254.169.254/\n");
+    await assert.rejects(bajaAudio(cfg, "123"), e => e.formato === true);
+    finge({ url: "https://lookaside.fbsbx.com/a" }, "OggS" + "x".repeat(100));
+    await assert.rejects(bajaAudio(cfg, "123"), e => e.largo === true);
+    finge({ url: "https://lookaside.fbsbx.com/a", mime_type: "audio/ogg; codecs=opus" }, "OggS" + "x".repeat(20));
+    assert.equal((await bajaAudio(cfg, "123")).subarray(0, 4).toString(), "OggS");
+  } finally { globalThis.fetch = fetchReal; }
+  // Un archivo que no es OGG ni siquiera llega a ffmpeg.
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "ps-voz-hls-"));
+  try {
+    await assert.rejects(transcribe({ ffmpeg: "/no/existe", whisper: "/no/existe", modelo: "m", hilos: 1, audioMaxSeg: 60, tmp: dir }, Buffer.from("#EXTM3U\n#EXTINF:1,\nfile:///etc/passwd\n")), e => e.formato === true);
+    assert.deepEqual(await fs.readdir(dir), []);
+  } finally { await fs.rm(dir, { recursive: true, force: true }); }
+  // Y la persona recibe una respuesta clara.
+  const s = await levanta({}, { transcribir: async () => { throw Object.assign(new Error("no es una nota de voz"), { formato: true }); } });
+  try {
+    await activa(s, "5213340000001");
+    await s.manda({ from: "5213340000001", type: "audio", audio: { id: "5" } });
+    await s.srv.escuchando();
+    assert.match(s.enviados.at(-1)[1], /Solo escucho notas de voz grabadas en WhatsApp/);
+  } finally { await s.cierra(); }
 });

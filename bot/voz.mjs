@@ -21,6 +21,27 @@ export async function carpetaTemporal(preferida) {
   return os.tmpdir();
 }
 
+// El token de Meta solo viaja a direcciones de Meta (HTTPS). Si la respuesta trae otra, no se baja nada.
+const HOSTS_META = /(^|\.)(fbsbx\.com|facebook\.com|fbcdn\.net|whatsapp\.net)$/i;
+export function urlDeMeta(u) {
+  try { const x = new URL(u); return x.protocol === "https:" && HOSTS_META.test(x.hostname) && !x.username && !x.password; } catch { return false; }
+}
+
+// Lee la respuesta en pedazos y corta en cuanto pasa del tope, sin cargar todo en memoria.
+async function leeConTope(r, max) {
+  if (+r.headers.get("content-length") > max) throw Object.assign(new Error("audio muy largo"), { largo: true });
+  const partes = []; let n = 0;
+  for await (const c of r.body) {
+    n += c.length;
+    if (n > max) throw Object.assign(new Error("audio muy largo"), { largo: true });
+    partes.push(c);
+  }
+  return Buffer.concat(partes);
+}
+
+// Una nota de voz de WhatsApp es OGG con Opus: empieza con «OggS». Lo demás no se escucha (ni la extensión ni el tipo que dice traer cuentan).
+export const esOgg = buf => Buffer.isBuffer(buf) && buf.length > 4 && buf.subarray(0, 4).toString("latin1") === "OggS";
+
 // Meta da un id; con él se pide la dirección del archivo (dura 5 minutos) y se baja con el mismo token.
 export async function bajaAudio(cfg, mediaId) {
   if (!/^\d{1,30}$/.test(String(mediaId))) throw new Error("id de audio raro");
@@ -28,17 +49,20 @@ export async function bajaAudio(cfg, mediaId) {
   const r1 = await fetch(`${cfg.graph}/${cfg.version}/${mediaId}`, auth);
   if (!r1.ok) throw new Error(`Meta respondió ${r1.status} al pedir el audio`);
   const info = await r1.json();
-  if (!/^https:\/\//.test(info?.url || "")) throw new Error("Meta no mandó la dirección del audio");
+  if (!urlDeMeta(info?.url)) throw new Error("la dirección del audio no es de Meta");
+  if (info.mime_type && !/^audio\/ogg\b/i.test(String(info.mime_type))) throw Object.assign(new Error("no es una nota de voz"), { formato: true });
   if (+info.file_size > cfg.audioMaxBytes) throw Object.assign(new Error("audio muy largo"), { largo: true });
   const r2 = await fetch(info.url, auth);
+  // Si Meta redirige, fetch quita el token al cambiar de sitio; igual se revisa a dónde llegó.
+  if (!urlDeMeta(r2.url)) throw new Error("el audio llegó de una dirección que no es de Meta");
   if (!r2.ok) throw new Error(`Meta respondió ${r2.status} al bajar el audio`);
-  const buf = Buffer.from(await r2.arrayBuffer());
-  if (buf.length > cfg.audioMaxBytes) throw Object.assign(new Error("audio muy largo"), { largo: true });
+  const buf = await leeConTope(r2, cfg.audioMaxBytes);
   if (info.sha256) {
     const h = crypto.createHash("sha256").update(buf);
     const d = h.digest();
     if (info.sha256 !== d.toString("hex") && info.sha256 !== d.toString("base64")) throw new Error("el audio no coincide con su huella");
   }
+  if (!esOgg(buf)) throw Object.assign(new Error("no es una nota de voz"), { formato: true });
   return buf;
 }
 
@@ -53,12 +77,16 @@ export function limpiaTranscripcion(t) {
 }
 
 // ffmpeg convierte la nota (ogg/opus) a wav de 16 kHz, que es lo que lee whisper-cli. Se corta a AUDIO_MAX_SEGUNDOS.
+// Si no empieza con «OggS», ni siquiera se escribe en disco.
 export async function transcribe(cfg, buf) {
+  if (!esOgg(buf)) throw Object.assign(new Error("no es una nota de voz"), { formato: true });
   const dir = await fs.mkdtemp(path.join(await carpetaTemporal(cfg.tmp), "ps-voz-"));
   try {
     const nota = path.join(dir, "nota"), wav = path.join(dir, "nota.wav");
     await fs.writeFile(nota, buf, { mode: 0o600 });
-    await corre(cfg.ffmpeg, ["-nostdin", "-hide_banner", "-loglevel", "error", "-i", nota, "-t", String(cfg.audioMaxSeg), "-ar", "16000", "-ac", "1", "-c:a", "pcm_s16le", wav], 30_000);
+    // -f ogg y -protocol_whitelist file: ffmpeg solo lee OGG de este archivo. Así un audio falso (por ejemplo, una lista HLS)
+    // no lo hace abrir otras direcciones de internet ni archivos de la máquina.
+    await corre(cfg.ffmpeg, ["-nostdin", "-hide_banner", "-loglevel", "error", "-protocol_whitelist", "file", "-f", "ogg", "-i", nota, "-t", String(cfg.audioMaxSeg), "-ar", "16000", "-ac", "1", "-c:a", "pcm_s16le", wav], 30_000);
     const salida = await corre(cfg.whisper, ["-m", cfg.modelo, "-f", wav, "-l", "es", "-nt", "-np", "-t", String(cfg.hilos)], 180_000);
     return limpiaTranscripcion(salida);
   } finally {

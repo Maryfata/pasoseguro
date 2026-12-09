@@ -4,7 +4,7 @@ import http from "node:http";
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { conversa, purga, limpia, interpreta, respuestaWA, textoPermiso, AYUDA, VERSION_AVISO } from "./nucleo.mjs";
+import { conversa, purga, limpia, interpreta, respuestaWA, textoPermiso, avisoTutor, en48, AYUDA, VERSION_AVISO } from "./nucleo.mjs";
 import { bajaAudio, transcribe, vozLista } from "./voz.mjs";
 
 export function config(e = process.env) {
@@ -16,6 +16,8 @@ export function config(e = process.env) {
     confiarProxy: e.CONFIAR_PROXY !== "0",
     // Códigos para conectar la app que pueden estar vigentes al mismo tiempo (vencen a los 10 minutos).
     maxCodigos: +e.MAX_CODIGOS || 500,
+    // Un token de la app que no se usa en estos días deja de servir (la app pide conectar otra vez).
+    tokenDias: +e.TOKEN_DIAS || 90,
     token: e.WHATSAPP_TOKEN || "", telId: e.WHATSAPP_PHONE_ID || "", secreto: e.WHATSAPP_APP_SECRET || "", verifica: e.WHATSAPP_VERIFY_TOKEN || "",
     graph: (e.GRAPH_URL || "https://graph.facebook.com").replace(/\/$/, ""), version: e.GRAPH_VERSION || "v27.0",
     clave: Buffer.from(e.CLAVE_DATOS || "", "base64"), archivo: e.ARCHIVO_DATOS || "datos.enc",
@@ -58,8 +60,15 @@ export function limitador(reloj = () => Date.now()) {
 }
 const LOCAL = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
 // Cabeceras de seguridad en todas las respuestas del bot (solo devuelve JSON; nada se dibuja en un navegador).
-const SEGURIDAD = { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'", "X-Frame-Options": "DENY" };
+const SEGURIDAD = { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'", "X-Frame-Options": "DENY", "Cross-Origin-Resource-Policy": "same-origin" };
 const tapa = tel => `…${String(tel).slice(-4)}`; // en los registros del servidor nunca va el número completo ni el texto
+// Detección: cada evento de seguridad deja una línea «seguridad: …» en el registro (journalctl), con la IP recortada y sin textos ni números completos.
+export const ipCorta = ip => { const v4 = String(ip).replace(/^::ffff:/, ""); return /^\d+\.\d+\.\d+\.\d+$/.test(v4) ? v4.replace(/\.\d+$/, ".x") : String(ip).split(":").slice(0, 3).join(":") + ":x"; };
+export const evento = (que, quien) => console.warn(`seguridad: ${que}${quien ? ` (${quien})` : ""}`);
+// Texto libre que manda la app (quién firma): sin caracteres de control ni < >, y corto.
+const textoLimpio = (t, max) => String(t ?? "").replace(/[\u0000-\u001f\u007f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, max);
+const versionDe = v => (/^\d{4}-\d{2}-\d{2}$/.test(String(v)) ? String(v) : VERSION_AVISO);
+const fechaDe = d => d.toISOString().slice(0, 10);
 
 // Meta firma cada POST con HMAC-SHA256 del cuerpo crudo usando el secreto de la app.
 export function firmaValida(crudo, cabecera, secreto) {
@@ -149,17 +158,37 @@ export function crearServidor(cfg, { db, guarda }, enviar = enviaWA(cfg), extras
     const t = (req.headers.authorization || "").replace(/^Bearer\s+/i, "");
     if (!/^[a-f0-9]{64}$/.test(t)) return null;
     const h = hash(t), par = Object.entries(db.usuarios).find(([, u]) => u.tokenHash && igual(u.tokenHash, h));
-    return par ? { tel: par[0], u: par[1], h } : Object.values(db.codigos).some(c => igual(c.tokenHash, h)) ? { h } : null;
+    if (!par) return Object.values(db.codigos).some(c => igual(c.tokenHash, h)) ? { h } : null;
+    const [tel, u] = par, hoy = fechaDe(reloj());
+    // Sin usarse en TOKEN_DIAS días, el token se borra: un teléfono perdido u olvidado no queda abierto para siempre.
+    if (u.tokenUso && Date.parse(hoy) - Date.parse(u.tokenUso) > cfg.tokenDias * 864e5) {
+      delete u.tokenHash; delete u.tokenUso; evento("token vencido por desuso", tapa(tel));
+      return { vencido: true };
+    }
+    const usoNuevo = u.tokenUso !== hoy;
+    u.tokenUso = hoy;
+    return { tel, u, h, usoNuevo };
   };
   const demasiadas = (res, clave, extra = {}) => json(res, 429, { error: "demasiadas peticiones" }, { "Retry-After": String(lim.espera(clave)), ...extra });
+  // Cuenta un intento malo de esa IP y lo deja en el registro; al llegar al tope, la IP espera 15 minutos.
+  const marcaMal = (ip, que, max) => {
+    evento(que, ipCorta(ip));
+    lim.permite(`mal:${ip}`, max, 10 * 60e3, 15 * 60e3);
+    if (lim.bloqueado(`mal:${ip}`)) evento("IP bloqueada 15 minutos", ipCorta(ip));
+  };
 
   // Cinco códigos equivocados desde un número lo bloquean una hora (enlace con la app y permisos de tutor).
   const bloqueado = (tel, cuando) => (db.intentos?.[tel]?.hasta || "") > cuando;
+  // Además, entre todos los números: más de 30 códigos equivocados en 10 minutos pausan los códigos 10 minutos (alguien adivina con muchos teléfonos).
+  const PAUSA = "codigos:todos", enPausa = () => lim.bloqueado(PAUSA);
   const falla = (tel, cuando) => {
     const x = ((db.intentos ||= {})[tel] ||= { n: 0, hasta: "", ultimo: cuando });
     x.ultimo = cuando;
-    if (++x.n >= 5) { x.hasta = new Date(Date.parse(cuando) + 3600e3).toISOString(); x.n = 0; }
+    evento("código equivocado", tapa(tel));
+    if (++x.n >= 5) { x.hasta = new Date(Date.parse(cuando) + 3600e3).toISOString(); x.n = 0; evento("número bloqueado una hora por códigos equivocados", tapa(tel)); }
+    if (!lim.permite(PAUSA, 30, 10 * 60e3, 10 * 60e3) && enPausa()) evento("demasiados códigos equivocados entre todos: códigos en pausa 10 minutos");
   };
+  const PAUSA_TXT = "Hay muchos intentos en este momento. Espere unos minutos y vuelva a intentarlo.";
   const nuevoCodigo = () => { let c; do c = String(crypto.randomInt(0, 1e6)).padStart(6, "0"); while (Object.values(db.usuarios).some(u => u.codigoTutor === c)); return c; };
 
   // Mamá, papá o tutor: PERMISO 123456 Nombre Completo, o BORRAR 123456, desde SU propio WhatsApp.
@@ -168,6 +197,7 @@ export function crearServidor(cfg, { db, guarda }, enviar = enviaWA(cfg), extras
     if (!m) return null;
     const [, que, codigo] = m;
     if (bloqueado(tel, cuando)) return [[tel, "Hubo muchos intentos. Espere una hora y vuelva a intentarlo."]];
+    if (enPausa()) return [[tel, PAUSA_TXT]];
     const par = Object.entries(db.usuarios).find(([t, u]) => t !== tel && u.codigoTutor === codigo && (que === "borrar" ? u.tutorTel === tel : u.estado === "tutor" && u.venceTutor >= cuando));
     if (!par) { falla(tel, cuando); return [[tel, "Ese código no existe o ya venció."]]; }
     const [telMenor, menor] = par;
@@ -184,6 +214,7 @@ export function crearServidor(cfg, { db, guarda }, enviar = enviaWA(cfg), extras
 
   function vincula(tel, u, codigo, cuando) {
     if (bloqueado(tel, cuando)) return "Hubo muchos intentos. Espere una hora y vuelva a intentarlo.";
+    if (enPausa()) return PAUSA_TXT;
     const c = db.codigos[codigo];
     if (!c || c.vence < cuando) {
       falla(tel, cuando);
@@ -191,8 +222,16 @@ export function crearServidor(cfg, { db, guarda }, enviar = enviaWA(cfg), extras
     }
     delete db.codigos[codigo];
     // El permiso se dio en la app al pedir el código; se guarda tal cual, con su fecha y versión del aviso.
-    Object.assign(u, { tokenHash: c.tokenHash, estado: "activo", menor: c.menor, baja: false });
+    const menor = c.menor === true || u.menor === true;
+    Object.assign(u, { tokenHash: c.tokenHash, tokenUso: cuando.slice(0, 10), menor, baja: false });
     u.consent.push(...c.consent);
+    // Un menor necesita el permiso de su mamá, papá o tutor desde el WhatsApp de ellos: la casilla de la app no basta.
+    if (menor && !(u.estado === "activo" && u.tutorTel)) {
+      if (u.estado !== "tutor" || !u.codigoTutor || u.venceTutor < cuando) Object.assign(u, { codigoTutor: nuevoCodigo(), venceTutor: en48(cuando) });
+      u.estado = "tutor";
+      return "Su WhatsApp quedó conectado con su app. " + avisoTutor(u.codigoTutor);
+    }
+    u.estado = "activo";
     return "Listo, su WhatsApp quedó conectado con su app. " + AYUDA;
   }
 
@@ -258,7 +297,7 @@ export function crearServidor(cfg, { db, guarda }, enviar = enviaWA(cfg), extras
       const u = db.usuarios[tel];
       if (!u || u.baja || u.estado !== "activo") return;
       let respuesta;
-      if (!texto) respuesta = fallo?.largo ? `Su nota de voz es muy larga. Mándeme una de menos de ${cfg.audioMaxSeg} segundos o escríbamelo.` : "No alcancé a escuchar bien su nota de voz. ¿Me la manda otra vez o me lo escribe?";
+      if (!texto) respuesta = fallo?.largo ? `Su nota de voz es muy larga. Mándeme una de menos de ${cfg.audioMaxSeg} segundos o escríbamelo.` : fallo?.formato ? "Solo escucho notas de voz grabadas en WhatsApp. ¿Me lo dice en una nota de voz o me lo escribe?" : "No alcancé a escuchar bien su nota de voz. ¿Me la manda otra vez o me lo escribe?";
       else {
         // Por voz solo se anotan cosas: las palabras que borran o dan de baja se escriben, para que un error al escuchar no borre nada.
         const a = interpreta(texto);
@@ -321,12 +360,12 @@ export function crearServidor(cfg, { db, guarda }, enviar = enviaWA(cfg), extras
       if (url.pathname === "/webhook" && req.method === "GET") {
         const q = url.searchParams;
         if (q.get("hub.mode") === "subscribe" && igual(q.get("hub.verify_token") || "", cfg.verifica)) { res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8", ...SEGURIDAD }); return res.end(String(q.get("hub.challenge") || "").slice(0, 200)); }
-        lim.permite(`mal:${ip}`, 10, 10 * 60e3, 15 * 60e3);
+        marcaMal(ip, "verificación del webhook equivocada", 10);
         return json(res, 403, { error: "token de verificación" });
       }
       if (url.pathname === "/webhook" && req.method === "POST") {
         const crudo = await leeCuerpo(req, 1 << 20);
-        if (!firmaValida(crudo, req.headers["x-hub-signature-256"], cfg.secreto)) { lim.permite(`mal:${ip}`, 30, 10 * 60e3, 15 * 60e3); return json(res, 401, { error: "firma" }); }
+        if (!firmaValida(crudo, req.headers["x-hub-signature-256"], cfg.secreto)) { marcaMal(ip, "firma de Meta inválida", 30); return json(res, 401, { error: "firma" }); }
         let cuerpo;
         try { cuerpo = JSON.parse(crudo); } catch { return json(res, 400, { error: "json" }); }
         const { salida, audios } = atiende(cuerpo, reloj());
@@ -341,7 +380,8 @@ export function crearServidor(cfg, { db, guarda }, enviar = enviaWA(cfg), extras
         if (!h["Access-Control-Allow-Origin"]) return json(res, 403, { error: "origen" });
         let b;
         try { b = JSON.parse(await leeCuerpo(req, 4096)); } catch { return json(res, 400, { error: "json" }, h); }
-        if (b?.permiso !== true) return json(res, 400, { error: "falta el permiso" }, h);
+        if (!b || typeof b !== "object" || Array.isArray(b)) return json(res, 400, { error: "json" }, h);
+        if (b.permiso !== true) return json(res, 400, { error: "falta el permiso" }, h);
         // Cada IP pide pocos códigos, y nunca hay más de MAX_CODIGOS vigentes: así nadie llena el servidor de códigos.
         if (!lim.permite(`vincular:${ip}`, 5, 10 * 60e3)) return demasiadas(res, `vincular:${ip}`, h);
         const ahora = new Date(), token = crypto.randomBytes(32).toString("hex");
@@ -351,14 +391,16 @@ export function crearServidor(cfg, { db, guarda }, enviar = enviaWA(cfg), extras
         do codigo = String(crypto.randomInt(0, 1e6)).padStart(6, "0"); while (db.codigos[codigo]);
         db.codigos[codigo] = {
           tokenHash: hash(token), vence: new Date(+ahora + 10 * 60e3).toISOString(), menor: b.menor === true,
-          consent: [{ que: "Conectar WhatsApp y guardar mis mensajes cifrados", si: true, quien: String(b.quien || "titular").slice(0, 120), cuando: ahora.toISOString(), version: String(b.version || VERSION_AVISO).slice(0, 20) }],
+          consent: [{ que: "Conectar WhatsApp y guardar mis mensajes cifrados", si: true, quien: textoLimpio(b.quien, 120) || "titular", cuando: ahora.toISOString(), version: versionDe(b.version) }],
         };
         await guarda();
         return json(res, 201, { codigo, token, vence: db.codigos[codigo].vence }, h);
       }
       if (api) {
         const q = quien(req);
-        if (!q) { lim.permite(`mal:${ip}`, 20, 10 * 60e3, 15 * 60e3); return json(res, 401, { error: "token" }, h); }
+        if (!q) { marcaMal(ip, "token de la app equivocado", 20); return json(res, 401, { error: "token" }, h); }
+        if (q.vencido) { await guarda(); return json(res, 401, { error: "token vencido" }, h); }
+        if (q.usoNuevo) await guarda();
         if (url.pathname === "/api/avance" && req.method === "GET") {
           if (!q.u) return json(res, 200, { vinculado: false, registros: [], cursor: 0 }, h);
           const desde = +url.searchParams.get("desde") || 0, nuevos = q.u.registros.filter(r => r.n > desde);
@@ -383,15 +425,16 @@ export function crearServidor(cfg, { db, guarda }, enviar = enviaWA(cfg), extras
           u.recordatorios = [...(u.recordatorios || []).filter(r => r.origen === "whatsapp"),
             ...nuevos.map(r => (previos[r.id]?.hora === r.hora ? { ...r, enviado: previos[r.id].enviado, tomado: previos[r.id].tomado } : r))];
           u.pospuestos = (u.pospuestos || []).filter(p => u.recordatorios.some(r => r.id === p.id));
-          const hay = u.recordatorios.length > 0, quienFirma = String(b.quien || "titular").slice(0, 120), ahora = reloj().toISOString();
-          if (hay !== habia) u.consent.push({ que: TOMA, si: hay, quien: quienFirma, cuando: ahora, version: String(b.version || VERSION_AVISO).slice(0, 20) });
+          const hay = u.recordatorios.length > 0, quienFirma = textoLimpio(b.quien, 120) || "titular", ahora = reloj().toISOString();
+          if (hay !== habia) u.consent.push({ que: TOMA, si: hay, quien: quienFirma, cuando: ahora, version: versionDe(b.version) });
           await guarda();
           return json(res, 200, { ok: true, recordatorios: u.recordatorios.length, plantilla: !!cfg.plantilla }, h);
         }
         if (url.pathname === "/api/mis-datos" && req.method === "GET") {
           if (!q.u) return json(res, 200, { vinculado: false }, h);
-          const { tokenHash, ...resto } = q.u;
-          return json(res, 200, { telefono: q.tel, ...resto }, h);
+          // Lo suyo, sin llaves: ni el token, ni el código del tutor; del tutor, solo los últimos 4 dígitos.
+          const { tokenHash, tokenUso, codigoTutor, venceTutor, tutorTel, ...resto } = q.u;
+          return json(res, 200, { telefono: q.tel, ...resto, ...(tutorTel ? { tutorTel: tapa(tutorTel) } : {}) }, h);
         }
         if (url.pathname === "/api/cuenta" && req.method === "DELETE") {
           if (q.tel) delete db.usuarios[q.tel];
