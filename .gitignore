@@ -1,6 +1,18 @@
+# Secretos: nunca van a GitHub (el bot los lee de /etc/pasoseguro-bot.env)
 .env
 *.env
+.env.*
+!**/.env.ejemplo
 datos.enc
+# Llaves y firmas de la app de teléfono (Google Play y App Store): si se suben, hay que cambiarlas
+*.pem
+*.key
+*.p8
+*.p12
+*.jks
+*.keystore
+keystore.properties
+*.mobileprovision
 *.tmp
 node_modules/
 .DS_Store

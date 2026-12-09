@@ -183,6 +183,7 @@ Sin verificar tu negocio, Meta te deja iniciar conversaciones con 250 personas d
 | `HOST` | Dónde escucha el bot. Por defecto `127.0.0.1`: solo Caddy, en la misma máquina, le habla. |
 | `CONFIAR_PROXY` | `1` (por defecto): para los límites usa la IP que pasa Caddy, solo si la conexión viene de la misma máquina. `0`: nunca. |
 | `MAX_CODIGOS` | Cuántos códigos para conectar la app puede haber vigentes a la vez. Por defecto 500. |
+| `TOKEN_DIAS` | Si la app no se usa en estos días, su token deja de servir y hay que conectarla otra vez. Por defecto 90. |
 | `WHATSAPP_APP_SECRET` | Revisar que cada mensaje venga de Meta (firma `X-Hub-Signature-256`). |
 | `WHATSAPP_VERIFY_TOKEN` | La verificación del webhook. |
 | `GRAPH_VERSION` | Versión de la API. Por defecto `v27.0`; usa la que muestre tu panel de Meta. |
@@ -206,7 +207,7 @@ Sin verificar tu negocio, Meta te deja iniciar conversaciones con 250 personas d
 3. Explica qué guarda y pide `ACEPTO`. Con `NO ACEPTO` borra todo. Antes de `ACEPTO` no se guarda ningún registro.
 4. Después anota lo que entiende, por texto o por nota de voz, y contesta de usted, sin interpretar la salud. Con "me siento mal" manda a su plan y al 911.
 
-Palabras: `AYUDA`, `MIS DATOS`, `BORRAR` (pide confirmar), `BORRAR TODO`, `BAJA` (no vuelve a escribirle), `ALTA`, `VINCULAR 123456` (el código que da la app), `RECORDAR 8:00` (hasta 6), `MIS RECORDATORIOS` y `QUITAR RECORDATORIOS`. Si la persona conecta desde la app, el permiso se da en la app con una casilla sin marcar, y viaja con el código.
+Palabras: `AYUDA`, `MIS DATOS`, `BORRAR` (pide confirmar), `BORRAR TODO`, `BAJA` (no vuelve a escribirle), `ALTA`, `VINCULAR 123456` (el código que da la app), `DESCONECTAR` (la app deja de ver sus datos, por ejemplo si pierde el teléfono; los registros se quedan), `RECORDAR 8:00` (hasta 6), `MIS RECORDATORIOS` y `QUITAR RECORDATORIOS`. Si la persona conecta desde la app, el permiso se da en la app con una casilla sin marcar, y viaja con el código.
 
 ## Seguridad y datos
 
@@ -222,8 +223,14 @@ Palabras: `AYUDA`, `MIS DATOS`, `BORRAR` (pide confirmar), `BORRAR TODO`, `BAJA`
 - **Encierro en el servidor.** El servicio de systemd no tiene permisos de administrador, solo escribe en su carpeta y en `/dev/shm`, y no ve el resto de la máquina. Revísalo con `systemd-analyze security pasoseguro-bot`.
 - **Secretos.** Viven solo en `/etc/pasoseguro-bot.env` (permiso 600), nunca en GitHub: `.gitignore` deja fuera `.env` y `datos.enc`, y GitHub revisa cada subida y frena las que traen una llave (escaneo de secretos con protección al subir). Si una llave se filtra, cámbiala en Meta y genera otra `CLAVE_DATOS`.
 - Se borran solos: registros de más de `RETENCION_MESES`, pláticas sin permiso de más de 30 días y códigos vencidos.
-- **Notas de voz.** Solo se escuchan de quien ya dio su permiso. El audio se baja con el token de Meta, se revisa su tamaño (máximo 2 MB) y su huella SHA-256, se guarda en memoria (`/dev/shm`) y se borra en cuanto termina, salga bien o mal. Se guarda solo el texto, cifrado como lo demás. Se escuchan de una en una, para no ahogar la máquina.
+- **Notas de voz.** Solo se escuchan de quien ya dio su permiso. El token de Meta solo viaja a direcciones de Meta por HTTPS. El audio se baja con tope (máximo 2 MB, cortando en cuanto pasa), se revisa su huella SHA-256 y que sea OGG de verdad (empieza con `OggS`; no cuentan la extensión ni el tipo que dice traer), y ffmpeg lo abre solo como OGG y sin internet (`-f ogg -protocol_whitelist file`), para que un archivo disfrazado no lo haga leer otras direcciones ni archivos de la máquina. El audio se guarda en memoria (`/dev/shm`) y se borra en cuanto termina, salga bien o mal. Se guarda solo el texto, cifrado como lo demás. Se escuchan de una en una, para no ahogar la máquina.
 - **Por voz solo se anota.** `BORRAR`, `BAJA` y los permisos se escriben, para que un error al escuchar no borre nada.
+- **Nada se cree a ciegas (zero trust).** La app no puede darse permisos: el servidor toma solo los campos que espera (permiso, quién firma, versión del aviso y si es menor), limpia el texto, revisa que la versión tenga forma de fecha e ignora lo demás (`role`, `isAdmin` y parecidos no existen aquí). Cada petición ve solo los datos del token que trae: no hay identificadores que se puedan cambiar para ver los de otra persona.
+- **Menores, también desde la app.** Si quien conecta la app es menor (o ya dijo por WhatsApp que lo es), su WhatsApp queda conectado pero no guarda nada hasta que su mamá, papá o tutor manda `PERMISO` desde su propio WhatsApp y la persona responde `ACEPTO`. La casilla de la app no basta.
+- **Tokens que vencen.** El token de la app deja de servir si no se usa en `TOKEN_DIAS` días (90 por defecto), y `DESCONECTAR` lo quita al momento sin borrar los registros. Conectar otra vez con un código nuevo también reemplaza el anterior.
+- **Códigos difíciles de adivinar.** Además de los 5 intentos por número, si entre todos los números hay más de 30 códigos equivocados en 10 minutos, nadie prueba códigos durante 10 minutos.
+- **MIS DATOS por la app.** Devuelve lo de la persona sin llaves: ni el token ni el código del tutor, y del tutor solo los últimos 4 dígitos.
+- **Detección.** Cada evento de seguridad deja una línea que empieza con `seguridad:` (firma de Meta inválida, token equivocado o vencido, código equivocado, número o IP bloqueados, pausa de códigos), con la IP recortada (`203.0.113.x`) y sin textos ni números completos. Para revisarlo: `journalctl -u pasoseguro-bot --since "1 week ago" | grep seguridad:`. Muchas líneas seguidas de la misma IP o una pausa de códigos son señal de ataque: revisa y, si hace falta, cambia el token y el secreto de Meta.
 - **Recordatorios.** La app los manda con el token de la persona: sin token no se aceptan, y sin permiso no se guardan. Se guardan cifrados: hora, texto (máximo 80 letras, sin el nombre de la medicina salvo que la persona lo pida) y si ya se tomó. Apagarlos en la app los borra del servidor. Quién los prendió o apagó, y cuándo, queda en el historial de permisos.
 
 ## Si hay una falla de seguridad (menos de 72 horas)

@@ -82,8 +82,8 @@ export const horaDicha = hhmm => { const [h, m] = hhmm.split(":").map(Number); r
 const MAX_RECORDATORIOS = 6;
 
 const seis = () => String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e6).padStart(6, "0");
-const avisoTutor = c => `Necesitamos el permiso de su mamá, papá o tutor, desde su propio WhatsApp. Pídale que nos escriba a este mismo número:\n\nPERMISO ${c} y su nombre completo\n\nPor ejemplo: PERMISO ${c} Ana López Ruiz. El código sirve 48 horas.`;
-const en48 = cuando => new Date(Date.parse(cuando) + 48 * 3600e3).toISOString();
+export const avisoTutor = c => `Necesitamos el permiso de su mamá, papá o tutor, desde su propio WhatsApp. Pídale que nos escriba a este mismo número:\n\nPERMISO ${c} y su nombre completo\n\nPor ejemplo: PERMISO ${c} Ana López Ruiz. El código sirve 48 horas.`;
+export const en48 = cuando => new Date(Date.parse(cuando) + 48 * 3600e3).toISOString();
 const anota = (u, que, si, quien, cuando, version) => (u.consent = u.consent || []).push({ que, si, quien, cuando, version });
 
 // Una vuelta de la plática. u es el registro de la persona (se modifica aquí).
@@ -98,6 +98,14 @@ export function conversa(u, texto, cuando, cfg = {}) {
     u.baja = true; anota(u, "Mensajes de PasoSeguro por WhatsApp", false, "titular", cuando, v);
     di("Listo, ya no le mandaremos mensajes. Si quiere volver, escriba ALTA."); return sal;
   }
+  // Si pierde el teléfono: la app deja de ver sus datos, pero los registros se quedan. Se vuelve a conectar con un código nuevo.
+  if (s === "desconectar") {
+    if (!u.tokenHash) { di("Su WhatsApp no está conectado con ninguna app."); return sal; }
+    delete u.tokenHash; delete u.tokenUso;
+    anota(u, "Conectar WhatsApp con la app", false, "titular", cuando, v);
+    di("Listo: su app ya no puede ver lo que nos manda por aquí. Sus registros siguen guardados. Para conectarla otra vez, pida un código nuevo en la app.");
+    return sal;
+  }
   if (u.baja) {
     if (s === "alta") { u.baja = false; anota(u, "Mensajes de PasoSeguro por WhatsApp", true, "titular", cuando, v); di("Qué gusto. Volvemos a estar en contacto. " + AYUDA); }
     else if (s === "borrar todo") { sal.borrar = true; di("Borramos todos sus datos de PasoSeguro."); }
@@ -111,7 +119,8 @@ export function conversa(u, texto, cuando, cfg = {}) {
     di(`Guardamos ${r.length === 1 ? "1 registro" : `${r.length} registros`}` + (c ? ` y su permiso del ${c.cuando.slice(0, 10)}.` : ".") +
       (r.length ? `\nLos últimos: ${r.slice(-3).map(x => x.texto).join(" · ")}` : "") +
       ((u.recordatorios || []).length ? `\nRecordatorios: ${u.recordatorios.map(x => horaDicha(x.hora)).join(", ")}.` : "") +
-      "\nPara descargar todo, use la app (Tus datos) o escríbanos" + (cfg.correo ? ` a ${cfg.correo}.` : "."));
+      "\nPara descargar todo, use la app (Tus datos) o escríbanos" + (cfg.correo ? ` a ${cfg.correo}.` : ".") +
+      (u.tokenHash ? "\nSu app está conectada. Si pierde su teléfono, escriba DESCONECTAR." : ""));
     return sal;
   }
 
