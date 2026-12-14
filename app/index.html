@@ -7,7 +7,7 @@
 <meta name="description" content="Tu glucosa, tus pastillas, tus pies, tus citas y tu familia en uno o dos toques. Se instala en tu teléfono y abre sin internet.">
 <meta name="referrer" content="no-referrer">
 <!-- Política de seguridad: solo corren los scripts de esta página. Si cambias el código de un script de esta página, corre «node herramientas/csp.mjs» para actualizar los sha256. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-uEA5eIMrJjgXSD0jHnzCiLc9jVp5D3EBLb5QKECZuh4=' 'sha256-Su8bwh1KnqlCgJ1uy4H0a/68xLgp1UgGNb3zowg/Alo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-uEA5eIMrJjgXSD0jHnzCiLc9jVp5D3EBLb5QKECZuh4=' 'sha256-PKNtcLgyDimvQmbGbrEl9IVq70dJuBFbOuckCeDcOpk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22 width=%22256%22 height=%22256%22%3E%3Ctitle%3EPasoSeguro%3C/title%3E%3Cg transform=%22translate%28-26.24 -27.75%29 scale%281.205%29%22%3E%3Cpath fill=%22%232B2F8F%22 fill-rule=%22evenodd%22 d=%22M164 23 C188 23 205 49 205 79 C205 111 200.67 133.51 195 165 C192.34 179.76 184.5 193 172 193 C161 193 152 179 152 163 C152 149 157 137 157 123 C157 103 139 91 139 71 C139 45 149 23 164 23Z M145 69 A17 17 0 1 0 179 69 A17 17 0 1 0 145 69Z%22/%3E%3Cpath fill=%22%232B2F8F%22 d=%22M92 57 C68 57 51 83 51 113 C51 145 55.33 167.51 61 199 C63.66 213.76 71.5 227 84 227 C95 227 104 213 104 197 C104 183 99 171 99 157 C99 137 117 125 117 105 C117 79 107 57 92 57Z%22/%3E%3Cpath fill=%22%23F26B2A%22 d=%22M145 69 A17 17 0 1 1 179 69 A17 17 0 1 1 145 69Z%22/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
 <meta name="theme-color" content="#F1EFE8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13152A" media="(prefers-color-scheme: dark)">
@@ -483,6 +483,7 @@ tr.warm .dif{color:var(--warmink)}
 #mal-enf[hidden],#mal-enf-n[hidden],.enf-urg .lista.alarma small[hidden]{display:none}
 /* ---------- las dos preguntas del mes sobre tu ánimo ---------- */
 .resp{display:grid;gap:8px}
+.ddas-num{font:700 20px/1.3 Lexend,"Atkinson Hyperlegible",sans-serif;margin:0 0 8px}.ddas-num b{font-size:34px}
 .resp button{display:flex;align-items:center;gap:12px;min-height:48px;border:0;border-radius:16px;background:var(--soft);color:var(--ink);font:16.5px/1.3 "Atkinson Hyperlegible",Arial,sans-serif;text-align:left;padding:10px 16px;cursor:pointer}
 .resp button::before{content:"";flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--borde);box-sizing:border-box}
 .resp button[aria-pressed=true]{background:var(--brandfill);color:var(--onbrand)}
@@ -1497,6 +1498,17 @@ html{scroll-padding-top:76px}
      <li>Arrieta, J., Aguerrebere, M., Raviola, G., Flores, H., Elliott, P., Espinosa, A., … Franke, M. F. (2017). Validity and utility of the Patient Health Questionnaire (PHQ)-2 and PHQ-9 for screening and diagnosis of depression in rural Chiapas, Mexico: A cross-sectional study. <i>Journal of Clinical Psychology, 73</i>(9), 1076–1090. <a href="https://doi.org/10.1002/jclp.22390">https://doi.org/10.1002/jclp.22390</a></li>
     </ol>
    </div></details>
+  <details class="card" id="apr-ddas"><summary id="t-apr-ddas"><span class="t">Cuánto te pesa la diabetes</span><span class="d">8 preguntas al mes, solo en el piloto 2027</span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></summary>
+   <div class="cuerpo">
+    <p>Además del ánimo de cada día, vivir con diabetes pesa por sí mismo: medirte, cuidar lo que comes, ir a tus citas y saber que no se va. A ese peso se le llama angustia por la diabetes. Es diferente de la depresión, le pasa a mucha gente y se puede trabajar con tu equipo de salud.</p>
+    <p>En el piloto de 2027, una vez al mes te ofrecemos las 8 preguntas del T2-DDAS CORE, un cuestionario del Behavioral Diabetes Institute de Estados Unidos. El promedio de tus respuestas, de 1 a 5, dice si ese mes la diabetes te pesó poco o nada (menos de 2), de forma moderada (de 2 a 2.9) o mucho (3 o más). Desde 2 conviene platicarlo con tu médico. No es un diagnóstico.</p>
+    <div id="piloto-caja" aria-live="polite"></div>
+    <p class="small">T2-DDAS, Core, 12.27.2021 © Behavioral Diabetes Institute. Las preguntas, las respuestas y la forma de calificar van tal cual la versión en español del instituto. PasoSeguro las usa con su permiso solo en el piloto 2027, con hasta 50 participantes.</p>
+    <ol class="fuentes">
+     <li>Fisher, L., Polonsky, W. H., Perez-Nieves, M., Desai, U., Strycker, L. y Hessler, D. (2022). A new perspective on diabetes distress using the type 2 diabetes distress assessment system (T2-DDAS): Prevalence and change over time. <i>Journal of Diabetes and its Complications, 36</i>(8), 108256. <a href="https://pubmed.ncbi.nlm.nih.gov/35810147/">https://pubmed.ncbi.nlm.nih.gov/35810147/</a></li>
+     <li>Behavioral Diabetes Institute. (2021). T2-DDAS CORE, versión en español, con sus instrucciones para calificar. <a href="https://diabetesdistress.org/access-dds">https://diabetesdistress.org/access-dds</a></li>
+    </ol>
+   </div></details>
   <details class="card"><summary><span class="t">Ciencia que viene</span><span class="d">Lo que un murciélago le enseña a la diabetes</span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></summary>
    <div class="cuerpo">
     <p>Un equipo de la Universidad de California en San Francisco estudió el páncreas de un murciélago que come fruta. Tiene más células de las que hacen insulina y cambios en los genes que la regulan, y procesa mucha azúcar sin enfermarse.</p>
@@ -2207,8 +2219,9 @@ function pintarPatrones() {
    ${pist ? `<p>${esc(pist)}</p>` : ""}
    ${triste >= 5 ? `<p class="nota-calma">Llevas varios días con tristeza. Cuéntaselo a tu médico o a alguien de confianza; también es parte de tu salud.</p>` : ""}
    ${phqPatron()}
+   ${ddasPatron()}
    <p class="small">Preocuparte por la diabetes es común: le pasa a cerca de una de cada tres personas que viven con ella. Tu equipo de salud te puede ayudar. Si necesitas hablar hoy: Línea de la Vida, 800 911 2000.</p>
-   <div class="btns" style="margin-top:12px"><button class="btn main" type="button" data-abrir="animo" id="ani-reg">Registrar cómo te sientes</button>${phqBoton()}</div>`;
+   <div class="btns" style="margin-top:12px"><button class="btn main" type="button" data-abrir="animo" id="ani-reg">Registrar cómo te sientes</button>${phqBoton()}${ddasBoton("ani-ddas")}</div>`;
   // pastillas
   let tom = 0, deb = 0; dias.forEach(k => { const t = tomasDia(k); tom += t.tomadas; deb += k === KT ? t.debidas : t.total; });
   $("pd-pas").textContent = `${Math.min(tom, deb)} de ${deb} tomas esta semana`;
@@ -2278,6 +2291,8 @@ function resumen() {
   if (ani.length) L.push(`Ánimo: ${dif} de ${ani.length} días con cansancio, ansiedad, irritación o tristeza.`);
   const phqU = ultimaPhq(S.phq, KT);
   if (phqU && diasEntre(phqU.k, KT) <= 31) L.push(`Ánimo de las 2 semanas antes del ${diaLargo(phqU.k)} (PHQ-2): ${puntajePhq(phqU.r)} de 6.`);
+  const ddU = ultimaDdas(S.ddas, KT);
+  if (ddU && diasEntre(ddU.k, KT) <= 31) L.push(`Cuánto me pesa la diabetes, el mes antes del ${diaLargo(ddU.k)} (T2-DDAS CORE, © Behavioral Diabetes Institute): ${puntajeDdas(ddU.r).toFixed(1)} de 5, ${NIVEL_DDAS[nivelDdas(puntajeDdas(ddU.r))]}.`);
   if (sint.length) L.push(`Molestias: ${sint.map(k => `${S.chequeo[k].sint.map(s => SINT[s].toLowerCase()).join(" y ")} el ${fDia(fromK(k), { weekday: "long", day: "numeric" })}`).join("; ")}.`);
   const malD = (S.mal || []).filter(x => dias.includes(x.k));
   const hilo = malD.filter(x => x.tipo === "hi" || x.tipo === "lo"), malS = malD.filter(x => !hilo.includes(x));
@@ -2387,6 +2402,10 @@ const FORMS = {
       <div class="grupo"><span class="t">¿Cómo está tu energía?</span>${escala("e", ENERGIA, hoy?.e || 3)}</div>
       <p class="small" id="n-err" aria-live="polite"></p><button class="btn main" type="submit" style="width:100%">${hoy ? "Guardar el cambio" : "Guardar"}</button>${hoy ? BORRAR_HOY("animo") : ""}
       <p class="small pie">Si necesitas hablar con alguien hoy: Línea de la Vida, <a href="tel:8009112000">800 911 2000</a>. Es gratis y contestan a cualquier hora.</p></form>` }; },
+  ddas: () => { const hoy = (S.ddas || []).find(x => x.k === KT); return { t: "Cuánto te pesa la diabetes", h: `<p class="intro" id="dd-intro">${hoy ? "Esto contestaste hoy. " : ""}${DDAS_INSTR}</p><form id="f-ddas" novalidate>
+      ${DDAS_PREG.map((p, i) => `<div class="grupo"><span class="t" id="dd-t${i}">${i + 1}. ${p}</span>${respuestas(`d${i}`, RESP_DDAS, i ? `dd-t${i}` : `dd-intro dd-t${i}`, hoy && hoy.r[i] !== null ? hoy.r[i] - 1 : undefined)}</div>`).join("")}
+      <p class="small" id="dd-err" aria-live="polite"></p><button class="btn main" type="submit" style="width:100%">${hoy ? "Guardar el cambio" : "Guardar"}</button>
+      <p class="small pie">${DDAS_CREDITO}. Se usa con permiso del instituto, solo en el piloto 2027. Lo que contestas se queda en tu teléfono. <a href="#aprender" data-foco="t-apr-ddas">De dónde sale</a></p></form>` }; },
   phq: () => { const hoy = (S.phq || []).find(x => x.k === KT); return { t: "Tus últimas 2 semanas", h: `<p class="intro" id="phq-intro">${hoy ? "Esto contestaste hoy. " : ""}Durante las últimas 2 semanas, ¿qué tan seguido has tenido molestias por lo siguiente?</p><form id="f-phq" novalidate>
       ${PHQ_PREG.map((p, i) => `<div class="grupo"><span class="t" id="phq-t${i}">${i + 1}. ${p}</span>${respuestas(`p${i}`, RESP_PHQ, i ? `phq-t${i}` : `phq-intro phq-t${i}`, hoy?.r[i])}</div>`).join("")}
       <p class="small" id="phq-err" aria-live="polite"></p><button class="btn main" type="submit" style="width:100%">${hoy ? "Guardar el cambio" : "Guardar"}</button>
@@ -2497,6 +2516,10 @@ function enlazar(tipo) {
       $("hoja-t").textContent = "Dos preguntas de este mes";
       c.innerHTML = `<p>${PHQ_INVITA}</p><div class="btns" style="margin-top:12px">${botonesPhq()}</div>`;
       notifica(listo); enlazaInvitaPhq();
+    } else if (!pide && tocaDdas(S.piloto, S.ddasMeses, KT, S.ddasDespues)) {
+      $("hoja-t").textContent = "Las 8 preguntas de este mes";
+      c.innerHTML = `<p>${DDAS_INVITA}</p><div class="btns" style="margin-top:12px">${botonesDdas()}</div>`;
+      notifica(listo); enlazaInvitaDdas();
     } else { cerrar(); notifica(listo); }
   });
   if (tipo === "phq") $("f-phq").addEventListener("submit", e => {
@@ -2512,6 +2535,7 @@ function enlazar(tipo) {
     $("phq-cita")?.addEventListener("click", () => { cerrar(); anotaEnCita("Estas semanas he tenido poco interés en las cosas o me he sentido sin ánimo. ¿Me puede ayudar?", /m[eé]dic|psic|endocrin|familiar|general|internist/i, "Todavía no tienes una cita con tu médico. Cuando la agendes, platícale cómo te has sentido.", true); });
     const t = $("hoja-t"); t.setAttribute("tabindex", "-1"); t.focus();
   });
+  if (tipo === "ddas") enlazaDdas(c);
   if (tipo === "chequeo") {
     let sueno = S.chequeo[KT]?.sueno ?? 7, agua = S.chequeo[KT]?.agua || 0;
     c.addEventListener("click", e => {
@@ -2952,6 +2976,88 @@ function limpiaPhq(x) {
   return [...m.values()].sort((a, b) => a.k.localeCompare(b.k));
 }
 // <<< núcleo de ánimo
+// >>> núcleo de ddas: el cuestionario de 8 preguntas sobre cuánto te pesa la diabetes (T2-DDAS CORE), solo cálculos y sin pantalla. Lo prueba herramientas/pruebas/ddas.test.mjs.
+// T2-DDAS CORE (Fisher, Polonsky y colegas, 2022), © Behavioral Diabetes Institute (BDI). Se usa con la licencia que firmó
+// PasoSeguro el 13 de diciembre de 2026: solo en el piloto de 2027 (hasta el 31 de diciembre), con 50 participantes como máximo,
+// una vez al mes y no más de 600 veces en total, sin cobrar. Las preguntas, las respuestas y la forma de calificar van tal cual
+// la versión en español del BDI («T2-DDAS, Core, 12.27.2021»): no se cambian, ni siquiera para quitarles el género.
+// La puntuación es el promedio de las respuestas (1 a 5), con al menos 6 de las 8 contestadas. Menos de 2.0: poca o ninguna
+// angustia; de 2.0 a 2.9: moderada; 3.0 o más: alta. Desde 2.0 conviene platicarlo con el equipo de salud. No es un diagnóstico.
+// Cada teléfono es una persona del piloto: entra con uno de los 50 códigos que reparte PasoSeguro y contesta a lo más una vez por
+// mes, 12 en el año (50 × 12 = 600). Los meses usados se guardan aparte y no se borran con los registros viejos, para que el
+// tope no vuelva a cero. Usa las fechas de los núcleos de pies y de enfermedad: nucleo("pies", "enfermedad", "ddas").
+const DDAS = Object.freeze({ ini: "2027-01-01", fin: "2027-12-31", max: 12, minimo: 6, despues: 3, moderado: 2, alto: 3 });
+const DDAS_INSTR = "Vivir con diabetes puede ser difícil. En esta encuesta le preguntaremos sobre unas preocupaciones comunes por las que pasan las personas con diabetes. Piense en el mes pasado, por favor indique en qué medida las siguientes frases fueron un problema para usted. Por ejemplo, si la declaración no fue un problema para usted durante el mes anterior, marque la primera columna: “No fue un problema” (1). Si fue un problema muy difícil para usted, marque la última columna: “Un problema muy grave” (5).";
+const DDAS_PREG = Object.freeze([
+  "Me siento agotado por toda la atención y el esfuerzo que la diabetes me exige.",
+  "Me molesta que la diabetes parece controlar mi vida.",
+  "Me frustra que aunque haga todo lo que se supone que debo hacer para el manejo de mi diabetes, parece que no hay ninguna diferencia",
+  "No importa todo el esfuerzo que hago para manejar mi diabetes, siento que nunca será suficiente",
+  "Estoy cansado de preocuparme todo el tiempo por mi diabetes",
+  "Cuando se trata de mi diabetes, en ocasiones me siento como un fracaso",
+  "Me entristece darme cuenta que mi diabetes probablemente nunca desaparecerá",
+  "Vivir con diabetes me agobia"]);
+const RESP_DDAS = Object.freeze(["No fue un Problema (1)", "Un Problema Pequeño (2)", "Un Problema Moderado (3)", "Un Problema Grave (4)", "Un Problema Muy Grave (5)"]);
+const DDAS_CREDITO = "T2-DDAS, Core, 12.27.2021 © Behavioral Diabetes Institute";
+const NIVEL_DDAS = Object.freeze({ bajo: "poca o ninguna angustia", moderado: "angustia moderada", alto: "angustia alta" });
+// Una respuesta es un entero de 1 a 5; null es una pregunta sin contestar.
+const respDdas = n => Number.isInteger(n) && n >= 1 && n <= 5;
+const formaDdas = r => Array.isArray(r) && r.length === 8 && r.every(n => n === null || respDdas(n));
+// El promedio de lo que contestaste; null si contestaste menos de 6 (el BDI dice que entonces no es confiable).
+function puntajeDdas(r) {
+  if (!formaDdas(r)) return null;
+  const v = r.filter(respDdas);
+  return v.length >= DDAS.minimo ? v.reduce((a, b) => a + b, 0) / v.length : null;
+}
+function nivelDdas(p) { return typeof p !== "number" || !Number.isFinite(p) ? null : p < DDAS.moderado ? "bajo" : p < DDAS.alto ? "moderado" : "alto"; }
+const mesDe = k => k.slice(0, 7);
+const enPilotoDdas = hoy => esDia(hoy) && hoy >= DDAS.ini && hoy <= DDAS.fin;
+// Los meses en que ya contestaste («2027-01»), sin repetir y en orden.
+const mesesDdas = m => [...new Set((Array.isArray(m) ? m : []).filter(x => typeof x === "string" && /^\d{4}-\d{2}$/.test(x)))].sort();
+const esPiloto = p => !!p && typeof p === "object" && typeof p.cod === "string" && /^PS-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(p.cod);
+// Si hoy se puede contestar: con código del piloto, en 2027, sin haberlo contestado este mes y con menos de 12 en el año.
+function puedeDdas(piloto, meses, hoy) {
+  const m = mesesDdas(meses);
+  return esPiloto(piloto) && enPilotoDdas(hoy) && !m.includes(mesDe(hoy)) && m.length < DDAS.max;
+}
+// Si toca ofrecértelo hoy. «Ahora no» lo deja para 3 días después (si quedó a más de 3 días, no cuenta).
+function tocaDdas(piloto, meses, hoy, despues) {
+  if (esDia(despues) && despues > hoy && diasEntre(hoy, despues) <= DDAS.despues) return false;
+  return puedeDdas(piloto, meses, hoy);
+}
+// El primer día del mes que sigue, si todavía quedará cuestionario para entonces; si no, null.
+function proximaDdas(meses, hoy) {
+  if (!esDia(hoy)) return null;
+  const [a, m] = hoy.split("-").map(Number), sig = m === 12 ? `${a + 1}-01-01` : `${a}-${String(m + 1).padStart(2, "0")}-01`;
+  const usados = mesesDdas(meses).length + (mesesDdas(meses).includes(mesDe(hoy)) ? 0 : 1);
+  return sig < DDAS.ini ? DDAS.ini : sig <= DDAS.fin && usados < DDAS.max ? sig : null;
+}
+// Tus respuestas más recientes hasta hoy (una fecha de más adelante, por un reloj mal puesto, no cuenta).
+function ultimaDdas(lista, hoy) {
+  let u = null;
+  for (const x of Array.isArray(lista) ? lista : []) if (x && esDia(x.k) && (!esDia(hoy) || x.k <= hoy) && puntajeDdas(x.r) !== null && (!u || x.k >= u.k)) u = x;
+  return u;
+}
+// Lo que se guarda: { k: día, r: [8 respuestas de 1 a 5 o null] }, una vez por día (la última gana), de la más vieja a la más nueva.
+function limpiaDdas(x) {
+  const m = new Map();
+  for (const e of Array.isArray(x) ? x : []) if (e && typeof e === "object" && esDia(e.k) && puntajeDdas(e.r) !== null) m.set(e.k, { k: e.k, r: [...e.r] });
+  return [...m.values()].sort((a, b) => a.k.localeCompare(b.k));
+}
+// Los 50 códigos del piloto no viven en la app: solo su huella (SHA-256 con una sal, los primeros 20 caracteres).
+// La lista con los códigos la guarda PasoSeguro y le da uno a cada participante.
+const PILOTO_SAL = "pasoseguro-piloto-2027|";
+const PILOTO_HUELLAS = Object.freeze(["00ab81a92c100bf761c5", "0b1b308e19c2bd12b5b0", "0d188f7df61d5d05e5e6", "0f276c6a89fa51c32468", "147b8996a0dd77f7baad", "1d49d51fcb93a2368f6c", "2416fe17b4aed354ffde", "2cecc95ab88b021a4b15", "3715653d81450cd7f010", "44cb0a10aa005ddb4322", "4e1bfce8605575eff640", "537e2fb6c2a2b2ca7249", "53b78a986d06994721a7", "558181fefcb9a2ee9cff", "584b7ce542c2f5b8c911", "5960cc5b991281832e9b", "5d2db970395de79dba4b", "6022507c0f51c62e56e0", "605e3886a9afb6a26942", "654227e805c517da27bc", "79a6cf3280edbaa441ef", "7b42e324e3de37b5f2fa", "7bdcd9b52d257383235f", "885a7e5068c8652eb378", "8b2824ca64f480e66715", "8dda826806b5b5286059", "91424e682e12b1b9e618", "9856733d23460ce90eff", "9b6cbc23309ebe8c7c61", "9f38985e293fc16b7773", "9f40f216bf77a7ff20da", "a6d3b1f03f2206c6eb96", "b85bfc67bd111efe66aa", "b8f82d1325f266c02748", "bc341c8836b0ef71d896", "c0a04d6fd9e208e7b54f", "c88dcfc88caeae53eed5", "cccc7da31adadbd2a940", "cea3dc3baa081d1d6a42", "ceb0e32302b389548641", "d718d2e6f2fbd7d2ba64", "e1ab708e646661f0e88a", "e261e9fa10705a12d951", "e592c8c4744e0bdeced8", "ef7d9454c5a1a1bedb6d", "f007dd2e4542d56d01f2", "f26e309085b4e2ecdb27", "f471383a76c74b4e8d37", "f72763ce09eaa89d48ce", "ff4b7ec425d8d88a3f2e"]);
+const normalizaCodigo = s => String(s ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/^PS(?=[A-Z0-9]{8}$)/, "");
+// El código bien escrito («PS-XXXX-XXXX») si es de los 50; si no, null.
+const codigoPiloto = async s => {
+  const n = normalizaCodigo(s);
+  if (!/^[A-Z0-9]{8}$/.test(n)) return null;
+  const b = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(PILOTO_SAL + n)));
+  const h = [...b].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 20);
+  return PILOTO_HUELLAS.includes(h) ? `PS-${n.slice(0, 4)}-${n.slice(4)}` : null;
+};
+// <<< núcleo de ddas
 // >>> núcleo de plato: el método del plato (la mitad de verduras, un cuarto de proteína, un cuarto de tortilla o frijoles, y agua), solo cálculos y sin pantalla. Lo prueba herramientas/pruebas/plato.test.mjs en cada cambio.
 // Usa las fechas de los núcleos de pies (diaAntes) y de enfermedad (esDia). Fuentes: ADA, «What is the Diabetes Plate?» (2026), y CDC, planificación de comidas (2024).
 // partes: lo que te quedó como en el dibujo. completo: las tres partes del plato (el agua es aparte). dias: la ventana para comparar tu glucosa. minimo: lecturas de cada lado.
@@ -4154,6 +4260,86 @@ function refrescaEnf() {
 }
 setInterval(refrescaEnf, 60000);
 document.addEventListener("visibilitychange", refrescaEnf);
+// ---------- cuánto te pesa la diabetes: el cuestionario del piloto 2027 (T2-DDAS CORE) ----------
+// Solo para quien entró con un código del piloto, en 2027, una vez al mes. La demostración no lo muestra. Con 2 o más te
+// sugerimos platicarlo con tu médico; con 3 o más, también la Línea de la Vida. Lo que contestas se queda en tu teléfono.
+const DDAS_INVITA = "Como parte del piloto, una vez al mes te hacemos 8 preguntas sobre cuánto te pesa vivir con diabetes. Te toman unos 2 minutos y puedes dejarlo para otro día.";
+const botonesDdas = () => `<button class="btn main" type="button" data-abrir="ddas" id="n-ddas">Contestar ahora</button><button class="btn" type="button" id="n-dluego">Ahora no</button>`;
+function enlazaInvitaDdas() {
+  $("n-dluego").addEventListener("click", () => { S.ddasDespues = diaAntes(KT, -DDAS.despues); pintarTodo(); cerrar(); });
+  $("n-ddas").focus();
+}
+const DDAS_TEXTO = {
+  bajo: "Este mes, vivir con diabetes te pesó poco o nada.",
+  moderado: "Este mes, vivir con diabetes te está pesando de forma moderada. Le pasa a mucha gente y tiene ayuda: platícalo con tu médico o con alguien de tu equipo de salud.",
+  alto: "Este mes, vivir con diabetes te está pesando mucho. No es tu culpa y tiene ayuda: platícalo pronto con tu médico o con alguien de tu equipo de salud."
+};
+function cuandoDdas() {
+  const p = proximaDdas(S.ddasMeses, KT);
+  return p ? `Te volvemos a preguntar a partir del ${diaLargo(p)}.` : "Con este terminan los cuestionarios del piloto. Gracias por contestarlos.";
+}
+function resultadoDdas(r) {
+  const p = puntajeDdas(r), nv = nivelDdas(p);
+  return `<p class="ddas-num"><b>${p.toFixed(1)}</b> de 5: ${NIVEL_DDAS[nv]}</p><p>${DDAS_TEXTO[nv]}</p>${nv === "alto" ? LINEA_VIDA : ""}
+   <p class="small">No es un diagnóstico: es una forma de medir cuánto te pesa la diabetes, hecha por el Behavioral Diabetes Institute. ${cuandoDdas()}</p>
+   <div class="btns" style="margin-top:12px">${nv === "bajo" ? "" : `<button class="btn main" type="button" id="dd-cita">Anotarlo en mi próxima cita</button>`}<button class="btn ${nv === "bajo" ? "main" : "lite"}" type="button" id="dd-ok">Listo</button></div>`;
+}
+function enlazaDdas(c) {
+  $("f-ddas").addEventListener("submit", e => {
+    e.preventDefault();
+    const habia = (S.ddas || []).some(x => x.k === KT);
+    if (!habia && !puedeDdas(S.piloto, S.ddasMeses, KT)) { $("dd-err").textContent = "Este mes ya no toca. Te avisamos cuando toque otra vez."; return; }
+    const r = DDAS_PREG.map((_, i) => { const v = leerGrupo(c, `d${i}`)[0]; return v === undefined ? null : +v + 1; });
+    const faltan = r.map((v, i) => v === null ? i : -1).filter(i => i >= 0);
+    if (DDAS_PREG.length - faltan.length < DDAS.minimo) {
+      $("dd-err").textContent = `Contesta al menos ${DDAS.minimo} de las ${DDAS_PREG.length} preguntas. Te falta${faltan.length === 1 ? "" : "n"} la${faltan.length === 1 ? "" : "s"} ${listaY(faltan.map(i => String(i + 1)))}.`;
+      c.querySelector(`[data-grupo="d${faltan[0]}"] button`).focus(); return;
+    }
+    const antes = instantanea();
+    S.ddas = limpiaDdas([...(S.ddas || []).filter(x => x.k !== KT), { k: KT, r }]);
+    S.ddasMeses = mesesDdas([...(S.ddasMeses || []), mesDe(KT)]); S.ddasDespues = null; pintarTodo();
+    $("hoja-t").textContent = nivelDdas(puntajeDdas(r)) === "bajo" ? "Gracias por contestar" : "Gracias por contarnos";
+    c.innerHTML = resultadoDdas(r);
+    notifica({ titulo: "Lo anotamos", texto: "Guardamos tus respuestas de este mes.", deshacer: antes });
+    $("dd-ok").addEventListener("click", cerrar);
+    $("dd-cita")?.addEventListener("click", () => { cerrar(); anotaEnCita(`Este mes, vivir con diabetes me ha pesado (cuestionario T2-DDAS CORE: ${puntajeDdas(r).toFixed(1)} de 5). ¿Me puede ayudar?`, /m[eé]dic|psic|endocrin|familiar|general|internist/i, "Todavía no tienes una cita con tu médico. Cuando la agendes, platícale cómo te pesa la diabetes.", true); });
+    const t = $("hoja-t"); t.setAttribute("tabindex", "-1"); t.focus();
+  });
+}
+// En Patrones, dentro de «Ánimo y energía». Quien no es del piloto no ve nada.
+function ddasPatron() {
+  if (S.modo !== "real" || !esPiloto(S.piloto)) return "";
+  const u = ultimaDdas(S.ddas, KT);
+  if (KT < DDAS.ini) return `<p>Como parte del piloto, desde el ${diaLargo(DDAS.ini)} de 2027 puedes contestar una vez al mes 8 preguntas sobre cuánto te pesa la diabetes.</p>`;
+  if (!u) return enPilotoDdas(KT) ? `<p>Como parte del piloto, una vez al mes puedes contestar 8 preguntas sobre cuánto te pesa la diabetes.</p>` : "";
+  const p = puntajeDdas(u.r);
+  return `<p>${u.k === KT ? "Hoy" : `El ${diaLargo(u.k)}`} contestaste las 8 preguntas del piloto: ${p.toFixed(1)} de 5, ${NIVEL_DDAS[nivelDdas(p)]}.${nivelDdas(p) === "bajo" ? "" : " Platícalo con tu médico."} ${puedeDdas(S.piloto, S.ddasMeses, KT) ? "Ya toca contestarlas otra vez." : u.k === KT ? "" : cuandoDdas()}</p>`;
+}
+function ddasBoton(id) {
+  if (S.modo !== "real" || !esPiloto(S.piloto) || !enPilotoDdas(KT)) return "";
+  const hoy = (S.ddas || []).some(x => x.k === KT);
+  return hoy || puedeDdas(S.piloto, S.ddasMeses, KT) ? `<button class="btn" type="button" data-abrir="ddas" id="${id}">${hoy ? "Cambiar mis 8 respuestas" : "Contestar las 8 preguntas"}</button>` : "";
+}
+// En Aprender: entrar al piloto con tu código y ver cuántos cuestionarios llevas.
+function pintarPiloto() {
+  const caja = $("piloto-caja"); if (!caja || caja.contains(document.activeElement) && caja.querySelector("#piloto-cod")) return;
+  if (S.modo !== "real") { caja.innerHTML = `<p class="nota-calma">En la demostración no se muestra: es solo para las personas del piloto, con sus datos.</p>`; return; }
+  if (!esPiloto(S.piloto)) {
+    caja.innerHTML = `<form id="f-piloto" novalidate><label class="campo">Si eres parte del piloto, escribe tu código<input type="text" id="piloto-cod" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PS-XXXX-XXXX" maxlength="14"></label>
+     <p class="small" id="piloto-err" aria-live="polite"></p><div class="btns"><button class="btn main" type="submit">Entrar al piloto</button></div></form>`;
+    return;
+  }
+  const n = mesesDdas(S.ddasMeses).length;
+  caja.innerHTML = `<p>Estás en el piloto con el código <b>${esc(S.piloto.cod)}</b>. Llevas ${n} de ${DDAS.max} cuestionarios.</p>${KT < DDAS.ini ? `<p class="small">Empiezan el ${diaLargo(DDAS.ini)} de 2027.</p>` : KT > DDAS.fin ? `<p class="small">El piloto terminó el ${diaLargo(DDAS.fin)} de 2027.</p>` : ""}<div class="btns">${ddasBoton("apr-ddas-b")}</div>`;
+}
+$("piloto-caja").addEventListener("submit", async e => {
+  if (e.target.id !== "f-piloto") return;
+  e.preventDefault();
+  const err = $("piloto-err"), cod = await codigoPiloto($("piloto-cod").value).catch(() => null);
+  if (!cod) { err.textContent = "Ese código no es del piloto. Revísalo con quien te invitó."; $("piloto-cod").focus(); return; }
+  S.piloto = { cod, k: KT }; document.activeElement?.blur(); pintarTodo();
+  aviso("Ya estás en el piloto. Una vez al mes te ofrecemos las 8 preguntas.");
+});
 // ---------- tu plato: el método del plato con comida de aquí (hoja, dibujo, Patrones, consejo y resumen) ----------
 const PARTE_T = Object.freeze({ verduras: "La mitad, verduras", proteina: "Un cuarto, proteína", carbos: "Un cuarto, tortilla o frijoles", agua: "Agua para tomar" });
 const PARTE_D = Object.freeze({ verduras: "Nopales, calabacita, chayote, ejotes, jitomate o ensalada", proteina: "Pollo, pescado, huevo, queso fresco o carne sin grasa", carbos: "O arroz, papa o elote, sin pasar de un cuarto", agua: "O té o café sin azúcar" });
@@ -4316,11 +4502,12 @@ function purgar(s, meses, hoy = T0) {
   if (s.zapatos) { for (const k in s.zapatos.rev || {}) if (k < corte) { delete s.zapatos.rev[k]; n++; } if (s.zapatos.fondo?.k < corte) { s.zapatos.fondo = null; n++; } }
   if (Array.isArray(s.enfermedad)) { const a = s.enfermedad.length; s.enfermedad = s.enfermedad.filter(e => !e?.k || (e.fin ?? e.k) >= corte); n += a - s.enfermedad.length; }
   if (Array.isArray(s.phq)) { const a = s.phq.length; s.phq = s.phq.filter(x => !x?.k || x.k >= corte); n += a - s.phq.length; }
+  if (Array.isArray(s.ddas)) { const a = s.ddas.length; s.ddas = s.ddas.filter(x => !x?.k || x.k >= corte); n += a - s.ddas.length; }
   return n;
 }
 function vacio() {
   const s = muestra();
-  Object.assign(s, { modo: "real", nombre: "", gluc: [], meds: [], tomas: {}, antojos: [], animo: {}, chequeo: {}, pies: {}, citas: [], peso: {}, balanceo: {}, camina: {}, menos: {}, rutina: { ok: null, niv: {}, ses: [] }, zapatos: { rev: {}, indicado: false, fondo: null }, enfermedad: [], phq: [], phqDespues: null, plato: {}, presion: [], mal: [], familia: [], notis: [], consent: [], tacto: [], recWA: { on: false, nombre: false } });
+  Object.assign(s, { modo: "real", nombre: "", gluc: [], meds: [], tomas: {}, antojos: [], animo: {}, chequeo: {}, pies: {}, citas: [], peso: {}, balanceo: {}, camina: {}, menos: {}, rutina: { ok: null, niv: {}, ses: [] }, zapatos: { rev: {}, indicado: false, fondo: null }, enfermedad: [], phq: [], phqDespues: null, ddas: [], ddasMeses: [], ddasDespues: null, piloto: null, plato: {}, presion: [], mal: [], familia: [], notis: [], consent: [], tacto: [], recWA: { on: false, nombre: false } });
   return s;
 }
 function pintarNombre() {
@@ -4450,7 +4637,7 @@ $("pv-subir").addEventListener("change", async () => {
   const obj = x => !!x && typeof x === "object" && !Array.isArray(x);
   const etiquetas = x => typeof x === "string" ? /<[a-z!\/]/i.test(x) : x && typeof x === "object" ? Object.values(x).some(etiquetas) : false;
   const bien = obj(d) && d.v === 5 && d.modo === "real" && typeof d.nombre === "string" && obj(d.privacidad) && obj(d.plan) && obj(d.metas)
-    && ["gluc", "meds", "antojos", "citas", "presion", "consent"].every(k => Array.isArray(d[k])) && ["tomas", "animo", "chequeo", "pies", "peso", "camina"].every(k => obj(d[k])) && (d.menos === undefined || obj(d.menos)) && (d.tacto === undefined || Array.isArray(d.tacto)) && (d.rutina === undefined || obj(d.rutina)) && (d.zapatos === undefined || obj(d.zapatos)) && (d.enfermedad === undefined || Array.isArray(d.enfermedad)) && (d.phq === undefined || Array.isArray(d.phq)) && (d.plato === undefined || obj(d.plato)) && (d.plan.enf === undefined || typeof d.plan.enf === "string") && !etiquetas(d);
+    && ["gluc", "meds", "antojos", "citas", "presion", "consent"].every(k => Array.isArray(d[k])) && ["tomas", "animo", "chequeo", "pies", "peso", "camina"].every(k => obj(d[k])) && (d.menos === undefined || obj(d.menos)) && (d.tacto === undefined || Array.isArray(d.tacto)) && (d.rutina === undefined || obj(d.rutina)) && (d.zapatos === undefined || obj(d.zapatos)) && (d.enfermedad === undefined || Array.isArray(d.enfermedad)) && (d.phq === undefined || Array.isArray(d.phq)) && (d.ddas === undefined || Array.isArray(d.ddas)) && (d.ddasMeses === undefined || Array.isArray(d.ddasMeses)) && (d.plato === undefined || obj(d.plato)) && (d.plan.enf === undefined || typeof d.plan.enf === "string") && !etiquetas(d);
   if (!bien) return no();
   // Cada campo con su forma: fechas, horas, números e identificadores. Así nada de la copia puede colarse como código.
   const fecha = x => typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x), hora = x => x === undefined || x === "" || (typeof x === "string" && /^\d{1,2}:\d{2}$/.test(x));
@@ -4463,6 +4650,8 @@ $("pv-subir").addEventListener("change", async () => {
       && (d.zapatos.fondo == null || (obj(d.zapatos.fondo) && fecha(d.zapatos.fondo.k) && lista(d.zapatos.fondo.senales) && (d.zapatos.fondo.senales || []).every(ident)))))
     && (d.enfermedad || []).every(e => obj(e) && fecha(e.k) && hora(e.h) && (e.fin == null || fecha(e.fin)))
     && (d.phq || []).every(x => obj(x) && fecha(x.k) && Array.isArray(x.r) && x.r.length === 2 && x.r.every(n => Number.isInteger(n) && n >= 0 && n <= 3)) && (d.phqDespues == null || fecha(d.phqDespues))
+    && (d.ddas || []).every(x => obj(x) && fecha(x.k) && formaDdas(x.r)) && (d.ddasDespues == null || fecha(d.ddasDespues)) && (d.ddasMeses || []).every(m => typeof m === "string" && /^\d{4}-\d{2}$/.test(m))
+    && (d.piloto == null || (esPiloto(d.piloto) && fecha(d.piloto.k)))
     && Object.entries(d.plato || {}).every(([k, v]) => fecha(k) && Array.isArray(v) && v.every(p => PLATO.partes.includes(p)));
   if (!forma) return no();
   confirmar("¿Recuperar esta copia?", `Es de ${d.nombre}. Reemplaza lo que hay ahora en este teléfono.`, "Sí, recuperar").then(ok => {
@@ -4971,6 +5160,9 @@ function normaliza() {
   S.enfermedad = limpiaEnfermedad(S.enfermedad);
   // Las dos preguntas del mes sobre tu ánimo: una vez por día, con dos respuestas de 0 a 3. «Ahora no» guarda solo una fecha.
   S.phq = limpiaPhq(S.phq); S.phqDespues = esDia(S.phqDespues) ? S.phqDespues : null;
+  // El cuestionario del piloto: respuestas por día, los meses usados (no se borran: son el tope) y tu código del piloto.
+  S.ddas = limpiaDdas(S.ddas); S.ddasMeses = mesesDdas(S.ddasMeses); S.ddasDespues = esDia(S.ddasDespues) ? S.ddasDespues : null;
+  S.piloto = esPiloto(S.piloto) ? { cod: S.piloto.cod, k: esDia(S.piloto.k) ? S.piloto.k : KT } : null;
   // Tu plato: por día, solo las partes de la lista y sin repetir.
   S.plato = limpiaPlato(S.plato);
   if (esObj(S.plan) && typeof S.plan.enf !== "string") S.plan.enf = "";
@@ -5118,7 +5310,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && lector.act
 addEventListener("pagehide", () => lector.para());
 $("bienvenida").addEventListener("close", () => { if (lector.raiz()?.closest("dialog")) lector.para(); });
 // ---------- arranque ----------
-function pintarTodo() { pintarNombre(); pintarPrivacidad(); pintarHoy(); pintarPatrones(); pintarCitas(); pintarMeds(); pintarRangos(); pintarHuella(); pintarSeguir(); pintarFamilia(); pintarAparatos(); pintarAsistente(); pintarRecWA(); pintarTacto(false); pintarRutina(); pintarZapatos(); pintarEnfermedad(); guardar(); }
+function pintarTodo() { pintarNombre(); pintarPrivacidad(); pintarHoy(); pintarPatrones(); pintarCitas(); pintarMeds(); pintarRangos(); pintarHuella(); pintarSeguir(); pintarFamilia(); pintarAparatos(); pintarAsistente(); pintarRecWA(); pintarTacto(false); pintarRutina(); pintarZapatos(); pintarEnfermedad(); pintarPiloto(); guardar(); }
 // La bienvenida espera a que termine la entrada del logo: si no, la taparía (los diálogos van encima de todo).
 const trasEntrada = f => (window.__ps?.trasEntrada ?? (g => g()))(f);
 // Al terminar de abrir, se quita el esqueleto (aunque algo falle).
