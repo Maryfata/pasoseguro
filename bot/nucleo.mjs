@@ -47,6 +47,8 @@ export function minutosDe(s) {
 // Un número fuera de lo posible no se anota: da { tipo: "raro", de, ... } para preguntar si es correcto.
 export function interpreta(txt) {
   const s = limpia(txt);
+  // Una crisis va antes que todo: pensar en hacerse daño, dolor de pecho o falta de aire. Se contesta con a quién llamar ya.
+  if (/(hacerme dano|hacerme algo|quitarme la vida|matarme|suicid|no quiero vivir|ya no quiero seguir|dolor (?:de|en el) pecho|no puedo respirar|me falta el aire)/.test(s)) return { tipo: "crisis" };
   if (/(siento mal|emergencia)/.test(s)) return { tipo: "mal" };
   // "ya me la tomé" sin decir cuál: así se contesta un recordatorio o se dice en una nota de voz
   if (((/(pastilla|medicina|medicamento|tableta|metformina|losartan|insulina)/.test(s) && /(tome|tomado)/.test(s)) || /\b(me|ya) (la|lo|las|los) (tome|he tomado)\b/.test(s))) {
@@ -61,7 +63,7 @@ export function interpreta(txt) {
     }
   }
   if (/presion/.test(t)) {
-    const k = t.search(/presion/), par = r => r.match(/(\d{2,3})\s*(?:\/|sobre|con|y|-)?\s*(\d{2,3})(?![\d.,]*\d)/);
+    const k = t.search(/presion/), par = r => r.match(/(\d{2,3})\s*(?:\/|sobre|con|y|-|\s)\s*(\d{2,3})(?![\d.,]*\d)/);
     const p = par(t.slice(k)) || par(t);
     if (p) {
       const a = +p[1], b = +p[2];
@@ -81,7 +83,7 @@ export function interpreta(txt) {
   return { tipo: "nada" };
 }
 // ¿Se anota? Lo que no se entendió, lo raro y lo que solo pregunta algo no se guarda.
-export const seAnota = a => !["nada", "raro", "sin-toma", "camina-cuanto", "sin-camina"].includes(a?.tipo);
+export const seAnota = a => !["nada", "crisis", "raro", "sin-toma", "camina-cuanto", "sin-camina"].includes(a?.tipo);
 // Una lectura rara se avisa y no se anota. Si la persona la confirma («guardar», «sí, guárdala»), se guarda marcada como rara
 // (decisión de Mary, dic 2026). Solo si cabe en lo que puede dar un aparato: con más cifras ya no es una lectura.
 export const esGuardar = t => /^(si[,.!]? *)?(guardar|guardalo|guardala|guardarlo|guardarla)( asi)?[.!]*$/.test(limpia(t));
@@ -102,13 +104,18 @@ export function queRaro(a) {
 export const AYUDA = "Puede escribirme o mandarme una nota de voz, por ejemplo:\n• glucosa 130\n• ya me tomé la pastilla\n• presión 128/82\n• caminé 20 minutos\n• me siento mal\n\nOtras palabras: RECORDAR 8:00 para que le recuerde su pastilla, MIS DATOS para ver lo que guardamos, BORRAR para borrar todo y BAJA para no recibir más mensajes.";
 
 // Respuesta por WhatsApp, de usted. Registra sin interpretar la salud: eso le toca a su médico.
+// 180/120 o más es una presión muy alta (AHA 2025): se vuelve a medir y, con síntomas, 911.
+export const presionMuyAlta = (s, d) => s >= 180 || d >= 120;
+export const MUY_ALTA = "Es muy alta. Descanse 5 minutos sentado y vuelva a medirla. Si sigue en 180/120 o más, o tiene dolor de pecho, falta de aire, dolor de cabeza fuerte, debilidad o cambios en la vista, llame al 911 ahora.";
+export const CRISIS = "Si está pensando en hacerse daño, llame ahora a la Línea de la Vida: 800 911 2000, gratis y a toda hora. Si tiene dolor de pecho, le falta el aire o su vida corre peligro, llame al 911 ahora.";
 export function respuestaWA(a) {
   switch (a.tipo) {
+    case "crisis": return CRISIS;
     case "mal": return "Siga el plan para bajas y altas que revisó su médico. Si no mejora o se siente muy mal, llame al 911 ahora.";
     case "toma": return "Anoté su pastilla. La verá en su app.";
     case "sin-toma": return "Entendido, no la anoto como tomada.";
     case "glucosa": return `Anoté su glucosa: ${a.v} mg/dL${a.m ? " " + MOMENTOS[a.m] : ""}. La verá en su app.` + (a.v < 70 || a.v >= 250 ? " Si se siente mal, escriba ME SIENTO MAL." : "");
-    case "presion": return `Anoté su presión: ${a.s}/${a.d}. La verá en su app.`;
+    case "presion": return `Anoté su presión: ${a.s}/${a.d}. La verá en su app.` + (presionMuyAlta(a.s, a.d) ? " " + MUY_ALTA : "");
     case "camina": return `Anoté que caminó ${a.min} minutos. Gracias por contarnos.`;
     case "camina-cuanto": return "¿Cuántos minutos caminó? Escríbame, por ejemplo: caminé 20 minutos.";
     case "sin-camina": return "Entendido, no lo anoto. Después de comer, caminar aunque sean 5 minutos ayuda.";

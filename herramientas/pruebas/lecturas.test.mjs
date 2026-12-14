@@ -62,7 +62,7 @@ test("las raras guardadas se limpian: solo glucosa y presión, con fecha y núme
   assert.deepEqual(limpiaRaras(sucio), [
     { tipo: "glucosa", k: "2026-12-13", h: "21:30", m: "despues", v: 1040 },
     { tipo: "presion", k: "2026-12-14", h: "9:05", s: 300, d: 20 },
-    { tipo: "glucosa", k: "2026-12-14", h: "10:00", m: "antes", v: 5 }
+    { tipo: "glucosa", k: "2026-12-14", h: "10:00", m: "otra", v: 5 } // sin momento válido: «sin decir si comiste», no «antes»
   ]);
   assert.deepEqual(limpiaRaras(undefined), []);
   assert.deepEqual(limpiaRaras({}), []);

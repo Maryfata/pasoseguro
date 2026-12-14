@@ -3,7 +3,7 @@
 // ni lo que va al bot de WhatsApp: eso no pasa por aquí.
 // La página siempre se pide primero a internet. Las letras, dibujos e íconos salen de la copia:
 // si cambias una imagen o las letras, sube VERSION para que los teléfonos bajen lo nuevo.
-const VERSION = "ps-2026-12-07";
+const VERSION = "ps-2026-12-14";
 const RAIZ = new URL("./", self.location).href;
 const BASICOS = [
     "./",
@@ -48,8 +48,14 @@ const BASICOS = [
     "img/sticker-tu-dia-completo.webp"
 ];
 
+// Lo que la app necesita para abrir sin internet va primero y junto; los dibujos, uno por uno: si uno falla en una red lenta,
+// la app igual queda lista sin internet y ese dibujo se baja la próxima vez que se vea.
+const CRITICOS = BASICOS.filter(x => !x.startsWith("img/"));
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(BASICOS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(async c => {
+    await c.addAll(CRITICOS);
+    await Promise.allSettled(BASICOS.filter(x => !CRITICOS.includes(x)).map(x => c.add(x)));
+  }).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", e => {
@@ -98,9 +104,12 @@ self.addEventListener("fetch", e => {
   })());
 });
 
+// Un error del servidor (500, 502, 503) o la página de un wifi público no son la app: con eso también sale la copia.
 async function primeroRed(deRed) {
   try {
-    return await Promise.race([deRed, new Promise((_, no) => setTimeout(() => no(new Error("lenta")), 3500))]);
+    const x = await Promise.race([deRed, new Promise((_, no) => setTimeout(() => no(new Error("lenta")), 3500))]);
+    if (!x.ok || !(x.headers.get("content-type") || "").includes("text/html")) throw new Error("no es la app");
+    return x;
   } catch {
     return (await caches.match(RAIZ)) || deRed;
   }
