@@ -7,3 +7,4 @@ exclude:
   - SECURITY.md
   - movil
   - AGENTS.md
+  - CLAUDE.md
