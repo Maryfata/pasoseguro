@@ -4,12 +4,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { nucleo, azar } from "./nucleo.mjs";
 
-const { REGLA, comparaPies, tibioEn, guiaPies, diaAntes, diasEntre, previaDe, difPar, fTemp } = nucleo("pies");
+const { REGLA, comparaPies, tibioEn, guiaPies, diaAntes, diasEntre, previaDe, difPar, fTemp, confirmadoEn } = nucleo("pies");
 
-// Un día de lecturas: 31 °C en todos los puntos de los dos pies, y en los puntos que digas, el derecho más tibio.
+// Un día de lecturas: 31 °C en todos los puntos de los dos pies, y en los puntos que digas, el derecho más tibio (con hasta
+// 2 decimales, así 2.24 queda 33.24).
 function dia(tibios = {}, { izquierdo = false } = {}) {
   const d = Array(6).fill(31), i = Array(6).fill(31);
-  for (const [k, x] of Object.entries(tibios)) (izquierdo ? i : d)[k] = Math.round((31 + x) * 10) / 10;
+  for (const [k, x] of Object.entries(tibios)) (izquierdo ? i : d)[k] = Math.round((31 + x) * 100) / 100;
   const c = comparaPies(d, i);
   return { max: c.max, punto: c.kmax, lado: c.lado, d, i };
 }
@@ -62,8 +63,10 @@ test("hueco 3 (decidido en dic 2026): la diferencia no se redondea antes de comp
   assert.equal(difPar(33.2, 31), 2.2);
   assert.equal(nivel(dia({ 0: 2.2 })), "parejo");
   assert.equal(nivel(dia({ 0: 2.3 })), "mide");
-  // Lo mismo con los otros cortes: 4.04 °C ya pasa de 4 y 6.01 ya pasa de 6.
-  assert.equal(nivel({ ...dia(), max: 4.04, punto: 0, lado: "derecho", d: [35.04, 31, 31, 31, 31, 31] }), "hoy");
+  // Lo mismo con los otros cortes: 4.04 °C ya pasa de 4 (con el punto ya confirmado ayer, toca ir hoy) y 6.01 ya pasa de 6.
+  const ayer0 = { [AYER]: dia({ 0: 2.5 }) };
+  assert.equal(nivel({ ...dia(), max: 4.04, punto: 0, lado: "derecho", d: [35.04, 31, 31, 31, 31, 31] }, ayer0), "hoy");
+  assert.equal(nivel({ ...dia(), max: 4, punto: 0, lado: "derecho", d: [35, 31, 31, 31, 31, 31] }, ayer0), "camina");
   assert.deepEqual(comparaPies([37.01, 31, 31, 31, 31, 31], Array(6).fill(31)).repetir, [0]);
   assert.deepEqual(comparaPies([37, 31, 31, 31, 31, 31], Array(6).fill(31)).repetir, []);
 });
@@ -88,39 +91,72 @@ test("propiedad: con lecturas de hasta 2 decimales, la diferencia es la exacta y
   }
 });
 
-test("día 1: un punto tibio pide confirmar y medir otra vez mañana", () => {
+test("día 1: un punto tibio pide medir otra vez mañana, sin aviso", () => {
   const g = guiaPies(dia({ 2: 2.4 }), {}, {}, HOY);
   assert.equal(g.nivel, "mide");
   assert.equal(g.k, 2);
   assert.equal(g.lado, "derecho");
   assert.deepEqual(g.dias, [HOY]);
+  assert.equal(g.confirmado, null);
 });
 
-test("hueco 2: el mismo punto tibio dentro de 72 horas pide caminar la mitad o menos", () => {
+test("guía IWGDF 2023: un solo día tibio nunca da aviso, aunque pase de 4 o de 6 °C", () => {
+  for (const x of [2.24, 2.4, 3.9, 4.1, 5.5, 6.5]) assert.equal(nivel(dia({ 2: x })), "mide", `${x} °C el primer día`);
+  assert.equal(nivel(dia({ 1: 4.1, 4: 2.6 })), "mide", "dos puntos tibios el mismo día tampoco");
+});
+
+test("dos días seguidos tibios en el mismo punto: caminar la mitad o menos y avisar al podólogo", () => {
   assert.equal(nivel(dia({ 2: 2.4 }), { [AYER]: dia({ 2: 2.5 }) }), "camina");
-  assert.equal(nivel(dia({ 2: 2.4 }), { [ANTIER]: dia({ 2: 2.5 }) }), "camina", "ayer no midió: cuenta antier");
-  assert.equal(nivel(dia({ 2: 2.4 }), { [hace(3)]: dia({ 2: 2.5 }) }), "mide", "3 días antes ya no cuenta");
+  assert.equal(guiaPies(dia({ 2: 2.4 }), { [AYER]: dia({ 2: 2.5 }) }, {}, HOY).confirmado, HOY);
+  assert.equal(nivel(dia({ 2: 2.24 }), { [AYER]: dia({ 2: 2.3 }) }), "camina", "2.24 °C también cuenta");
   assert.equal(nivel(dia({ 2: 2.4 }), { [AYER]: dia({ 4: 2.5 }) }), "mide", "otro punto no cuenta");
   assert.equal(nivel(dia({ 2: 2.4 }), { [AYER]: dia(), [ANTIER]: dia({ 2: 2.5 }) }), "mide", "ayer salió parejo: se corta");
-  assert.deepEqual(guiaPies(dia({ 2: 2.4 }), { [ANTIER]: dia({ 2: 2.5 }) }, {}, HOY).dias, [ANTIER, HOY]);
+  assert.equal(nivel(dia({ 2: 2.4 }), { [hace(3)]: dia({ 2: 2.5 }) }), "mide", "3 días antes no cuenta");
+});
+
+test("con un día sin medir en medio no son días seguidos: mañana se confirma", () => {
+  const g = guiaPies(dia({ 2: 2.4 }), { [ANTIER]: dia({ 2: 2.5 }) }, {}, HOY);
+  assert.equal(g.nivel, "mide", "antier y hoy, sin ayer");
+  assert.deepEqual(g.dias, [ANTIER, HOY], "la tarjeta sí muestra antier");
+  assert.equal(g.confirmado, null);
+  const MANANA = diaAntes(HOY, -1), pies = { [ANTIER]: dia({ 2: 2.5 }), [HOY]: dia({ 2: 2.4 }) };
+  assert.equal(guiaPies(dia({ 2: 2.6 }), pies, {}, MANANA).nivel, "camina", "hoy y mañana sí son seguidos");
+  assert.equal(guiaPies(dia({ 2: 2.6 }), pies, {}, MANANA).confirmado, MANANA);
+  assert.equal(nivel(dia({ 2: 2.4 }), { [ANTIER]: dia({ 2: 2.5 }), [hace(4)]: dia({ 2: 2.5 }) }), "mide", "un día sí y otro no: nunca se confirma");
+});
+
+test("confirmadoEn: el primer día que sigue justo a otro día tibio", () => {
+  assert.equal(confirmadoEn([HOY]), null);
+  assert.equal(confirmadoEn([AYER, HOY]), HOY);
+  assert.equal(confirmadoEn([ANTIER, HOY]), null);
+  assert.equal(confirmadoEn([hace(4), ANTIER, AYER, HOY]), AYER);
+  assert.equal(confirmadoEn([hace(3), ANTIER, HOY]), ANTIER);
+  assert.equal(confirmadoEn(["2026-12-31", "2027-01-01"]), "2027-01-01", "cruza el fin de año");
 });
 
 test("el mismo punto cuenta aunque cambie de pie el más tibio (la guía compara la misma zona)", () => {
   assert.equal(nivel(dia({ 2: 2.4 }), { [AYER]: dia({ 2: 2.5 }, { izquierdo: true }) }), "camina");
 });
 
-test("más de 4 °C: al podólogo ese mismo día, desde la primera medición", () => {
-  assert.equal(nivel(dia({ 1: 4.1 })), "hoy");
-  assert.equal(nivel(dia({ 1: 4 })), "mide");
+test("más de 4 °C: el primer día se vuelve a medir; ya confirmado, al podólogo ese mismo día", () => {
+  assert.equal(nivel(dia({ 1: 4.1 })), "mide");
+  assert.equal(nivel(dia({ 1: 4.1 }), { [AYER]: dia({ 1: 2.5 }) }), "hoy");
+  assert.equal(nivel(dia({ 1: 2.5 }), { [AYER]: dia({ 1: 4.1 }) }), "camina", "ayer pasó de 4 pero era su primer día; hoy bajó a 2.5");
+  assert.equal(nivel(dia({ 1: 4 }), { [AYER]: dia({ 1: 2.5 }) }), "camina", "4 °C justos no pasan de 4");
+  // Manda el punto más urgente: uno confirmado gana a uno de más de 4 °C que apenas salió hoy.
+  const g = guiaPies(dia({ 1: 4.5, 3: 2.4 }), { [AYER]: dia({ 3: 2.6 }) }, {}, HOY);
+  assert.equal(g.nivel, "camina");
+  assert.equal(g.k, 3);
 });
 
 test("si no baja en 2 días después de confirmarse, al podólogo ese mismo día", () => {
   const t = dia({ 3: 2.6 });
+  assert.equal(nivel(t, { [AYER]: t }), "camina", "se confirma hoy");
   assert.equal(nivel(t, { [AYER]: t, [ANTIER]: t }), "camina", "se confirmó ayer: todavía no");
   assert.equal(nivel(t, { [AYER]: t, [ANTIER]: t, [hace(3)]: t }), "hoy", "se confirmó antier y sigue igual");
-  assert.equal(nivel(t, { [ANTIER]: t }), "camina", "ayer no midió: se confirma hoy");
-  assert.equal(nivel(t, { [ANTIER]: t, [hace(3)]: t }), "hoy", "con un día sin medir también cuenta el tiempo");
-  assert.equal(nivel(t, { [ANTIER]: t, [hace(4)]: t }), "hoy", "se confirmó antier, aunque con huecos");
+  assert.equal(nivel(t, { [ANTIER]: t, [hace(3)]: t }), "hoy", "se confirmó antier; ayer no midió y hoy sigue igual");
+  assert.equal(nivel(t, { [AYER]: t, [hace(3)]: t, [hace(4)]: t }), "hoy", "se confirmó hace 3 días, aunque con un día sin medir");
+  assert.equal(nivel(t, { [ANTIER]: t }), "mide", "antier y hoy, sin ayer: todavía no se confirma");
 });
 
 test("dos días caminando menos y no baja: al podólogo ese mismo día", () => {
@@ -132,10 +168,14 @@ test("dos días caminando menos y no baja: al podólogo ese mismo día", () => {
   assert.equal(nivel(t, {}, {}, { nobaja: true }), "mide", "«no baja» no aplica el primer día");
 });
 
-test("«ayer» a mano solo cuenta si la app no tiene tu medición de los 2 días anteriores", () => {
+test("«ayer» a mano solo cuenta si la app no tiene tu medición de ayer", () => {
   const t = dia({ 2: 2.4 });
   assert.equal(nivel(t, {}, {}, { ayer: true }), "camina");
   assert.equal(nivel(t, { [AYER]: dia() }, {}, { ayer: true }), "mide");
+  // Antier en la app y ayer a mano: son dos días seguidos desde ayer.
+  assert.equal(nivel(t, { [ANTIER]: t }, {}, { ayer: true }), "camina");
+  assert.deepEqual(guiaPies(t, { [ANTIER]: t }, {}, HOY, { ayer: true }).dias, [ANTIER, AYER, HOY]);
+  assert.equal(guiaPies(t, { [ANTIER]: t }, {}, HOY, { ayer: true }).confirmado, AYER);
   // Se guarda con la medición de ayer y sigue contando hoy.
   const g = guiaPies(t, { [AYER]: { ...t, ayer: true } }, {}, HOY);
   assert.deepEqual(g.dias, [ANTIER, AYER, HOY]);
@@ -146,7 +186,8 @@ test("«ayer» a mano solo cuenta si la app no tiene tu medición de los 2 días
 test("cuando baja, lo dice: el punto que venía tibio salió parejo", () => {
   const g = guiaPies(dia({ 2: 0.6 }), { [AYER]: dia({ 2: 2.5 }) }, {}, HOY);
   assert.equal(g.nivel, "parejo");
-  assert.deepEqual(g.bajo, { k: 2, dif: 0.6, antes: 2.5 });
+  assert.deepEqual(g.bajo, { k: 2, dif: 0.6, antes: 2.5, confirmado: false }, "venía de un solo día");
+  assert.equal(guiaPies(dia({ 2: 0.6 }), { [AYER]: dia({ 2: 2.5 }), [ANTIER]: dia({ 2: 2.7 }) }, {}, HOY).bajo.confirmado, true, "venía de dos días seguidos");
   assert.equal(guiaPies(dia(), { [hace(3)]: dia({ 2: 2.5 }) }, {}, HOY).bajo, null, "fuera de las 72 horas no se compara");
 });
 
@@ -249,6 +290,19 @@ test("propiedad: más diferencia, más mediciones tibias o más días sin bajar 
     assert.ok(URGENCIA[nivel(dia({ [k]: x }), mas)] >= URGENCIA[nivel(dia({ [k]: x }), pies)], `una medición tibia más (${dias})`);
     for (let j = 1; j <= dias; j++) if (r() < 0.5) menos[hace(j)] = true;
     assert.ok(URGENCIA[nivel(dia({ [k]: x }), pies, menos)] >= URGENCIA[nivel(dia({ [k]: x }), pies)], "anotar días caminando menos");
+  }
+});
+
+test("propiedad: solo dos días seguidos tibios en el mismo punto piden caminar menos o ir al podólogo", () => {
+  const r = azar(7);
+  for (let n = 0; n < CASOS; n++) {
+    const { pies, menos } = historial(r), hoy = conLecturas(r, { [r.entero(0, 5)]: r.decima(0, 6.5) });
+    const g = guiaPies(hoy, pies, menos, HOY);
+    const seguidos = g.dias.some((x, j) => j > 0 && diasEntre(g.dias[j - 1], x) === 1);
+    assert.equal(["camina", "hoy"].includes(g.nivel), seguidos, `caso ${n}: ${g.nivel} con ${g.dias.join(", ")}`);
+    if (g.nivel === "mide") assert.equal(g.confirmado, null, `caso ${n}`);
+    // Y al revés: si ayer y hoy salió tibio el mismo punto, nunca queda en «mide».
+    for (let k = 0; k < 6; k++) if (tibioEn(hoy, k) === true && tibioEn(pies[AYER], k) === true) assert.ok(["camina", "hoy"].includes(g.nivel), `caso ${n}: punto ${k + 1} ayer y hoy`);
   }
 });
 
