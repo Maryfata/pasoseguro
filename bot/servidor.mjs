@@ -5,7 +5,7 @@ import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { conversa, purga, limpia, interpreta, seAnota, pendienteRara, respuestaWA, textoPermiso, avisoTutor, en48, AYUDA, VERSION_AVISO } from "./nucleo.mjs";
-import { bajaAudio, transcribe, vozLista } from "./voz.mjs";
+import { bajaAudio, transcribe, vozLista, limpiaRestos, ESPERA_MS } from "./voz.mjs";
 
 export function config(e = process.env) {
   const c = {
@@ -25,6 +25,8 @@ export function config(e = process.env) {
     // Notas de voz (opcional): whisper.cpp y ffmpeg en este mismo servidor. Sin WHISPER_CLI el bot pide que le escriban.
     whisper: e.WHISPER_CLI || "", modelo: e.WHISPER_MODELO || "", ffmpeg: e.FFMPEG || "ffmpeg", hilos: +e.WHISPER_HILOS || 1,
     audioMaxSeg: +e.AUDIO_MAX_SEGUNDOS || 60, audioMaxBytes: 2_000_000, tmp: e.AUDIO_TMP || "",
+    // Copias diarias del archivo cifrado (siguen cifradas con la misma clave). Cópialas también fuera del servidor (ver README).
+    respaldos: e.CARPETA_RESPALDOS || "", respaldosDias: +e.RESPALDOS_DIAS || 7,
     // Recordatorios: fuera de las 24 horas Meta solo deja mandar una plantilla aprobada (ver README).
     plantilla: e.PLANTILLA_RECORDATORIO || "", plantillaIdioma: e.PLANTILLA_IDIOMA || "es_MX", zona: e.ZONA_HORARIA || "America/Mexico_City",
   };
@@ -49,6 +51,8 @@ export function limitador(reloj = () => Date.now()) {
       const ahora = reloj();
       if (cuentas.size > 10_000) limpia(ahora);
       let x = cuentas.get(clave);
+      // Con una lluvia de IPs nuevas la memoria no crece sin fin: pasado el tope, a quien no conocemos se le pide esperar.
+      if (!x && cuentas.size >= 50_000) return false;
       if (x && x.hasta > ahora) return false;
       if (!x || x.fin <= ahora) { x = { n: 0, fin: ahora + ventanaMs, hasta: 0 }; cuentas.set(clave, x); }
       if (++x.n > max) { if (bloqueoMs) x.hasta = ahora + bloqueoMs; return false; }
@@ -99,9 +103,26 @@ export async function abreAlmacen(archivo, clave) {
     db = { usuarios: {}, codigos: {}, vistos: [] };
   }
   let cola = Promise.resolve();
-  const escribe = async () => { const tmp = `${archivo}.tmp`; await fs.writeFile(tmp, cifra(db, clave), { mode: 0o600 }); await fs.rename(tmp, archivo); };
+  // Se escribe en otro archivo, se obliga al disco a guardarlo (sync) y luego se cambia de nombre: con un apagón a medio guardar
+  // queda el archivo anterior completo, nunca uno vacío.
+  const escribe = async () => {
+    const tmp = `${archivo}.tmp`, fh = await fs.open(tmp, "w", 0o600);
+    try { await fh.writeFile(cifra(db, clave)); await fh.sync(); } finally { await fh.close(); }
+    await fs.rename(tmp, archivo);
+  };
   const guarda = () => { const p = cola.then(escribe); cola = p.catch(() => {}); return p; };
   return { db, guarda };
+}
+
+// Una copia por día del archivo cifrado en otra carpeta; se quedan las últimas «dias». Siguen cifradas: sin CLAVE_DATOS no se leen.
+export async function respaldoDiario(archivo, carpeta, dias = 7, hoy = new Date()) {
+  await fs.mkdir(carpeta, { recursive: true, mode: 0o700 });
+  const nombre = `datos-${hoy.toISOString().slice(0, 10)}.enc`;
+  const destino = `${carpeta.replace(/\/$/, "")}/${nombre}`;
+  try { await fs.access(destino); } catch { await fs.copyFile(archivo, destino); await fs.chmod(destino, 0o600); }
+  const todos = (await fs.readdir(carpeta)).filter(n => /^datos-\d{4}-\d{2}-\d{2}\.enc$/.test(n)).sort();
+  await Promise.all(todos.slice(0, Math.max(0, todos.length - dias)).map(n => fs.rm(`${carpeta.replace(/\/$/, "")}/${n}`, { force: true })));
+  return nombre;
 }
 
 // Un texto, un mensaje con botones (dentro de las 24 horas) o una plantilla aprobada (fuera de ellas).
@@ -120,6 +141,7 @@ export const enviaWA = cfg => async (to, msg) => {
     method: "POST",
     headers: { Authorization: `Bearer ${cfg.token}`, "Content-Type": "application/json" },
     body: JSON.stringify(cuerpoWA(to, msg)),
+    signal: AbortSignal.timeout(ESPERA_MS),
   });
   if (!r.ok) throw new Error(`WhatsApp respondió ${r.status}`);
 };
@@ -135,7 +157,9 @@ const TOMA = "Recordatorios de pastillas por WhatsApp";
 
 const leeCuerpo = (req, max) => new Promise((ok, mal) => {
   const partes = []; let n = 0;
-  req.on("data", c => { n += c.length; if (n > max) { mal(Object.assign(new Error("cuerpo muy grande"), { status: 413 })); req.destroy(); } else partes.push(c); });
+  // Pasado el tope se deja de guardar y se contesta 413 (sin cortar la conexión, para que Caddy no responda 502); requestTimeout pone el límite.
+  let grande = false;
+  req.on("data", c => { n += c.length; if (grande) return; if (n > max) { grande = true; partes.length = 0; mal(Object.assign(new Error("cuerpo muy grande"), { status: 413 })); } else partes.push(c); });
   req.on("end", () => ok(Buffer.concat(partes)));
   req.on("error", mal);
 });
@@ -266,22 +290,24 @@ export function crearServidor(cfg, { db, guarda }, enviar = enviaWA(cfg), extras
     for (const [tel, u] of Object.entries(db.usuarios)) {
       if (u.estado !== "activo" || u.baja || !(u.recordatorios || []).length) continue;
       const abierta = !!u.ultimo && +ahora - Date.parse(u.ultimo) < VENTANA;
-      const manda = (r, otraVez) => {
+      // dia: el día de la toma. Un «Más tarde» de las 11:50 p. m. pregunta otra vez pasada la medianoche, pero por la toma de ayer:
+      // así «Ya me la tomé» no marca la de hoy. Si el envío falla, deshaz deja intentarlo otra vez en la siguiente vuelta.
+      const manda = (r, otraVez, dia = fecha, deshaz = null) => {
         const varias = /^sus /.test(r.texto);
-        const botones = [{ id: `toma:${r.id}:${fecha}`, titulo: varias ? "Ya me las tomé" : "Ya me la tomé" }, { id: `luego:${r.id}:${fecha}`, titulo: "Más tarde" }];
-        if (abierta) salida.push([tel, { tipo: "botones", texto: `${otraVez ? "Le vuelvo a preguntar. " : ""}Es hora de ${r.texto}. ¿Ya se ${varias ? "las" : "la"} tomó?`, botones }]);
-        else if (cfg.plantilla) salida.push([tel, { tipo: "plantilla", nombre: cfg.plantilla, idioma: cfg.plantillaIdioma, parametros: [r.texto], payloads: botones.map(b => b.id) }]);
+        const botones = [{ id: `toma:${r.id}:${dia}`, titulo: varias ? "Ya me las tomé" : "Ya me la tomé" }, { id: `luego:${r.id}:${dia}`, titulo: "Más tarde" }];
+        if (abierta) salida.push([tel, { tipo: "botones", texto: `${otraVez ? "Le vuelvo a preguntar. " : ""}Es hora de ${r.texto}. ¿Ya se ${varias ? "las" : "la"} tomó?`, botones }, deshaz]);
+        else if (cfg.plantilla) salida.push([tel, { tipo: "plantilla", nombre: cfg.plantilla, idioma: cfg.plantillaIdioma, parametros: [r.texto], payloads: botones.map(b => b.id) }, deshaz]);
         else u.sinVentana = (u.sinVentana || 0) + 1;
       };
       for (const r of u.recordatorios) {
         const m = minutosDe(r.hora);
         if (r.enviado === fecha || r.tomado === fecha || min < m || min - m > 30) continue;
-        r.enviado = fecha; manda(r, false);
+        r.enviado = fecha; manda(r, false, fecha, () => { if (r.enviado === fecha) delete r.enviado; });
       }
       u.pospuestos = (u.pospuestos || []).filter(p => {
         if (Date.parse(p.cuando) > +ahora) return true;
         const r = u.recordatorios.find(x => x.id === p.id);
-        if (r && r.tomado !== p.fecha) manda(r, true);
+        if (r && r.tomado !== p.fecha) manda(r, true, p.fecha);
         return false;
       });
     }
@@ -289,8 +315,16 @@ export function crearServidor(cfg, { db, guarda }, enviar = enviaWA(cfg), extras
   }
 
   // Las notas de voz se escuchan de una en una, después de contestarle a Meta (que espera respuesta rápida).
-  let colaVoz = Promise.resolve();
+  // Con tope: pocas notas esperando por persona y en total, para que nadie trabe la cola de los demás.
+  let colaVoz = Promise.resolve(), enCola = 0;
+  const porTel = new Map(), VOZ_MAX = 30, VOZ_POR_TEL = 3;
   function escucha({ tel, id, cuando }) {
+    if (enCola >= VOZ_MAX || (porTel.get(tel) || 0) >= VOZ_POR_TEL) {
+      enviar(tel, "Tengo varias notas de voz suyas por escuchar. Espere un momento o escríbamelo, por favor.").catch(() => {});
+      return colaVoz;
+    }
+    enCola++; porTel.set(tel, (porTel.get(tel) || 0) + 1);
+    const suelta = () => { enCola--; const n = (porTel.get(tel) || 1) - 1; if (n) porTel.set(tel, n); else porTel.delete(tel); };
     colaVoz = colaVoz.then(async () => {
       let texto = "", fallo = null;
       try { texto = await transcribir(id); } catch (e) { fallo = e; console.error("Nota de voz de", tapa(tel), "sin texto:", e.message); }
@@ -307,10 +341,11 @@ export function crearServidor(cfg, { db, guarda }, enviar = enviaWA(cfg), extras
       }
       await guarda();
       await enviar(tel, respuesta).catch(e => console.error("No se pudo enviar a", tapa(tel), e.message));
-    }).catch(e => console.error("Error con una nota de voz:", e.message));
+    }).catch(e => console.error("Error con una nota de voz:", e.message)).finally(suelta);
     return colaVoz;
   }
 
+  let ultimaPurga = 0;
   function atiende(cuerpo, ahora) {
     const salida = [], audios = [], cuando = ahora.toISOString();
     for (const e of cuerpo?.entry || []) for (const ch of e?.changes || []) for (const m of ch?.value?.messages || []) {
@@ -343,7 +378,8 @@ export function crearServidor(cfg, { db, guarda }, enviar = enviaWA(cfg), extras
       else if (r.registro) u.registros.push({ n: ++u.seq, ...r.registro });
       for (const t of r.textos) salida.push([tel, t]);
     }
-    purga(db, ahora, cfg.meses);
+    // Borrar lo viejo una vez por hora basta; hacerlo en cada mensaje cuesta de más con mucha gente.
+    if (+ahora - ultimaPurga > 3600e3) { purga(db, ahora, cfg.meses); ultimaPurga = +ahora; }
     return { salida, audios };
   }
 
@@ -451,11 +487,19 @@ export function crearServidor(cfg, { db, guarda }, enviar = enviaWA(cfg), extras
       if (!res.headersSent) json(res, e.status || 500, { error: "interno" });
     }
   });
+  // Una vuelta a la vez: si Meta tarda, la siguiente no empieza encima de la anterior.
+  let revisando = false;
   srv.recordatorios = async (ahora = reloj()) => {
-    const salida = revisa(ahora);
-    if (salida.length) await guarda();
-    for (const [to, msg] of salida) await enviar(to, msg).catch(e => console.error("No se pudo enviar un recordatorio a", tapa(to), e.message));
-    return salida;
+    if (revisando) return [];
+    revisando = true;
+    try {
+      const salida = revisa(ahora);
+      if (salida.length) await guarda();
+      let fallos = 0;
+      for (const [to, msg, deshaz] of salida) await enviar(to, msg).catch(e => { fallos++; deshaz?.(); console.error("No se pudo enviar un recordatorio a", tapa(to), e.message); });
+      if (fallos) await guarda().catch(() => {});
+      return salida.map(([to, msg]) => [to, msg]);
+    } finally { revisando = false; }
   };
   srv.escuchando = () => colaVoz;
   // Nadie deja una conexión colgada para acaparar el servidor.
@@ -465,10 +509,28 @@ export function crearServidor(cfg, { db, guarda }, enviar = enviaWA(cfg), extras
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const cfg = config();
+  const restos = await limpiaRestos(cfg.tmp);
+  if (restos) console.warn(`Borré ${restos} carpeta(s) de audio que quedaron de un apagón.`);
   const almacen = await abreAlmacen(cfg.archivo, cfg.clave);
   if (purga(almacen.db, new Date(), cfg.meses)) await almacen.guarda();
   setInterval(() => { if (purga(almacen.db, new Date(), cfg.meses)) almacen.guarda().catch(e => console.error("No se pudo guardar:", e.message)); }, 6 * 3600e3).unref();
   const srv = crearServidor(cfg, almacen);
   setInterval(() => srv.recordatorios().catch(e => console.error("Recordatorios:", e.message)), 30_000).unref();
+  if (cfg.respaldos) {
+    const respalda = () => respaldoDiario(cfg.archivo, cfg.respaldos, cfg.respaldosDias).catch(e => console.error("Respaldo:", e.message));
+    respalda(); setInterval(respalda, 6 * 3600e3).unref();
+  }
+  // Apagado limpio (systemctl stop o restart): deja de recibir, termina la nota de voz en curso y guarda antes de salir.
+  let saliendo = false;
+  const apaga = async senal => {
+    if (saliendo) return; saliendo = true;
+    console.log(`${senal}: guardando y saliendo.`);
+    srv.close();
+    await Promise.race([srv.escuchando(), new Promise(r => setTimeout(r, 20_000))]);
+    await almacen.guarda().catch(e => console.error("No se pudo guardar al salir:", e.message));
+    await limpiaRestos(cfg.tmp).catch(() => {});
+    process.exit(0);
+  };
+  process.on("SIGTERM", () => apaga("SIGTERM")); process.on("SIGINT", () => apaga("SIGINT"));
   srv.listen(cfg.puerto, cfg.host, () => console.log(`Bot de PasoSeguro escuchando en ${cfg.host}:${cfg.puerto}. Notas de voz: ${vozLista(cfg) ? "sí" : "no"}. Plantilla de recordatorio: ${cfg.plantilla || "ninguna"}.`));
 }

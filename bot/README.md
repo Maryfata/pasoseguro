@@ -51,6 +51,9 @@ Otra vez en la máquina (`ssh -i llave.key ubuntu@TU-IP`):
 
 ```
 cd ~/pasoseguro-bot && npm test
+# El bot corre con su propio usuario y su código en /opt, de solo lectura para él (ver despliegue/pasoseguro-bot.service).
+sudo useradd --system --no-create-home --shell /usr/sbin/nologin pasoseguro
+sudo mkdir -p /opt/pasoseguro-bot && sudo cp -r ~/pasoseguro-bot/. /opt/pasoseguro-bot/ && sudo chown -R root:root /opt/pasoseguro-bot
 sudo cp .env.ejemplo /etc/pasoseguro-bot.env && sudo chmod 600 /etc/pasoseguro-bot.env
 sudo nano /etc/pasoseguro-bot.env
 sudo cp despliegue/pasoseguro-bot.service /etc/systemd/system/
@@ -92,19 +95,19 @@ En la máquina:
 
 ```
 sudo apt-get install -y ffmpeg git cmake build-essential
-git clone https://github.com/ggml-org/whisper.cpp ~/whisper.cpp
-cd ~/whisper.cpp
-sh ./models/download-ggml-model.sh base
-cmake -B build
-cmake --build build -j --config Release
+sudo git clone https://github.com/ggml-org/whisper.cpp /opt/whisper.cpp
+cd /opt/whisper.cpp
+sudo sh ./models/download-ggml-model.sh base
+sudo cmake -B build
+sudo cmake --build build -j --config Release
 ffmpeg -loglevel error -i samples/jfk.wav -ar 16000 -ac 1 /tmp/prueba.wav && ./build/bin/whisper-cli -m models/ggml-base.bin -f /tmp/prueba.wav -nt
 ```
 
 La última línea debe escribir lo que dice el audio de ejemplo (en inglés). Luego agrega a `/etc/pasoseguro-bot.env`:
 
 ```
-WHISPER_CLI=/home/ubuntu/whisper.cpp/build/bin/whisper-cli
-WHISPER_MODELO=/home/ubuntu/whisper.cpp/models/ggml-base.bin
+WHISPER_CLI=/opt/whisper.cpp/build/bin/whisper-cli
+WHISPER_MODELO=/opt/whisper.cpp/models/ggml-base.bin
 ```
 
 Reinicia con `sudo systemctl restart pasoseguro-bot`. Al arrancar, el registro (`journalctl -u pasoseguro-bot -n 5`) dice "Notas de voz: sí". Mándale una nota de voz para probar.
@@ -143,7 +146,7 @@ Los botones de la plantilla tienen texto fijo: aunque el recordatorio sea de 2 p
 - [ ] Probaste el permiso de un menor con dos teléfonos, y también BAJA, BORRAR y MIS DATOS.
 - [ ] Mandaste una nota de voz y el bot repitió bien lo que dijiste.
 - [ ] Te llegó un recordatorio con la conversación abierta y otro, con la plantilla, después de un día sin escribirle al bot. Tocaste «Ya me la tomé» y se vio en la app.
-- [ ] Haces una copia de `datos.enc` cada semana y guardas `CLAVE_DATOS` en otro lugar. Sin la clave, nadie puede leer la copia.
+- [ ] El bot guarda solo una copia diaria cifrada en `/var/lib/pasoseguro-bot/respaldos` (las últimas 7). Cada semana bájala fuera del servidor (`sudo scp` a tu compu o a un almacenamiento propio) y guarda `CLAVE_DATOS` en otro lugar. Sin la clave, nadie puede leer la copia. Prueba de vez en cuando que una copia abre.
 
 ## Cuánto cuesta
 
@@ -196,7 +199,8 @@ Sin verificar tu negocio, Meta te deja iniciar conversaciones con 250 personas d
 | `FFMPEG` | Dónde está ffmpeg. Por defecto `ffmpeg`. |
 | `WHISPER_HILOS` | Cuántos núcleos usa whisper. Por defecto 1. |
 | `AUDIO_MAX_SEGUNDOS` | Se escuchan solo los primeros segundos de cada nota. Por defecto 60. |
-| `AUDIO_TMP` | Carpeta temporal del audio. Por defecto `/dev/shm`, que vive en memoria. |
+| `AUDIO_TMP` | Carpeta temporal del audio. Por defecto `/dev/shm`, que vive en memoria (con el servicio de systemd: `/run/pasoseguro-bot`). |
+| `CARPETA_RESPALDOS`, `RESPALDOS_DIAS` | Dónde deja el bot una copia diaria del archivo cifrado y cuántos días guarda. Sin carpeta no hace copias. El servicio usa `/var/lib/pasoseguro-bot/respaldos` y 7 días. |
 | `PLANTILLA_RECORDATORIO`, `PLANTILLA_IDIOMA` | La plantilla aprobada para recordatorios fuera de las 24 horas, y su idioma. Por defecto sin plantilla y `es_MX`. |
 | `ZONA_HORARIA` | La zona de la hora de los recordatorios. Por defecto `America/Mexico_City`. |
 
@@ -220,7 +224,7 @@ Palabras: `AYUDA`, `MIS DATOS`, `BORRAR` (pide confirmar), `BORRAR TODO`, `BAJA`
 - Los tokens de la app se guardan como hash SHA-256.
 - **Límites (rate limiting).** Cada IP puede hacer 120 peticiones por minuto a la API. Pedir códigos para conectar la app: 5 cada 10 minutos por IP, y nunca más de `MAX_CODIGOS` vigentes (si se llena, contesta 503 y «intenta en un minuto»). Firmas falsas, tokens equivocados o verificaciones malas de más bloquean esa IP 15 minutos. Siempre con `429` y `Retry-After`.
 - **Solo HTTPS.** El bot escucha en `127.0.0.1` y Caddy pone el certificado, manda a HTTPS y agrega HSTS por un año. Cada respuesta lleva `nosniff`, `no-referrer`, una política de seguridad que no deja cargar nada y `X-Frame-Options: DENY`. Peticiones lentas o gigantes se cortan: hasta 1 MB para los mensajes de Meta, unos pocos KB para la app y 20 segundos por petición (Caddy, además, no deja pasar nada de más de 2 MB).
-- **Encierro en el servidor.** El servicio de systemd no tiene permisos de administrador, solo escribe en su carpeta y en `/dev/shm`, y no ve el resto de la máquina. Revísalo con `systemd-analyze security pasoseguro-bot`.
+- **Encierro en el servidor.** El bot corre con su propio usuario `pasoseguro` (sin entrada por SSH), su código en `/opt` es de solo lectura para él, no ve `/home` y tiene topes de memoria, procesos y CPU. El servicio de systemd no tiene permisos de administrador, solo escribe en `/var/lib/pasoseguro-bot` y `/run/pasoseguro-bot`, y no ve el resto de la máquina. Revísalo con `systemd-analyze security pasoseguro-bot`.
 - **Secretos.** Viven solo en `/etc/pasoseguro-bot.env` (permiso 600), nunca en GitHub: `.gitignore` deja fuera `.env` y `datos.enc`, y GitHub revisa cada subida y frena las que traen una llave (escaneo de secretos con protección al subir). Si una llave se filtra, cámbiala en Meta y genera otra `CLAVE_DATOS`.
 - Se borran solos: registros de más de `RETENCION_MESES`, pláticas sin permiso de más de 30 días y códigos vencidos.
 - **Notas de voz.** Solo se escuchan de quien ya dio su permiso. El token de Meta solo viaja a direcciones de Meta por HTTPS. El audio se baja con tope (máximo 2 MB, cortando en cuanto pasa), se revisa su huella SHA-256 y que sea OGG de verdad (empieza con `OggS`; no cuentan la extensión ni el tipo que dice traer), y ffmpeg lo abre solo como OGG y sin internet (`-f ogg -protocol_whitelist file`), para que un archivo disfrazado no lo haga leer otras direcciones ni archivos de la máquina. El audio se guarda en memoria (`/dev/shm`) y se borra en cuanto termina, salga bien o mal. Se guarda solo el texto, cifrado como lo demás. Se escuchan de una en una, para no ahogar la máquina.
