@@ -251,3 +251,13 @@ Mensaje base:
 - whisper puede entender mal, sobre todo con ruido. Por eso el bot repite lo que escuchó y por voz no se borra nada.
 - No lee fotos: contesta que por ahora lee texto y notas de voz.
 - Todos los recordatorios usan una sola zona horaria (`ZONA_HORARIA`).
+
+## Piloto 2027: cuestionario T2-DDAS CORE y panel
+
+La app manda aquí las respuestas del cuestionario del piloto (8 preguntas del Behavioral Diabetes Institute), solo de quien entró con uno de los 50 códigos y marcó el permiso. Se guardan cifradas en el mismo `datos.enc`, con el código y sin nombre ni teléfono. El servidor revisa otra vez el tope: una vez por mes, 12 por código, solo en 2027.
+
+- **Encender el panel:** en `/etc/pasoseguro-bot.env` pon `PANEL_CLAVE=` con `openssl rand -base64 33` y reinicia (`sudo systemctl restart pasoseguro-bot`). Sin esa clave, `/panel` no existe.
+- **Entrar:** abre `https://pasoseguro-bot.duckdns.org/panel` y escribe la clave. La clave solo vive en esa pestaña.
+- **Qué puedes hacer:** ver cuántos de los 50 códigos se usaron y cuántos cuestionarios van de 600, ponerle un apodo a cada código, apagar o encender un código (apagado ya no le salen las preguntas), liberar un código que se quedó en un teléfono sin respuestas, y descargar todo en CSV.
+- **Si alguien se sale** desde la app, se borran sus respuestas del servidor y su código queda retirado: no se le da a nadie más, para no pasar de 50 personas.
+- Los códigos en texto no están en este repositorio. La lista privada la tiene PasoSeguro.

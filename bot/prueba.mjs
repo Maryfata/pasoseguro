@@ -591,3 +591,73 @@ test("zero trust: el audio solo se baja de Meta, con tope, y solo se escucha si 
     assert.match(s.enviados.at(-1)[1], /Solo escucho notas de voz grabadas en WhatsApp/);
   } finally { await s.cierra(); }
 });
+
+// ---------- piloto 2027 del cuestionario T2-DDAS CORE y panel de Mary ----------
+import * as piloto from "./piloto.mjs";
+test("piloto: la app entra con su código, manda un resultado por mes y el panel lo ve, lo apaga y lo descarga", async () => {
+  const codigos = Array.from({ length: 50 }, (_, i) => `PS-TEST-${String(i).padStart(4, "0")}`);
+  piloto.huellasDePrueba(codigos.map(piloto.huellaDe));
+  const CLAVE = "clave-del-panel-de-prueba-larga-123";
+  const s = await levanta({ PANEL_CLAVE: CLAVE }, { reloj: () => new Date("2027-03-10T18:00:00Z") });
+  try {
+    const app = { Origin: ORIGEN, "Content-Type": "application/json" };
+    const entra = b => fetch(`${s.base}/api/piloto/entrar`, { method: "POST", headers: app, body: JSON.stringify(b) });
+    // Sin permiso, con un código inventado o desde otro sitio, no entra.
+    assert.equal((await entra({ codigo: codigos[0] })).status, 400);
+    assert.equal((await entra({ codigo: "PS-NADA-0000", permiso: true })).status, 404);
+    assert.equal((await fetch(`${s.base}/api/piloto/entrar`, { method: "POST", headers: { Origin: "https://otro.sitio", "Content-Type": "application/json" }, body: JSON.stringify({ codigo: codigos[0], permiso: true }) })).status, 403);
+    const r = await entra({ codigo: codigos[0].toLowerCase().replace(/-/g, " "), permiso: true, quien: "Alberto <b>", version: "2026-12-06" });
+    assert.equal(r.status, 201);
+    const { token, codigo } = await r.json();
+    assert.equal(codigo, codigos[0]);
+    assert.equal((await entra({ codigo: codigos[0], permiso: true })).status, 409, "un código es de un solo teléfono");
+    const manda = (b, t = token) => fetch(`${s.base}/api/piloto/resultado`, { method: "POST", headers: { ...app, Authorization: `Bearer ${t}` }, body: JSON.stringify(b) });
+    const R = [3, 2, 3, 2, 3, 3, 2, null];
+    assert.equal((await manda({ k: "2027-03-10", r: R }, "0".repeat(64))).status, 401);
+    assert.equal((await manda({ k: "2027-03-10", r: [3, 2, 3, 2, 3, null, null, null] })).status, 400, "con 5 respuestas no");
+    assert.equal((await manda({ k: "2027-03-10", r: [9, 2, 3, 2, 3, 3, 2, 2] })).status, 400);
+    assert.equal((await manda({ k: "2027-02-01", r: R })).status, 400, "solo lo de hoy (o ayer)");
+    assert.equal((await manda({ k: "2027-03-10", r: R })).status, 200);
+    assert.equal((await manda({ k: "2027-03-10", r: [4, 4, 4, 4, 4, 4, 4, 4] })).status, 200, "el mismo día se corrige");
+    assert.equal((await manda({ k: "2027-03-11", r: R })).status, 409, "otra vez el mismo mes no");
+    const est = await (await fetch(`${s.base}/api/piloto/estado`, { headers: { Origin: ORIGEN, Authorization: `Bearer ${token}` } })).json();
+    assert.deepEqual(est, { estado: "activo", resultados: ["2027-03-10"] });
+    // El panel: sin clave no; con clave ve, apaga, descarga.
+    const panel = (ruta, o = {}) => fetch(`${s.base}${ruta}`, { ...o, headers: { Authorization: `Bearer ${CLAVE}`, "Content-Type": "application/json", ...(o.headers || {}) } });
+    const pag = await fetch(`${s.base}/panel`);
+    assert.equal(pag.status, 200);
+    assert.match(pag.headers.get("content-security-policy"), /script-src 'self'/);
+    assert.equal((await fetch(`${s.base}/panel/api/resumen`, { headers: { Authorization: "Bearer mala" } })).status, 401);
+    const res = await (await panel("/panel/api/resumen")).json();
+    assert.equal(res.usados, 1); assert.equal(res.libres, 49); assert.equal(res.aplicaciones, 1); assert.equal(res.tope, 600);
+    assert.deepEqual(res.filas[0].ultimo, { k: "2027-03-10", puntaje: 4, nivel: "alto" });
+    assert.ok(!JSON.stringify(res).includes("tokenHash") && !JSON.stringify(res).includes("Alberto"), "sin tokens ni nombres");
+    assert.equal((await panel("/panel/api/accion", { method: "POST", body: JSON.stringify({ codigo: codigos[0], que: "liberar" }) })).status, 409, "con resultados no se pasa a otra persona");
+    assert.equal((await panel("/panel/api/accion", { method: "POST", body: JSON.stringify({ codigo: codigos[0], que: "alias", alias: "Don Beto =1+1" }) })).status, 200);
+    const csv = await (await panel("/panel/api/csv")).text();
+    assert.match(csv, /^codigo,apodo,fecha,p1/); assert.match(csv, /PS-TEST-0000,"Don Beto =1\+1",2027-03-10,4,4,4,4,4,4,4,4,4\.000,alto/);
+    assert.equal((await panel("/panel/api/accion", { method: "POST", body: JSON.stringify({ codigo: codigos[0], que: "apagar" }) })).status, 200);
+    assert.equal((await manda({ k: "2027-03-10", r: R })).status, 403, "apagado ya no guarda");
+    assert.equal((await entra({ codigo: codigos[1], permiso: true })).status, 201);
+    assert.equal((await panel("/panel/api/accion", { method: "POST", body: JSON.stringify({ codigo: codigos[1], que: "liberar" }) })).status, 200, "sin resultados sí se libera");
+    assert.equal((await entra({ codigo: codigos[1], permiso: true })).status, 201);
+    // Salirse borra sus respuestas y retira el código para siempre.
+    const t3 = (await (await entra({ codigo: codigos[2], permiso: true })).json()).token;
+    assert.equal((await manda({ k: "2027-03-10", r: R }, t3)).status, 200);
+    assert.equal((await fetch(`${s.base}/api/piloto`, { method: "DELETE", headers: { Origin: ORIGEN, Authorization: `Bearer ${t3}` } })).status, 204);
+    assert.equal(s.almacen.db.piloto.codigos[codigos[2]].resultados.length, 0);
+    assert.equal((await entra({ codigo: codigos[2], permiso: true })).status, 403);
+    // Todo queda en el archivo cifrado.
+    const crudo = await fs.readFile(s.cfg.archivo);
+    assert.ok(!crudo.includes(Buffer.from("PS-TEST")));
+  } finally { await s.cierra(); piloto.huellasDePrueba(null); }
+  // Sin PANEL_CLAVE, el panel no existe.
+  const s2 = await levanta();
+  try { assert.equal((await fetch(`${s2.base}/panel`)).status, 404); } finally { await s2.cierra(); }
+});
+test("piloto: el servidor usa las mismas huellas que la app y el tope de 600", async () => {
+  const html = await fs.readFile(new URL("../app/index.html", import.meta.url), "utf8");
+  const enApp = JSON.parse(html.match(/const PILOTO_HUELLAS = Object\.freeze\((\[[^\]]*\])\)/)[1]);
+  assert.deepEqual(enApp, [...piloto.PILOTO_HUELLAS]);
+  assert.equal(piloto.PILOTO.participantes * piloto.PILOTO.max, 600);
+});

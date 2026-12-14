@@ -7,7 +7,7 @@
 <meta name="description" content="Tu glucosa, tus pastillas, tus pies, tus citas y tu familia en uno o dos toques. Se instala en tu teléfono y abre sin internet.">
 <meta name="referrer" content="no-referrer">
 <!-- Política de seguridad: solo corren los scripts de esta página. Si cambias el código de un script de esta página, corre «node herramientas/csp.mjs» para actualizar los sha256. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-uEA5eIMrJjgXSD0jHnzCiLc9jVp5D3EBLb5QKECZuh4=' 'sha256-PKNtcLgyDimvQmbGbrEl9IVq70dJuBFbOuckCeDcOpk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-uEA5eIMrJjgXSD0jHnzCiLc9jVp5D3EBLb5QKECZuh4=' 'sha256-f1sZpQRX6iqRSH1Vf1V7Px+WFyRv7fYv/0o8DB/FAYQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22 width=%22256%22 height=%22256%22%3E%3Ctitle%3EPasoSeguro%3C/title%3E%3Cg transform=%22translate%28-26.24 -27.75%29 scale%281.205%29%22%3E%3Cpath fill=%22%232B2F8F%22 fill-rule=%22evenodd%22 d=%22M164 23 C188 23 205 49 205 79 C205 111 200.67 133.51 195 165 C192.34 179.76 184.5 193 172 193 C161 193 152 179 152 163 C152 149 157 137 157 123 C157 103 139 91 139 71 C139 45 149 23 164 23Z M145 69 A17 17 0 1 0 179 69 A17 17 0 1 0 145 69Z%22/%3E%3Cpath fill=%22%232B2F8F%22 d=%22M92 57 C68 57 51 83 51 113 C51 145 55.33 167.51 61 199 C63.66 213.76 71.5 227 84 227 C95 227 104 213 104 197 C104 183 99 171 99 157 C99 137 117 125 117 105 C117 79 107 57 92 57Z%22/%3E%3Cpath fill=%22%23F26B2A%22 d=%22M145 69 A17 17 0 1 1 179 69 A17 17 0 1 1 145 69Z%22/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
 <meta name="theme-color" content="#F1EFE8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13152A" media="(prefers-color-scheme: dark)">
@@ -3015,10 +3015,14 @@ const enPilotoDdas = hoy => esDia(hoy) && hoy >= DDAS.ini && hoy <= DDAS.fin;
 // Los meses en que ya contestaste («2027-01»), sin repetir y en orden.
 const mesesDdas = m => [...new Set((Array.isArray(m) ? m : []).filter(x => typeof x === "string" && /^\d{4}-\d{2}$/.test(x)))].sort();
 const esPiloto = p => !!p && typeof p === "object" && typeof p.cod === "string" && /^PS-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(p.cod);
+// Mary puede apagar un código desde su panel; quien se sale del piloto queda «retirado». En los dos casos ya no se contesta.
+const pilotoActivo = p => esPiloto(p) && p.estado !== "apagado" && p.estado !== "retirado";
+// Lo contestado que todavía no llega al servidor de PasoSeguro (solo con el permiso del piloto).
+const porMandarDdas = (lista, piloto) => !pilotoActivo(piloto) || piloto.permiso !== true ? [] : (Array.isArray(lista) ? lista : []).filter(x => x && esDia(x.k) && x.k >= DDAS.ini && x.k <= DDAS.fin && !(piloto.enviados || []).includes(`${x.k}:${x.r.join("")}`));
 // Si hoy se puede contestar: con código del piloto, en 2027, sin haberlo contestado este mes y con menos de 12 en el año.
 function puedeDdas(piloto, meses, hoy) {
   const m = mesesDdas(meses);
-  return esPiloto(piloto) && enPilotoDdas(hoy) && !m.includes(mesDe(hoy)) && m.length < DDAS.max;
+  return pilotoActivo(piloto) && enPilotoDdas(hoy) && !m.includes(mesDe(hoy)) && m.length < DDAS.max;
 }
 // Si toca ofrecértelo hoy. «Ahora no» lo deja para 3 días después (si quedó a más de 3 días, no cuenta).
 function tocaDdas(piloto, meses, hoy, despues) {
@@ -4297,7 +4301,7 @@ function enlazaDdas(c) {
     }
     const antes = instantanea();
     S.ddas = limpiaDdas([...(S.ddas || []).filter(x => x.k !== KT), { k: KT, r }]);
-    S.ddasMeses = mesesDdas([...(S.ddasMeses || []), mesDe(KT)]); S.ddasDespues = null; pintarTodo();
+    S.ddasMeses = mesesDdas([...(S.ddasMeses || []), mesDe(KT)]); S.ddasDespues = null; pintarTodo(); sincronizaPiloto();
     $("hoja-t").textContent = nivelDdas(puntajeDdas(r)) === "bajo" ? "Gracias por contestar" : "Gracias por contarnos";
     c.innerHTML = resultadoDdas(r);
     notifica({ titulo: "Lo anotamos", texto: "Guardamos tus respuestas de este mes.", deshacer: antes });
@@ -4308,7 +4312,7 @@ function enlazaDdas(c) {
 }
 // En Patrones, dentro de «Ánimo y energía». Quien no es del piloto no ve nada.
 function ddasPatron() {
-  if (S.modo !== "real" || !esPiloto(S.piloto)) return "";
+  if (S.modo !== "real" || !pilotoActivo(S.piloto)) return "";
   const u = ultimaDdas(S.ddas, KT);
   if (KT < DDAS.ini) return `<p>Como parte del piloto, desde el ${diaLargo(DDAS.ini)} de 2027 puedes contestar una vez al mes 8 preguntas sobre cuánto te pesa la diabetes.</p>`;
   if (!u) return enPilotoDdas(KT) ? `<p>Como parte del piloto, una vez al mes puedes contestar 8 preguntas sobre cuánto te pesa la diabetes.</p>` : "";
@@ -4316,7 +4320,7 @@ function ddasPatron() {
   return `<p>${u.k === KT ? "Hoy" : `El ${diaLargo(u.k)}`} contestaste las 8 preguntas del piloto: ${p.toFixed(1)} de 5, ${NIVEL_DDAS[nivelDdas(p)]}.${nivelDdas(p) === "bajo" ? "" : " Platícalo con tu médico."} ${puedeDdas(S.piloto, S.ddasMeses, KT) ? "Ya toca contestarlas otra vez." : u.k === KT ? "" : cuandoDdas()}</p>`;
 }
 function ddasBoton(id) {
-  if (S.modo !== "real" || !esPiloto(S.piloto) || !enPilotoDdas(KT)) return "";
+  if (S.modo !== "real" || !pilotoActivo(S.piloto) || !enPilotoDdas(KT)) return "";
   const hoy = (S.ddas || []).some(x => x.k === KT);
   return hoy || puedeDdas(S.piloto, S.ddasMeses, KT) ? `<button class="btn" type="button" data-abrir="ddas" id="${id}">${hoy ? "Cambiar mis 8 respuestas" : "Contestar las 8 preguntas"}</button>` : "";
 }
@@ -4326,20 +4330,78 @@ function pintarPiloto() {
   if (S.modo !== "real") { caja.innerHTML = `<p class="nota-calma">En la demostración no se muestra: es solo para las personas del piloto, con sus datos.</p>`; return; }
   if (!esPiloto(S.piloto)) {
     caja.innerHTML = `<form id="f-piloto" novalidate><label class="campo">Si eres parte del piloto, escribe tu código<input type="text" id="piloto-cod" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PS-XXXX-XXXX" maxlength="14"></label>
+     <label class="casilla"><input type="checkbox" id="piloto-si"><span>${PILOTO_PERMISO}</span></label>
      <p class="small" id="piloto-err" aria-live="polite"></p><div class="btns"><button class="btn main" type="submit">Entrar al piloto</button></div></form>`;
     return;
   }
-  const n = mesesDdas(S.ddasMeses).length;
-  caja.innerHTML = `<p>Estás en el piloto con el código <b>${esc(S.piloto.cod)}</b>. Llevas ${n} de ${DDAS.max} cuestionarios.</p>${KT < DDAS.ini ? `<p class="small">Empiezan el ${diaLargo(DDAS.ini)} de 2027.</p>` : KT > DDAS.fin ? `<p class="small">El piloto terminó el ${diaLargo(DDAS.fin)} de 2027.</p>` : ""}<div class="btns">${ddasBoton("apr-ddas-b")}</div>`;
+  const n = mesesDdas(S.ddasMeses).length, pend = porMandarDdas(S.ddas, S.piloto).length;
+  if (!pilotoActivo(S.piloto)) { caja.innerHTML = `<p>Tu código <b>${esc(S.piloto.cod)}</b> ${S.piloto.estado === "retirado" ? "ya no está en el piloto" : "está en pausa"}. Si crees que es un error, escríbenos.</p>`; return; }
+  caja.innerHTML = `<p>Estás en el piloto con el código <b>${esc(S.piloto.cod)}</b>. Llevas ${n} de ${DDAS.max} cuestionarios.${pend ? ` ${pend === 1 ? "Uno todavía no llega" : `${pend} todavía no llegan`} a PasoSeguro: se manda solo cuando haya internet.` : ""}</p>${S.piloto.ocupado ? `<p class="nota-calma">Ese código ya está en otro teléfono. Pídele a quien te invitó que lo libere o que te dé otro.</p>` : ""}${KT < DDAS.ini ? `<p class="small">Empiezan el ${diaLargo(DDAS.ini)} de 2027.</p>` : KT > DDAS.fin ? `<p class="small">El piloto terminó el ${diaLargo(DDAS.fin)} de 2027.</p>` : ""}<div class="btns">${ddasBoton("apr-ddas-b")}<button class="btn lite" type="button" id="piloto-salir">Salirme del piloto</button></div>`;
 }
+const PILOTO_PERMISO = "Acepto participar en el piloto 2027 y que mis respuestas de este cuestionario se manden cifradas a PasoSeguro, solo con mi código y sin mi nombre. Me puedo salir cuando quiera y entonces se borran.";
 $("piloto-caja").addEventListener("submit", async e => {
   if (e.target.id !== "f-piloto") return;
   e.preventDefault();
   const err = $("piloto-err"), cod = await codigoPiloto($("piloto-cod").value).catch(() => null);
   if (!cod) { err.textContent = "Ese código no es del piloto. Revísalo con quien te invitó."; $("piloto-cod").focus(); return; }
-  S.piloto = { cod, k: KT }; document.activeElement?.blur(); pintarTodo();
+  if (!$("piloto-si").checked) { err.textContent = "Para entrar al piloto, marca la casilla del permiso."; $("piloto-si").focus(); return; }
+  // Con servidor, el código se aparta para este teléfono; sin internet, se aparta en cuanto haya.
+  const r = await entraPiloto(cod);
+  if (r === "ocupado") { err.textContent = "Ese código ya está en otro teléfono. Pídele a quien te invitó que lo libere o que te dé otro."; return; }
+  if (r === "apagado") { err.textContent = "Ese código ya no está activo. Pregúntale a quien te invitó."; return; }
+  registra("Participar en el piloto 2027 y mandar mis respuestas del cuestionario", true, firmante());
+  S.piloto = { cod, k: KT, permiso: true, enviados: [], ...(r?.token ? { token: r.token } : {}) }; document.activeElement?.blur(); pintarTodo();
   aviso("Ya estás en el piloto. Una vez al mes te ofrecemos las 8 preguntas.");
 });
+$("piloto-caja").addEventListener("click", e => {
+  if (e.target.id !== "piloto-salir") return;
+  confirmar("¿Salirte del piloto?", "Ya no te haremos las 8 preguntas y borramos de PasoSeguro las respuestas que mandaste. Lo de tu teléfono se queda. Tu código no se le da a nadie más.", "Sí, salirme").then(ok => {
+    if (!ok) return;
+    const t = S.piloto?.token;
+    if (t && BOT.servidor) fetch(`${BOT.servidor}/api/piloto`, { method: "DELETE", headers: { Authorization: `Bearer ${t}` } }).catch(() => aviso("No pudimos avisarle al servidor. Escríbenos para borrar tus respuestas."));
+    registra("Participar en el piloto 2027 y mandar mis respuestas del cuestionario", false, firmante());
+    S.piloto = { cod: S.piloto.cod, k: S.piloto.k, estado: "retirado" }; S.ddasDespues = null; pintarTodo();
+    aviso("Listo, saliste del piloto.");
+  });
+});
+// ---------- piloto con el servidor de PasoSeguro ----------
+// Sin servidor configurado (config-ps vacío) todo se queda en el teléfono y se manda cuando lo haya.
+async function entraPiloto(cod) {
+  if (!BOT.servidor || S.modo !== "real") return null;
+  try {
+    const r = await fetch(`${BOT.servidor}/api/piloto/entrar`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ codigo: cod, permiso: true, quien: firmante(), version: VERSION_LEGAL }) });
+    if (r.status === 409) return "ocupado";
+    if (r.status === 403) return "apagado";
+    return r.ok ? await r.json() : null;
+  } catch { return null; }
+}
+let mandandoPiloto = false;
+async function sincronizaPiloto() {
+  const p = S.piloto;
+  if (!BOT.servidor || S.modo !== "real" || !pilotoActivo(p) || p.permiso !== true || mandandoPiloto || !navigator.onLine) return;
+  mandandoPiloto = true;
+  try {
+    if (!p.token) {
+      const r = await entraPiloto(p.cod);
+      if (r === "ocupado") { p.ocupado = true; pintarTodo(); return; }
+      if (r === "apagado") { p.estado = "apagado"; pintarTodo(); return; }
+      if (!r?.token) return;
+      p.token = r.token; delete p.ocupado;
+    }
+    const auth = { Authorization: `Bearer ${p.token}` };
+    const est = await fetch(`${BOT.servidor}/api/piloto/estado`, { headers: auth });
+    if (est.status === 401) { delete p.token; return; }
+    if (est.ok) { const e = await est.json(); if (e.estado !== "activo") { p.estado = e.estado; pintarTodo(); return; } }
+    for (const x of porMandarDdas(S.ddas, p)) {
+      const r = await fetch(`${BOT.servidor}/api/piloto/resultado`, { method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify({ k: x.k, r: x.r }) });
+      // 200: llegó. 400 o 409: el servidor no lo acepta (fecha vieja o mes repetido); no se reintenta para siempre.
+      if (r.ok || r.status === 400 || r.status === 409) (p.enviados ||= []).push(`${x.k}:${x.r.join("")}`);
+    }
+    pintarTodo();
+  } catch {} finally { mandandoPiloto = false; }
+}
+setInterval(sincronizaPiloto, 60000); setTimeout(sincronizaPiloto, 2000);
+window.addEventListener("online", sincronizaPiloto);
 // ---------- tu plato: el método del plato con comida de aquí (hoja, dibujo, Patrones, consejo y resumen) ----------
 const PARTE_T = Object.freeze({ verduras: "La mitad, verduras", proteina: "Un cuarto, proteína", carbos: "Un cuarto, tortilla o frijoles", agua: "Agua para tomar" });
 const PARTE_D = Object.freeze({ verduras: "Nopales, calabacita, chayote, ejotes, jitomate o ensalada", proteina: "Pollo, pescado, huevo, queso fresco o carne sin grasa", carbos: "O arroz, papa o elote, sin pasar de un cuarto", agua: "O té o café sin azúcar" });
@@ -4609,6 +4671,7 @@ $("pv-mkt-b").addEventListener("click", () => {
 $("pv-borrar").addEventListener("click", () => {
   confirmar("¿Borrar tu cuenta y todos tus datos?", "Borramos de este teléfono tus registros, tus fotos y tus permisos. No se puede deshacer. Si quieres guardarlos, primero descárgalos.", "Sí, borrar todo").then(ok => {
     if (!ok) return;
+    if (S.piloto?.token && BOT.servidor) fetch(`${BOT.servidor}/api/piloto`, { method: "DELETE", headers: { Authorization: `Bearer ${S.piloto.token}` } }).catch(() => {});
     if (S.whats?.token && BOT.servidor) fetch(`${BOT.servidor}/api/cuenta`, { method: "DELETE", headers: { Authorization: `Bearer ${S.whats.token}` } }).catch(() => aviso("No pudimos borrar lo de WhatsApp. Escribe BORRAR TODO al bot."));
     borrarLS(CLAVE, CLAVE + ":respaldo", CLAVE_ELECCION); S = muestra(); ultimoGuardado = ""; chat.length = 0;
     ordenaTarjetas(); pintarTodo(); pintarPlan(); pintarCampana(); location.hash = "#hoy";
@@ -5162,7 +5225,9 @@ function normaliza() {
   S.phq = limpiaPhq(S.phq); S.phqDespues = esDia(S.phqDespues) ? S.phqDespues : null;
   // El cuestionario del piloto: respuestas por día, los meses usados (no se borran: son el tope) y tu código del piloto.
   S.ddas = limpiaDdas(S.ddas); S.ddasMeses = mesesDdas(S.ddasMeses); S.ddasDespues = esDia(S.ddasDespues) ? S.ddasDespues : null;
-  S.piloto = esPiloto(S.piloto) ? { cod: S.piloto.cod, k: esDia(S.piloto.k) ? S.piloto.k : KT } : null;
+  S.piloto = esPiloto(S.piloto) ? { cod: S.piloto.cod, k: esDia(S.piloto.k) ? S.piloto.k : KT, ...(S.piloto.permiso === true ? { permiso: true } : {}),
+    ...(/^[a-f0-9]{64}$/.test(String(S.piloto.token)) ? { token: S.piloto.token } : {}), ...(["apagado", "retirado"].includes(S.piloto.estado) ? { estado: S.piloto.estado } : {}),
+    ...(S.piloto.ocupado === true ? { ocupado: true } : {}), enviados: (Array.isArray(S.piloto.enviados) ? S.piloto.enviados : []).filter(x => typeof x === "string" && /^\d{4}-\d{2}-\d{2}:[1-5]{6,8}$/.test(x)).slice(-24) } : null;
   // Tu plato: por día, solo las partes de la lista y sin repetir.
   S.plato = limpiaPlato(S.plato);
   if (esObj(S.plan) && typeof S.plan.enf !== "string") S.plan.enf = "";

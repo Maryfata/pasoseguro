@@ -6,6 +6,8 @@ import fs from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { conversa, purga, limpia, interpreta, respuestaWA, textoPermiso, avisoTutor, en48, AYUDA, VERSION_AVISO } from "./nucleo.mjs";
 import { bajaAudio, transcribe, vozLista } from "./voz.mjs";
+import * as piloto from "./piloto.mjs";
+import { readFileSync } from "node:fs";
 
 export function config(e = process.env) {
   const c = {
@@ -26,6 +28,8 @@ export function config(e = process.env) {
     whisper: e.WHISPER_CLI || "", modelo: e.WHISPER_MODELO || "", ffmpeg: e.FFMPEG || "ffmpeg", hilos: +e.WHISPER_HILOS || 1,
     audioMaxSeg: +e.AUDIO_MAX_SEGUNDOS || 60, audioMaxBytes: 2_000_000, tmp: e.AUDIO_TMP || "",
     // Recordatorios: fuera de las 24 horas Meta solo deja mandar una plantilla aprobada (ver README).
+    // Panel del piloto 2027 (/panel). Sin PANEL_CLAVE (o con menos de 24 caracteres) el panel está apagado.
+    panelClave: (e.PANEL_CLAVE || "").length >= 24 ? e.PANEL_CLAVE : "",
     plantilla: e.PLANTILLA_RECORDATORIO || "", plantillaIdioma: e.PLANTILLA_IDIOMA || "es_MX", zona: e.ZONA_HORARIA || "America/Mexico_City",
   };
   const faltan = ["token", "telId", "secreto", "verifica"].filter(k => !c[k]);
@@ -132,6 +136,10 @@ export function horaLocal(fecha, zona) {
 const minutosDe = hhmm => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };
 const VENTANA = 23.5 * 3600e3; // Meta deja contestar libre 24 horas después del último mensaje de la persona; dejamos margen
 const TOMA = "Recordatorios de pastillas por WhatsApp";
+
+// El panel del piloto: una página y su script, servidos por el bot con una política de seguridad estricta.
+const PANEL = { html: readFileSync(new URL("./panel/index.html", import.meta.url)), js: readFileSync(new URL("./panel/panel.js", import.meta.url)) };
+const PANEL_CSP = "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
 const leeCuerpo = (req, max) => new Promise((ok, mal) => {
   const partes = []; let n = 0;
@@ -376,6 +384,51 @@ export function crearServidor(cfg, { db, guarda }, enviar = enviaWA(cfg), extras
         return;
       }
       const h = cors(req);
+      // ---------- piloto 2027: la app entra con su código y manda sus resultados (sin WhatsApp) ----------
+      if (url.pathname.startsWith("/api/piloto")) {
+        if (!h["Access-Control-Allow-Origin"]) return json(res, 403, { error: "origen" });
+        const ahora = reloj();
+        if (url.pathname === "/api/piloto/entrar" && req.method === "POST") {
+          if (!lim.permite(`piloto:${ip}`, 10, 10 * 60e3)) return demasiadas(res, `piloto:${ip}`, h);
+          let b; try { b = JSON.parse(await leeCuerpo(req, 2048)); } catch { return json(res, 400, { error: "json" }, h); }
+          const r = piloto.entra(db, b || {}, ahora);
+          if (r.malo) marcaMal(ip, "código del piloto equivocado", 10);
+          if (r.error) return json(res, r.status, { error: r.error }, h);
+          await guarda(); evento("entró al piloto", r.codigo);
+          return json(res, 201, r, h);
+        }
+        const p = piloto.delToken(db, (req.headers.authorization || "").replace(/^Bearer\s+/i, ""));
+        if (!p) { marcaMal(ip, "token del piloto equivocado", 20); return json(res, 401, { error: "token" }, h); }
+        if (url.pathname === "/api/piloto/estado" && req.method === "GET") return json(res, 200, { estado: p.x.estado, resultados: (p.x.resultados || []).map(e => e.k) }, h);
+        if (url.pathname === "/api/piloto/resultado" && req.method === "POST") {
+          let b; try { b = JSON.parse(await leeCuerpo(req, 2048)); } catch { return json(res, 400, { error: "json" }, h); }
+          const r = piloto.resultado(p.x, b || {}, horaLocal(ahora, cfg.zona).fecha);
+          if (r.error) return json(res, r.status, { error: r.error }, h);
+          await guarda();
+          return json(res, 200, r, h);
+        }
+        if (url.pathname === "/api/piloto" && req.method === "DELETE") { piloto.retira(db, p.cod, ahora); await guarda(); return json(res, 204, undefined, h); }
+        return json(res, 404, { error: "no existe" }, h);
+      }
+      // ---------- panel de Mary ----------
+      if (url.pathname === "/panel" || url.pathname === "/panel.js" || url.pathname.startsWith("/panel/")) {
+        if (!cfg.panelClave) return json(res, 404, { error: "no existe" });
+        const sinCache = { "Cache-Control": "no-store", ...SEGURIDAD, "Content-Security-Policy": PANEL_CSP, "Cross-Origin-Opener-Policy": "same-origin" };
+        if (url.pathname === "/panel" && req.method === "GET") { res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", ...sinCache }); return res.end(PANEL.html); }
+        if (url.pathname === "/panel.js" && req.method === "GET") { res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", ...sinCache }); return res.end(PANEL.js); }
+        if (!lim.permite(`panel:${ip}`, 60, 60e3)) return demasiadas(res, `panel:${ip}`);
+        if (!igual((req.headers.authorization || "").replace(/^Bearer\s+/i, ""), cfg.panelClave)) { marcaMal(ip, "clave del panel equivocada", 5); return json(res, 401, { error: "clave" }); }
+        if (url.pathname === "/panel/api/resumen" && req.method === "GET") return json(res, 200, piloto.resumen(db));
+        if (url.pathname === "/panel/api/csv" && req.method === "GET") { res.writeHead(200, { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": "attachment; filename=piloto-ddas.csv", ...sinCache }); return res.end(piloto.csv(db)); }
+        if (url.pathname === "/panel/api/accion" && req.method === "POST") {
+          let b; try { b = JSON.parse(await leeCuerpo(req, 1024)); } catch { return json(res, 400, { error: "json" }); }
+          const r = piloto.accion(db, b || {});
+          if (r.error) return json(res, r.status, { error: r.error });
+          await guarda(); evento(`panel: ${String(b.que).slice(0, 10)}`, piloto.codigoPiloto(b.codigo));
+          return json(res, 200, r);
+        }
+        return json(res, 404, { error: "no existe" });
+      }
       if (url.pathname === "/api/vincular" && req.method === "POST") {
         if (!h["Access-Control-Allow-Origin"]) return json(res, 403, { error: "origen" });
         let b;

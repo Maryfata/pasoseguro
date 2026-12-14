@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex, nofollow">
+<title>Panel del piloto · PasoSeguro</title>
+<style>
+:root{color-scheme:light dark;--fondo:#F7F5F0;--tinta:#16182E;--suave:#E9EAF2;--borde:#C7C9DA;--azul:#2B2F8F;--rojo:#B3261E;--verde:#1F7F4C}
+@media (prefers-color-scheme:dark){:root{--fondo:#14162A;--tinta:#F2F0EA;--suave:#23264A;--borde:#3A3E6B;--azul:#8B8CDB;--rojo:#FF8A80;--verde:#7CD6A2}}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:16px/1.45 system-ui,sans-serif}main{max-width:980px;margin:0 auto;padding:24px 16px}
+h1{font-size:26px;margin:0 0 4px}p.sub{margin:0 0 20px;opacity:.8}.cifras{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 20px}.cifras div{background:var(--suave);border-radius:14px;padding:12px 16px;min-width:130px}.cifras b{display:block;font-size:26px}
+label{display:block;font-weight:600;margin:0 0 6px}input{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--borde);background:transparent;color:inherit;min-width:0}
+button{font:inherit;padding:9px 14px;border-radius:10px;border:0;background:var(--suave);color:inherit;cursor:pointer;min-height:40px}button.main{background:var(--azul);color:#fff}@media (prefers-color-scheme:dark){button.main{color:#14162A}}
+button:focus-visible,input:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--borde);vertical-align:middle}th{font-size:13px;text-transform:uppercase;letter-spacing:.04em;opacity:.75}
+.fila{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:0 0 18px}.estado-activo{color:var(--verde)}.estado-apagado,.estado-retirado{color:var(--rojo)}.acc{display:flex;gap:6px;flex-wrap:wrap}.vacio{opacity:.7}#msj{min-height:1.4em}
+.tabla{overflow-x:auto}
+</style></head>
+<body><main>
+<h1>Panel del piloto 2027</h1><p class="sub">Cuestionario T2-DDAS CORE (© Behavioral Diabetes Institute). Solo códigos y apodos: aquí no hay nombres ni teléfonos.</p>
+<form id="f-entrar" class="fila"><div><label for="clave">Clave del panel</label><input id="clave" type="password" autocomplete="current-password" required></div><button class="main" type="submit">Entrar</button></form>
+<section id="panel" hidden>
+ <div class="cifras" id="cifras"></div>
+ <form id="f-codigo" class="fila"><div><label for="cod">Apagar o encender un código</label><input id="cod" placeholder="PS-XXXX-XXXX" autocomplete="off" spellcheck="false"></div><button type="submit" data-que="apagar">Apagar</button><button type="button" id="b-encender">Encender</button></form>
+ <p id="msj" role="status" aria-live="polite"></p>
+ <div class="tabla"><table><thead><tr><th scope="col">Código</th><th scope="col">Apodo</th><th scope="col">Estado</th><th scope="col">Entró</th><th scope="col">Cuestionarios</th><th scope="col">Último</th><th scope="col">Acciones</th></tr></thead><tbody id="filas"></tbody></table></div>
+ <p><button type="button" id="b-csv">Descargar resultados (CSV)</button> <button type="button" id="b-salir">Salir</button></p>
+</section>
+</main><script src="/panel.js"></script></body></html>

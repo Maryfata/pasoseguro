@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 import { nucleo, azar } from "./nucleo.mjs";
 
 const N = nucleo("pies", "enfermedad", "ddas");
-const { DDAS, DDAS_INSTR, DDAS_PREG, RESP_DDAS, DDAS_CREDITO, NIVEL_DDAS, puntajeDdas, nivelDdas, puedeDdas, tocaDdas, proximaDdas, ultimaDdas, limpiaDdas, mesesDdas, esPiloto, codigoPiloto, normalizaCodigo, PILOTO_HUELLAS, diaAntes } = N;
+const { pilotoActivo, porMandarDdas, DDAS, DDAS_INSTR, DDAS_PREG, RESP_DDAS, DDAS_CREDITO, NIVEL_DDAS, puntajeDdas, nivelDdas, puedeDdas, tocaDdas, proximaDdas, ultimaDdas, limpiaDdas, mesesDdas, esPiloto, codigoPiloto, normalizaCodigo, PILOTO_HUELLAS, diaAntes } = N;
 const html = readFileSync(new URL("../../app/index.html", import.meta.url), "utf8");
 const entre = (a, b) => { const i = html.indexOf(a); return i < 0 ? "" : html.slice(i, html.indexOf(b, i)); };
 const aprender = entre('<details class="card" id="apr-ddas">', "</details>");
@@ -142,5 +142,29 @@ test("los textos dan crédito al instituto, dicen que no es un diagnóstico y no
     assert.doesNotMatch(t, /tienes depresión|estás deprimid|\b(cansad|preocupad|enferm|deprimid|agotad|diabétic)[oa]s?\b|\bcura\b|garantiza/i, nombre);
     assert.doesNotMatch(t.replace("${DDAS_INSTR}", ""), /\busted\b/i, nombre);
   }
-  assert.match(pantalla, /if \(S\.modo !== "real" \|\| !esPiloto\(S\.piloto\)\) return "";/, "la demostración y quien no es del piloto no lo ven");
+  assert.match(pantalla, /if \(S\.modo !== "real" \|\| !pilotoActivo\(S\.piloto\)\) return "";/, "la demostración y quien no es del piloto no lo ven");
+});
+
+test("un código apagado desde el panel o de alguien que se salió ya no deja contestar", () => {
+  assert.equal(puedeDdas({ ...P, estado: "apagado" }, [], "2027-03-10"), false);
+  assert.equal(puedeDdas({ ...P, estado: "retirado" }, [], "2027-03-10"), false);
+  assert.equal(pilotoActivo({ ...P, estado: "cualquiera" }), true);
+});
+
+test("solo se manda lo de 2027, con el permiso del piloto, una vez cada respuesta (y otra si se corrige)", () => {
+  const ok = [2, 2, 2, 2, 2, 2, 2, null];
+  const lista = [{ k: "2026-12-20", r: ok }, { k: "2027-01-05", r: ok }, { k: "2027-02-03", r: [3, 3, 3, 3, 3, 3, 3, 3] }];
+  assert.deepEqual(porMandarDdas(lista, P), [], "sin el permiso, nada");
+  const conP = { ...P, permiso: true, enviados: ["2027-01-05:2222222"] };
+  assert.deepEqual(porMandarDdas(lista, conP).map(x => x.k), ["2027-02-03"]);
+  assert.deepEqual(porMandarDdas([{ k: "2027-01-05", r: [4, 4, 4, 4, 4, 4, 4, 4] }], conP).map(x => x.k), ["2027-01-05"], "si lo corrige el mismo día, se manda otra vez");
+  assert.deepEqual(porMandarDdas(lista, { ...conP, estado: "apagado" }), []);
+});
+
+test("el permiso del piloto es aparte, sin marcar, y se puede salir", () => {
+  assert.match(pantalla, /<label class="casilla"><input type="checkbox" id="piloto-si">/);
+  assert.doesNotMatch(pantalla, /id="piloto-si" checked/);
+  assert.match(pantalla, /sin mi nombre/);
+  assert.match(pantalla, /Salirme del piloto/);
+  assert.match(pantalla, /registra\("Participar en el piloto 2027 y mandar mis respuestas del cuestionario", false/);
 });
