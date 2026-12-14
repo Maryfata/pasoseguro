@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { nucleo, azar } from "./nucleo.mjs";
 
-const { REGLA, comparaPies, tibioEn, guiaPies, diaAntes, diasEntre, previaDe } = nucleo("pies");
+const { REGLA, comparaPies, tibioEn, guiaPies, diaAntes, diasEntre, previaDe, difPar, fTemp } = nucleo("pies");
 
 // Un día de lecturas: 31 °C en todos los puntos de los dos pies, y en los puntos que digas, el derecho más tibio.
 function dia(tibios = {}, { izquierdo = false } = {}) {
@@ -51,12 +51,41 @@ test("más de 6 °C de diferencia pide repetir la medición", () => {
   assert.deepEqual(comparaPies([36.9, 31, 31, 31, 31, 31], Array(6).fill(31)).repetir, []);
 });
 
-test("hueco 3 (pendiente del líder clínico): la diferencia se redondea antes de comparar", () => {
-  // Documenta lo que hace hoy la app: 2.24 °C se lee 2.2 y no avisa; 2.26 °C se lee 2.3 y avisa.
-  assert.equal(comparaPies([33.24, 31, 31, 31, 31, 31], Array(6).fill(31)).max, 2.2);
-  assert.equal(comparaPies([33.26, 31, 31, 31, 31, 31], Array(6).fill(31)).max, 2.3);
+test("hueco 3 (decidido en dic 2026): la diferencia no se redondea antes de comparar, así 2.24 °C sí avisa", () => {
+  // Antes 2.24 °C se leía 2.2 y no avisaba. Ahora se compara la diferencia completa.
+  const c = comparaPies([33.24, 31, 31, 31, 31, 31], Array(6).fill(31));
+  assert.equal(c.max, 2.24);
+  assert.equal(nivel({ max: c.max, punto: c.kmax, lado: c.lado, d: [33.24, 31, 31, 31, 31, 31], i: Array(6).fill(31) }), "mide");
+  assert.equal(comparaPies([33.21, 31, 31, 31, 31, 31], Array(6).fill(31)).max, 2.21);
+  // Exactamente 2.2 no pasa de 2.2, aunque la computadora reste con error (33.2 − 31 da 2.200000000000003).
+  assert.equal(33.2 - 31 > 2.2, true, "sin limpiar, la resta de la computadora pasaría de 2.2");
+  assert.equal(difPar(33.2, 31), 2.2);
   assert.equal(nivel(dia({ 0: 2.2 })), "parejo");
   assert.equal(nivel(dia({ 0: 2.3 })), "mide");
+  // Lo mismo con los otros cortes: 4.04 °C ya pasa de 4 y 6.01 ya pasa de 6.
+  assert.equal(nivel({ ...dia(), max: 4.04, punto: 0, lado: "derecho", d: [35.04, 31, 31, 31, 31, 31] }), "hoy");
+  assert.deepEqual(comparaPies([37.01, 31, 31, 31, 31, 31], Array(6).fill(31)).repetir, [0]);
+  assert.deepEqual(comparaPies([37, 31, 31, 31, 31, 31], Array(6).fill(31)).repetir, []);
+});
+
+test("las diferencias se muestran con sus decimales: un punto que pasó de 2.2 nunca se ve como «2.2»", () => {
+  assert.equal(fTemp(2.24), "2.24");
+  assert.equal(fTemp(2.2), "2.2");
+  assert.equal(fTemp(2), "2.0");
+  assert.equal(fTemp(33.2 - 31), "2.2");
+  assert.equal(fTemp(33.245), "33.245");
+  assert.equal(fTemp(0), "0.0");
+});
+
+test("propiedad: con lecturas de hasta 2 decimales, la diferencia es la exacta y avisa solo si pasa de 2.2", () => {
+  const r = azar(6);
+  for (let n = 0; n < 3000; n++) {
+    const ca = r.entero(1500, 4000), cb = r.entero(1500, 4000), a = ca / 100, b = cb / 100;  // en centésimas, sin error
+    const exacta = Math.abs(ca - cb);
+    assert.equal(difPar(a, b), exacta / 100, `${a} y ${b}`);
+    assert.equal(difPar(a, b) > REGLA.tibio, exacta > 220, `${a} y ${b}`);
+    assert.equal(difPar(a, b) > REGLA.fuerte, exacta > 400, `${a} y ${b}`);
+  }
 });
 
 test("día 1: un punto tibio pide confirmar y medir otra vez mañana", () => {

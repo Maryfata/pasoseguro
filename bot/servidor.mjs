@@ -4,7 +4,7 @@ import http from "node:http";
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { conversa, purga, limpia, interpreta, respuestaWA, textoPermiso, avisoTutor, en48, AYUDA, VERSION_AVISO } from "./nucleo.mjs";
+import { conversa, purga, limpia, interpreta, seAnota, pendienteRara, respuestaWA, textoPermiso, avisoTutor, en48, AYUDA, VERSION_AVISO } from "./nucleo.mjs";
 import { bajaAudio, transcribe, vozLista } from "./voz.mjs";
 
 export function config(e = process.env) {
@@ -301,7 +301,8 @@ export function crearServidor(cfg, { db, guarda }, enviar = enviaWA(cfg), extras
       else {
         // Por voz solo se anotan cosas: las palabras que borran o dan de baja se escriben, para que un error al escuchar no borre nada.
         const a = interpreta(texto);
-        if (!["nada", "raro", "sin-toma"].includes(a.tipo)) u.registros.push({ n: ++u.seq, cuando, accion: a, texto: texto.slice(0, 200), voz: true });
+        if (seAnota(a)) u.registros.push({ n: ++u.seq, cuando, accion: a, texto: texto.slice(0, 200), voz: true });
+        pendienteRara(u, a, cuando, texto);
         respuesta = `Escuché: «${texto}».\n` + (a.tipo === "nada" ? "No le entendí. Puede decirme, por ejemplo: «ya me tomé la pastilla» o «mi azúcar salió en 130»." : respuestaWA(a));
       }
       await guarda();
