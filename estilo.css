@@ -1,4 +1,4 @@
-:root{color-scheme:light dark;--bg:light-dark(#F1EFE8,#13152A);--surface:light-dark(#FCFBF8,#1B1E3D);--soft:light-dark(#ECEBF4,#23264B);--ink:light-dark(#1E2036,#F1EFE9);--muted:light-dark(#5C5E75,#B7B9D4);--line:light-dark(#E4E2EC,#2C3058);--brand:light-dark(#2B2F8F,#A9ABF0);--brandfill:light-dark(#2B2F8F,#7C7FDE);--onbrand:light-dark(#F4F2EC,#13152A);--calm:light-dark(#0E6F7B,#6CCAD5);--calmsoft:light-dark(#DFF0F1,#173840);--calmring:light-dark(#3EA6B3,#3EB3C1);--logo:light-dark(#2B2F8F,#FFFFFF);--tinta:light-dark(#16182E,#F2F0EA);--r:24px}
+:root{color-scheme:light dark;--bg:light-dark(#F1EFE8,#13152A);--surface:light-dark(#FCFBF8,#1B1E3D);--soft:light-dark(#ECEBF4,#23264B);--ink:light-dark(#1E2036,#F1EFE9);--muted:light-dark(#5C5E75,#B7B9D4);--line:light-dark(#E4E2EC,#2C3058);--brand:light-dark(#2B2F8F,#A9ABF0);--brandfill:light-dark(#2B2F8F,#7C7FDE);--onbrand:light-dark(#F4F2EC,#13152A);--calm:light-dark(#0E6F7B,#6CCAD5);--calmsoft:light-dark(#DFF0F1,#173840);--calmring:light-dark(#1F7F8C,#3EB3C1);--logo:light-dark(#2B2F8F,#FFFFFF);--tinta:light-dark(#16182E,#F2F0EA);--r:24px}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:84px}
 body{margin:0;background:var(--bg) url(app/img/fondo-papel.jpg) 0 0/900px;color:var(--ink);font:400 18px/1.6 'Atkinson Hyperlegible',Arial,sans-serif;-webkit-text-size-adjust:100%}
@@ -19,7 +19,8 @@ img{max-width:100%;height:auto}
 .cabeza nav{display:flex;gap:4px;margin-left:auto}
 .cabeza nav a{color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:999px}
 .cabeza nav a:hover{background:var(--soft)}
-@media(max-width:980px){.cabeza nav{display:none}.cabeza .btn{margin-left:auto}}
+/* En el celular el menú no se esconde: baja a una franja que se desliza de lado, debajo del logo */
+@media(max-width:980px){.cabeza .envoltura{flex-wrap:wrap;row-gap:0}.cabeza nav{order:5;width:100%;margin:0 0 6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.cabeza nav::-webkit-scrollbar{display:none}.cabeza nav a{white-space:nowrap;padding:10px 12px;min-height:44px;display:inline-flex;align-items:center}.cabeza .btn{margin-left:auto}}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;font:500 16px Lexend,sans-serif;text-decoration:none;color:var(--ink);background:var(--soft);border:0;cursor:pointer;background-image:linear-gradient(var(--line),var(--line));background-repeat:no-repeat;background-size:0 100%;transition:background-size .2s ease,transform .2s ease}
 .btn:active{transform:translateY(1px)}
 .btn:hover{background-size:100% 100%}
@@ -217,4 +218,10 @@ details[open]>p{animation:abre .35s ease both}
 @keyframes desliza{from{translate:14% 0}to{translate:-14% 0}}
 @keyframes flota{from{translate:0 var(--d,12px)}to{translate:0 calc(var(--d,12px) * -1)}}
 }
+}
+/* Respaldo para teléfonos sin light-dark() (iOS 16, Chrome antes de 2024): los mismos colores, claro de base y oscuro con el tema */
+@supports not (color:light-dark(#000,#fff)){
+ :root{--bg:#F1EFE8;--surface:#FCFBF8;--soft:#ECEBF4;--ink:#1E2036;--muted:#5C5E75;--line:#E4E2EC;--brand:#2B2F8F;--brandfill:#2B2F8F;--onbrand:#F4F2EC;--calm:#0E6F7B;--calmsoft:#DFF0F1;--calmring:#1F7F8C;--logo:#2B2F8F;--tinta:#16182E}
+ @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#13152A;--surface:#1B1E3D;--soft:#23264B;--ink:#F1EFE9;--muted:#B7B9D4;--line:#2C3058;--brand:#A9ABF0;--brandfill:#7C7FDE;--onbrand:#13152A;--calm:#6CCAD5;--calmsoft:#173840;--calmring:#3EB3C1;--logo:#FFFFFF;--tinta:#F2F0EA}}
+ :root[data-theme=dark]{--bg:#13152A;--surface:#1B1E3D;--soft:#23264B;--ink:#F1EFE9;--muted:#B7B9D4;--line:#2C3058;--brand:#A9ABF0;--brandfill:#7C7FDE;--onbrand:#13152A;--calm:#6CCAD5;--calmsoft:#173840;--calmring:#3EB3C1;--logo:#FFFFFF;--tinta:#F2F0EA}
 }
