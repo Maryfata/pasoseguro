@@ -8,34 +8,95 @@ export const limpia = t => String(t ?? "").toLowerCase().normalize("NFD").replac
 
 export const MOMENTOS = { ayunas: "en ayunas", antes: "antes de comer", despues: "después de comer" };
 
+// Las horas no son lecturas: «a las 7:30», «a las 10», «8 de la mañana» o «hace 15 minutos» se quitan antes de buscar números.
+// Así «a las 7:30 mi glucosa salió 130» anota 130, no 30.
+export const sinHoras = s => s
+  .replace(/\b(?:(?:a|desde|como a) )?las? \d{1,2}(?:[:.]\d{2})?(?: ?(?:am|pm|a\.? ?m\.?|p\.? ?m\.?|hrs?|de la manana|de la tarde|de la noche))?(?: y (?:media|cuarto))?(?![\d.,]*\d)/g, " ")
+  .replace(/\b\d{1,2}(?::\d{2}|\.\d{2}(?= ?(?:am|pm|a\.? ?m|p\.? ?m|hrs?)\b))(?: ?(?:am|pm|a\.? ?m\.?|p\.? ?m\.?|hrs?))?/g, " ")
+  .replace(/\b\d{1,2} ?(?:am|pm|a\.? ?m\.?|p\.? ?m\.?|de la manana|de la tarde|de la noche)\b/g, " ")
+  .replace(/\bhace \d+ ?(?:minutos?|mins?|horas?|hrs?)\b/g, " ")
+  .replace(/\s+/g, " ").trim();
+// Los números del texto con su lugar. «1,200» y «1.200» son mil doscientos (no 200); «98.5» y «1,5» llevan decimales.
+export const numerosDe = s => [...s.matchAll(/\d{1,3}(?:[.,]\d{3})+(?![\d.,]*\d)|\d+(?:[.,]\d+)?/g)].map(m => ({
+  v: /^\d{1,3}(?:[.,]\d{3})+$/.test(m[0]) ? +m[0].replace(/[.,]/g, "") : +m[0].replace(",", "."), i: m.index, fin: m.index + m[0].length
+}));
+// El número que va con una palabra: el primero después de ella («glucosa 130»), o si no hay, el último antes («130 de glucosa»).
+export function numeroCerca(s, palabra) {
+  const m = s.match(palabra), nums = numerosDe(s);
+  if (!m || !nums.length) return null;
+  const fin = m.index + m[0].length;
+  return (nums.find(n => n.i >= fin) || nums.filter(n => n.fin <= m.index).at(-1) || nums[0]).v;
+}
+// Los minutos de una caminata: «20 minutos», «media hora», «hora y media», «2 horas». Con km, pasos o cuadras y sin tiempo, null.
+export function minutosDe(s) {
+  const n = "(\\d+(?:[.,]\\d+)?|una?|1)";
+  const h = s.match(new RegExp(`\\b${n} ?(?:horas?|hrs?)(?: y (media|cuarto))?\\b`));
+  const mm = s.match(/\b(\d+(?:[.,]\d+)?) ?(?:minutos?|mins?)\b/);
+  let min = mm ? +mm[1].replace(",", ".") : 0;
+  if (h) min += (/^\d/.test(h[1]) ? +h[1].replace(",", ".") : 1) * 60 + (h[2] === "media" ? 30 : h[2] === "cuarto" ? 15 : 0);
+  else if (/\bhora y media\b/.test(s)) min += 90;
+  else if (/\bmedia hora\b/.test(s)) min += 30;
+  else if (/\bcuarto de hora\b/.test(s)) min += 15;
+  if (mm || h || /\b(?:hora y media|media hora|cuarto de hora)\b/.test(s)) return Math.round(min);
+  if (/\b(?:km|kilometros?|metros?|cuadras?|pasos|vueltas?)\b/.test(s)) return null;
+  const solo = numerosDe(s);
+  return solo.length ? solo[0].v : null;
+}
+
 // Texto libre → acción. No toca datos: solo dice qué entendió.
+// Un número fuera de lo posible no se anota: da { tipo: "raro", de, ... } para preguntar si es correcto.
 export function interpreta(txt) {
   const s = limpia(txt);
-  const n = s.match(/\b(\d{2,3})\b/);
   if (/(siento mal|emergencia)/.test(s)) return { tipo: "mal" };
   // "ya me la tomé" sin decir cuál: así se contesta un recordatorio o se dice en una nota de voz
   if (((/(pastilla|medicina|medicamento|tableta|metformina|losartan|insulina)/.test(s) && /(tome|tomado)/.test(s)) || /\b(me|ya) (la|lo|las|los) (tome|he tomado)\b/.test(s))) {
     return /\bno\b.{0,15}tom/.test(s) ? { tipo: "sin-toma" } : { tipo: "toma" };
   }
-  if (/(azucar|glucosa)/.test(s) && n) {
-    const v = +n[1];
-    if (v < 20 || v > 600) return { tipo: "raro" };
-    const m = /despues|comi\b/.test(s) && !/antes/.test(s) ? "despues" : /ayunas/.test(s) ? "ayunas" : /antes/.test(s) ? "antes" : "";
-    return { tipo: "glucosa", v, m };
-  }
-  if (/presion/.test(s)) {
-    const p = s.match(/(\d{2,3})\s*(?:\/|sobre|con|y|-)?\s*(\d{2,3})/);
-    if (p) {
-      const a = +p[1], b = +p[2];
-      return a >= 70 && a <= 250 && b >= 40 && b <= 150 && a > b ? { tipo: "presion", s: a, d: b } : { tipo: "raro" };
+  const t = sinHoras(s);
+  if (/(azucar|glucosa)/.test(t)) {
+    const v = numeroCerca(t, /(azucar|glucosa)/);
+    if (v !== null) {
+      const m = /despues|comi\b/.test(s) && !/antes/.test(s) ? "despues" : /ayunas/.test(s) ? "ayunas" : /antes/.test(s) ? "antes" : "";
+      return v >= 20 && v <= 600 ? { tipo: "glucosa", v, m } : { tipo: "raro", de: "glucosa", v, m };
     }
   }
-  if (/camin/.test(s)) { const mm = s.match(/\b(\d{1,3})\b/); return { tipo: "camina", min: mm ? Math.max(1, Math.min(240, +mm[1])) : 10 }; }
+  if (/presion/.test(t)) {
+    const k = t.search(/presion/), par = r => r.match(/(\d{2,3})\s*(?:\/|sobre|con|y|-)?\s*(\d{2,3})(?![\d.,]*\d)/);
+    const p = par(t.slice(k)) || par(t);
+    if (p) {
+      const a = +p[1], b = +p[2];
+      return a >= 70 && a <= 250 && b >= 40 && b <= 150 && a > b ? { tipo: "presion", s: a, d: b } : { tipo: "raro", de: "presion", s: a, d: b };
+    }
+  }
+  if (/camin/.test(t)) {
+    if (/\bno\b.{0,20}camin/.test(t)) return { tipo: "sin-camina" };
+    const min = minutosDe(t.slice(t.search(/camin/))) ?? minutosDe(t);
+    if (min === null || min <= 0) return { tipo: "camina-cuanto" };
+    return min <= 240 ? { tipo: "camina", min } : { tipo: "raro", de: "camina", min };
+  }
   if (/antoj/.test(s)) {
     const cual = /pan|tortilla/.test(s) ? "pan" : /refresco|jugo/.test(s) ? "refresco" : /salad|papita|fritura/.test(s) ? "salado" : "dulce";
     return { tipo: "antojo", cual };
   }
   return { tipo: "nada" };
+}
+// ¿Se anota? Lo que no se entendió, lo raro y lo que solo pregunta algo no se guarda.
+export const seAnota = a => !["nada", "raro", "sin-toma", "camina-cuanto", "sin-camina"].includes(a?.tipo);
+// Una lectura rara se avisa y no se anota. Si la persona la confirma («guardar», «sí, guárdala»), se guarda marcada como rara
+// (decisión de Mary, dic 2026). Solo si cabe en lo que puede dar un aparato: con más cifras ya no es una lectura.
+export const esGuardar = t => /^(si[,.!]? *)?(guardar|guardalo|guardala|guardarlo|guardarla)( asi)?[.!]*$/.test(limpia(t));
+export const raraGuardable = a => a?.tipo === "raro" && (a.de === "glucosa" ? a.v >= 0 && a.v <= 9999
+  : a.de === "presion" ? a.s >= 0 && a.s <= 999 && a.d >= 0 && a.d <= 999 : a.de === "camina" ? a.min > 0 && a.min <= 1440 : false);
+// La respuesta a GUARDAR: a es la lectura rara que esperaba (o nada, si no había ninguna o ya pasaron 10 minutos).
+export const RARA_MIN = 10;
+export const respuestaGuardar = a => !a ? "No tengo ninguna lectura rara pendiente. Escríbame su número, por ejemplo: glucosa 130."
+  : a.de === "camina" ? "Listo, lo anoté." : "Listo, la anoté como lectura rara. En su app sale aparte y no cuenta en sus promedios.";
+// Qué tiene de raro un número, en palabras, para pedir que lo revisen.
+export function queRaro(a) {
+  if (a.de === "glucosa") return `${a.v} mg/dL es ${a.v < 20 ? "menos" : "más"} de lo que marcan los glucómetros (de 20 a 600)`;
+  if (a.de === "presion") return `${a.s}/${a.d} no es una presión posible: la alta va de 70 a 250, la baja de 40 a 150 y la alta es la mayor`;
+  if (a.de === "camina") return `${a.min} minutos son más de 4 horas de caminata`;
+  return "ese número no me cuadra";
 }
 
 export const AYUDA = "Puede escribirme o mandarme una nota de voz, por ejemplo:\n• glucosa 130\n• ya me tomé la pastilla\n• presión 128/82\n• caminé 20 minutos\n• me siento mal\n\nOtras palabras: RECORDAR 8:00 para que le recuerde su pastilla, MIS DATOS para ver lo que guardamos, BORRAR para borrar todo y BAJA para no recibir más mensajes.";
@@ -49,8 +110,11 @@ export function respuestaWA(a) {
     case "glucosa": return `Anoté su glucosa: ${a.v} mg/dL${a.m ? " " + MOMENTOS[a.m] : ""}. La verá en su app.` + (a.v < 70 || a.v >= 250 ? " Si se siente mal, escriba ME SIENTO MAL." : "");
     case "presion": return `Anoté su presión: ${a.s}/${a.d}. La verá en su app.`;
     case "camina": return `Anoté que caminó ${a.min} minutos. Gracias por contarnos.`;
+    case "camina-cuanto": return "¿Cuántos minutos caminó? Escríbame, por ejemplo: caminé 20 minutos.";
+    case "sin-camina": return "Entendido, no lo anoto. Después de comer, caminar aunque sean 5 minutos ayuda.";
     case "antojo": return "Anoté su antojo. Gracias por contarnos.";
-    case "raro": return "Ese número no me cuadra. ¿Me lo repite?";
+    case "raro": return `No lo anoté: ${queRaro(a)}. Revíselo y escríbamelo otra vez.` + (!raraGuardable(a) ? ""
+      : a.de === "camina" ? " Si así fue, escriba GUARDAR y lo anoto." : " Si así lo marca su aparato, escriba GUARDAR y lo anoto como lectura rara.");
     default: return "No le entendí. " + AYUDA;
   }
 }
@@ -172,12 +236,27 @@ export function conversa(u, texto, cuando, cfg = {}) {
         di("Listo, ya no le mando recordatorios. Sus registros siguen igual.");
         return sal;
       }
+      // GUARDAR confirma la última lectura rara, si llegó hace 10 minutos o menos. Se anota con su hora y marcada como rara.
+      if (esGuardar(s)) {
+        const p = u.rara; delete u.rara;
+        const vale = p && new Date(cuando) - new Date(p.cuando) <= RARA_MIN * 60000;
+        if (vale) sal.registro = { cuando: p.cuando, accion: p.accion, texto: p.texto, rara: true };
+        di(respuestaGuardar(vale ? p.accion : null));
+        return sal;
+      }
       const a = interpreta(texto);
-      if (a.tipo !== "nada" && a.tipo !== "raro" && a.tipo !== "sin-toma") sal.registro = { cuando, accion: a, texto: String(texto).trim().slice(0, 200) };
+      pendienteRara(u, a, cuando, texto);
+      if (seAnota(a)) sal.registro = { cuando, accion: a, texto: String(texto).trim().slice(0, 200) };
       di(respuestaWA(a));
       return sal;
     }
   }
+}
+
+// La lectura rara que espera un GUARDAR (o nada, si lo último no fue una lectura rara que se pueda guardar).
+export function pendienteRara(u, a, cuando, texto) {
+  if (raraGuardable(a)) u.rara = { cuando, accion: a, texto: String(texto).trim().slice(0, 200) };
+  else delete u.rara;
 }
 
 // Borra lo que ya pasó del plazo. Devuelve cuántas cosas quitó.
@@ -190,6 +269,7 @@ export function purga(db, ahora, meses = 24) {
     u.registros = (u.registros || []).filter(r => new Date(r.cuando) >= corte);
     n += antes - u.registros.length;
     if (u.estado !== "activo" && new Date(u.creado) < pend) { delete db.usuarios[tel]; n++; }
+    if (u.rara && ahora - new Date(u.rara.cuando) > RARA_MIN * 60000) delete u.rara;
   }
   for (const u of Object.values(db.usuarios)) if (u.pospuestos?.length) u.pospuestos = u.pospuestos.filter(p => Date.parse(p.cuando) > ahora - 864e5);
   for (const [c, x] of Object.entries(db.codigos)) if (new Date(x.vence) < ahora) { delete db.codigos[c]; n++; }

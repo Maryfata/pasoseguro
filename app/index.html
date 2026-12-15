@@ -7,7 +7,7 @@
 <meta name="description" content="Tu glucosa, tus pastillas, tus pies, tus citas y tu familia en uno o dos toques. Se instala en tu teléfono y abre sin internet.">
 <meta name="referrer" content="no-referrer">
 <!-- Política de seguridad: solo corren los scripts de esta página. Si cambias el código de un script de esta página, corre «node herramientas/csp.mjs» para actualizar los sha256. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-uEA5eIMrJjgXSD0jHnzCiLc9jVp5D3EBLb5QKECZuh4=' 'sha256-Su8bwh1KnqlCgJ1uy4H0a/68xLgp1UgGNb3zowg/Alo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-uEA5eIMrJjgXSD0jHnzCiLc9jVp5D3EBLb5QKECZuh4=' 'sha256-LmMJqiJdEgOWcgOhDpX7M6hz7zub7agZBAAQwDWP9+o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22 width=%22256%22 height=%22256%22%3E%3Ctitle%3EPasoSeguro%3C/title%3E%3Cg transform=%22translate%28-26.24 -27.75%29 scale%281.205%29%22%3E%3Cpath fill=%22%232B2F8F%22 fill-rule=%22evenodd%22 d=%22M164 23 C188 23 205 49 205 79 C205 111 200.67 133.51 195 165 C192.34 179.76 184.5 193 172 193 C161 193 152 179 152 163 C152 149 157 137 157 123 C157 103 139 91 139 71 C139 45 149 23 164 23Z M145 69 A17 17 0 1 0 179 69 A17 17 0 1 0 145 69Z%22/%3E%3Cpath fill=%22%232B2F8F%22 d=%22M92 57 C68 57 51 83 51 113 C51 145 55.33 167.51 61 199 C63.66 213.76 71.5 227 84 227 C95 227 104 213 104 197 C104 183 99 171 99 157 C99 137 117 125 117 105 C117 79 107 57 92 57Z%22/%3E%3Cpath fill=%22%23F26B2A%22 d=%22M145 69 A17 17 0 1 1 179 69 A17 17 0 1 1 145 69Z%22/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
 <meta name="theme-color" content="#F1EFE8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13152A" media="(prefers-color-scheme: dark)">
@@ -1290,8 +1290,8 @@ html{scroll-padding-top:76px}
    <ol class="seguir-dias" id="seguir-dias" aria-label="Ese punto, día por día"></ol>
    <ol class="seguir-pasos" id="seguir-pasos"></ol>
    <details class="seguir-por"><summary>Por qué estos pasos</summary>
-    <p>Un punto tibio puede ser una inflamación que todavía no se ve. La guía internacional de pie diabético (IWGDF 2023) recomienda comparar el mismo punto de los dos pies: si pasa de 2.2 °C dos días seguidos, toca caminar menos y consultar.</p>
-    <p>Los pasos son los del ensayo DIATEMP, con personas que ya habían tenido una herida en el pie: caminar la mitad o menos hasta que baje y avisar al podólogo, e ir ese mismo día si pasa de 4 °C o no baja en 2 días. En todo el ensayo la diferencia no alcanzó a ser clara. Se vio en quienes sí caminaron menos: solo 29% lo logró, y en ese grupo la herida volvió 66% menos veces, aunque eran pocas personas (24).</p>
+    <p>Un punto tibio puede ser una inflamación que todavía no se ve. La guía internacional de pie diabético (IWGDF 2023) recomienda comparar el mismo punto de los dos pies: si pasa de 2.2 °C dos días seguidos, toca caminar menos y consultar. Un solo día puede ser algo pasajero: por eso se vuelve a medir al día siguiente.</p>
+    <p>Los pasos son los del ensayo DIATEMP, con personas que ya habían tenido una herida en el pie: caminar la mitad o menos hasta que baje y avisar al podólogo y, ya confirmado, ir ese mismo día si pasa de 4 °C o no baja en 2 días. En todo el ensayo la diferencia no alcanzó a ser clara. Se vio en quienes sí caminaron menos: solo 29% lo logró, y en ese grupo la herida volvió 66% menos veces, aunque eran pocas personas (24).</p>
     <p>Al juntar 5 ensayos con 772 personas, medir en casa bajó a la mitad el riesgo de una herida en el pie, con certeza baja.</p>
     <p class="small">La app solo resta números y te recuerda los pasos. Quien revisa tus pies es tu podólogo.</p>
     <ol class="fuentes">
@@ -1847,34 +1847,95 @@ const limpia = t => String(t ?? "").toLowerCase().normalize("NFD").replace(/[̀-
 
 const MOMENTOS = { ayunas: "en ayunas", antes: "antes de comer", despues: "después de comer" };
 
+// Las horas no son lecturas: «a las 7:30», «a las 10», «8 de la mañana» o «hace 15 minutos» se quitan antes de buscar números.
+// Así «a las 7:30 mi glucosa salió 130» anota 130, no 30.
+const sinHoras = s => s
+  .replace(/\b(?:(?:a|desde|como a) )?las? \d{1,2}(?:[:.]\d{2})?(?: ?(?:am|pm|a\.? ?m\.?|p\.? ?m\.?|hrs?|de la manana|de la tarde|de la noche))?(?: y (?:media|cuarto))?(?![\d.,]*\d)/g, " ")
+  .replace(/\b\d{1,2}(?::\d{2}|\.\d{2}(?= ?(?:am|pm|a\.? ?m|p\.? ?m|hrs?)\b))(?: ?(?:am|pm|a\.? ?m\.?|p\.? ?m\.?|hrs?))?/g, " ")
+  .replace(/\b\d{1,2} ?(?:am|pm|a\.? ?m\.?|p\.? ?m\.?|de la manana|de la tarde|de la noche)\b/g, " ")
+  .replace(/\bhace \d+ ?(?:minutos?|mins?|horas?|hrs?)\b/g, " ")
+  .replace(/\s+/g, " ").trim();
+// Los números del texto con su lugar. «1,200» y «1.200» son mil doscientos (no 200); «98.5» y «1,5» llevan decimales.
+const numerosDe = s => [...s.matchAll(/\d{1,3}(?:[.,]\d{3})+(?![\d.,]*\d)|\d+(?:[.,]\d+)?/g)].map(m => ({
+  v: /^\d{1,3}(?:[.,]\d{3})+$/.test(m[0]) ? +m[0].replace(/[.,]/g, "") : +m[0].replace(",", "."), i: m.index, fin: m.index + m[0].length
+}));
+// El número que va con una palabra: el primero después de ella («glucosa 130»), o si no hay, el último antes («130 de glucosa»).
+function numeroCerca(s, palabra) {
+  const m = s.match(palabra), nums = numerosDe(s);
+  if (!m || !nums.length) return null;
+  const fin = m.index + m[0].length;
+  return (nums.find(n => n.i >= fin) || nums.filter(n => n.fin <= m.index).at(-1) || nums[0]).v;
+}
+// Los minutos de una caminata: «20 minutos», «media hora», «hora y media», «2 horas». Con km, pasos o cuadras y sin tiempo, null.
+function minutosDe(s) {
+  const n = "(\\d+(?:[.,]\\d+)?|una?|1)";
+  const h = s.match(new RegExp(`\\b${n} ?(?:horas?|hrs?)(?: y (media|cuarto))?\\b`));
+  const mm = s.match(/\b(\d+(?:[.,]\d+)?) ?(?:minutos?|mins?)\b/);
+  let min = mm ? +mm[1].replace(",", ".") : 0;
+  if (h) min += (/^\d/.test(h[1]) ? +h[1].replace(",", ".") : 1) * 60 + (h[2] === "media" ? 30 : h[2] === "cuarto" ? 15 : 0);
+  else if (/\bhora y media\b/.test(s)) min += 90;
+  else if (/\bmedia hora\b/.test(s)) min += 30;
+  else if (/\bcuarto de hora\b/.test(s)) min += 15;
+  if (mm || h || /\b(?:hora y media|media hora|cuarto de hora)\b/.test(s)) return Math.round(min);
+  if (/\b(?:km|kilometros?|metros?|cuadras?|pasos|vueltas?)\b/.test(s)) return null;
+  const solo = numerosDe(s);
+  return solo.length ? solo[0].v : null;
+}
+
 // Texto libre → acción. No toca datos: solo dice qué entendió.
+// Un número fuera de lo posible no se anota: da { tipo: "raro", de, ... } para preguntar si es correcto.
 function interpreta(txt) {
   const s = limpia(txt);
-  const n = s.match(/\b(\d{2,3})\b/);
   if (/(siento mal|emergencia)/.test(s)) return { tipo: "mal" };
   // "ya me la tomé" sin decir cuál: así se contesta un recordatorio o se dice en una nota de voz
   if (((/(pastilla|medicina|medicamento|tableta|metformina|losartan|insulina)/.test(s) && /(tome|tomado)/.test(s)) || /\b(me|ya) (la|lo|las|los) (tome|he tomado)\b/.test(s))) {
     return /\bno\b.{0,15}tom/.test(s) ? { tipo: "sin-toma" } : { tipo: "toma" };
   }
-  if (/(azucar|glucosa)/.test(s) && n) {
-    const v = +n[1];
-    if (v < 20 || v > 600) return { tipo: "raro" };
-    const m = /despues|comi\b/.test(s) && !/antes/.test(s) ? "despues" : /ayunas/.test(s) ? "ayunas" : /antes/.test(s) ? "antes" : "";
-    return { tipo: "glucosa", v, m };
-  }
-  if (/presion/.test(s)) {
-    const p = s.match(/(\d{2,3})\s*(?:\/|sobre|con|y|-)?\s*(\d{2,3})/);
-    if (p) {
-      const a = +p[1], b = +p[2];
-      return a >= 70 && a <= 250 && b >= 40 && b <= 150 && a > b ? { tipo: "presion", s: a, d: b } : { tipo: "raro" };
+  const t = sinHoras(s);
+  if (/(azucar|glucosa)/.test(t)) {
+    const v = numeroCerca(t, /(azucar|glucosa)/);
+    if (v !== null) {
+      const m = /despues|comi\b/.test(s) && !/antes/.test(s) ? "despues" : /ayunas/.test(s) ? "ayunas" : /antes/.test(s) ? "antes" : "";
+      return v >= 20 && v <= 600 ? { tipo: "glucosa", v, m } : { tipo: "raro", de: "glucosa", v, m };
     }
   }
-  if (/camin/.test(s)) { const mm = s.match(/\b(\d{1,3})\b/); return { tipo: "camina", min: mm ? Math.max(1, Math.min(240, +mm[1])) : 10 }; }
+  if (/presion/.test(t)) {
+    const k = t.search(/presion/), par = r => r.match(/(\d{2,3})\s*(?:\/|sobre|con|y|-)?\s*(\d{2,3})(?![\d.,]*\d)/);
+    const p = par(t.slice(k)) || par(t);
+    if (p) {
+      const a = +p[1], b = +p[2];
+      return a >= 70 && a <= 250 && b >= 40 && b <= 150 && a > b ? { tipo: "presion", s: a, d: b } : { tipo: "raro", de: "presion", s: a, d: b };
+    }
+  }
+  if (/camin/.test(t)) {
+    if (/\bno\b.{0,20}camin/.test(t)) return { tipo: "sin-camina" };
+    const min = minutosDe(t.slice(t.search(/camin/))) ?? minutosDe(t);
+    if (min === null || min <= 0) return { tipo: "camina-cuanto" };
+    return min <= 240 ? { tipo: "camina", min } : { tipo: "raro", de: "camina", min };
+  }
   if (/antoj/.test(s)) {
     const cual = /pan|tortilla/.test(s) ? "pan" : /refresco|jugo/.test(s) ? "refresco" : /salad|papita|fritura/.test(s) ? "salado" : "dulce";
     return { tipo: "antojo", cual };
   }
   return { tipo: "nada" };
+}
+// ¿Se anota? Lo que no se entendió, lo raro y lo que solo pregunta algo no se guarda.
+const seAnota = a => !["nada", "raro", "sin-toma", "camina-cuanto", "sin-camina"].includes(a?.tipo);
+// Una lectura rara se avisa y no se anota. Si la persona la confirma («guardar», «sí, guárdala»), se guarda marcada como rara
+// (decisión de Mary, dic 2026). Solo si cabe en lo que puede dar un aparato: con más cifras ya no es una lectura.
+const esGuardar = t => /^(si[,.!]? *)?(guardar|guardalo|guardala|guardarlo|guardarla)( asi)?[.!]*$/.test(limpia(t));
+const raraGuardable = a => a?.tipo === "raro" && (a.de === "glucosa" ? a.v >= 0 && a.v <= 9999
+  : a.de === "presion" ? a.s >= 0 && a.s <= 999 && a.d >= 0 && a.d <= 999 : a.de === "camina" ? a.min > 0 && a.min <= 1440 : false);
+// La respuesta a GUARDAR: a es la lectura rara que esperaba (o nada, si no había ninguna o ya pasaron 10 minutos).
+const RARA_MIN = 10;
+const respuestaGuardar = a => !a ? "No tengo ninguna lectura rara pendiente. Escríbame su número, por ejemplo: glucosa 130."
+  : a.de === "camina" ? "Listo, lo anoté." : "Listo, la anoté como lectura rara. En su app sale aparte y no cuenta en sus promedios.";
+// Qué tiene de raro un número, en palabras, para pedir que lo revisen.
+function queRaro(a) {
+  if (a.de === "glucosa") return `${a.v} mg/dL es ${a.v < 20 ? "menos" : "más"} de lo que marcan los glucómetros (de 20 a 600)`;
+  if (a.de === "presion") return `${a.s}/${a.d} no es una presión posible: la alta va de 70 a 250, la baja de 40 a 150 y la alta es la mayor`;
+  if (a.de === "camina") return `${a.min} minutos son más de 4 horas de caminata`;
+  return "ese número no me cuadra";
 }
 
 const AYUDA = "Puede escribirme o mandarme una nota de voz, por ejemplo:\n• glucosa 130\n• ya me tomé la pastilla\n• presión 128/82\n• caminé 20 minutos\n• me siento mal\n\nOtras palabras: RECORDAR 8:00 para que le recuerde su pastilla, MIS DATOS para ver lo que guardamos, BORRAR para borrar todo y BAJA para no recibir más mensajes.";
@@ -1888,8 +1949,11 @@ function respuestaWA(a) {
     case "glucosa": return `Anoté su glucosa: ${a.v} mg/dL${a.m ? " " + MOMENTOS[a.m] : ""}. La verá en su app.` + (a.v < 70 || a.v >= 250 ? " Si se siente mal, escriba ME SIENTO MAL." : "");
     case "presion": return `Anoté su presión: ${a.s}/${a.d}. La verá en su app.`;
     case "camina": return `Anoté que caminó ${a.min} minutos. Gracias por contarnos.`;
+    case "camina-cuanto": return "¿Cuántos minutos caminó? Escríbame, por ejemplo: caminé 20 minutos.";
+    case "sin-camina": return "Entendido, no lo anoto. Después de comer, caminar aunque sean 5 minutos ayuda.";
     case "antojo": return "Anoté su antojo. Gracias por contarnos.";
-    case "raro": return "Ese número no me cuadra. ¿Me lo repite?";
+    case "raro": return `No lo anoté: ${queRaro(a)}. Revíselo y escríbamelo otra vez.` + (!raraGuardable(a) ? ""
+      : a.de === "camina" ? " Si así fue, escriba GUARDAR y lo anoto." : " Si así lo marca su aparato, escriba GUARDAR y lo anoto como lectura rara.");
     default: return "No le entendí. " + AYUDA;
   }
 }
@@ -2020,13 +2084,15 @@ function pintarHoy() {
   }
   $("frase").textContent = frase;
   $("t-dia").closest(".dia").classList.toggle("completo", !faltan.length);
-  const pHoy = S.pies[KT], aviso = !!(pHoy && pHoy.max > 2.2), izq = aviso && pHoy.lado === "izquierdo";
+  // El punto que dice la app es el que manda en tus pasos (el más urgente), con su pie y su diferencia.
+  const pHoy = S.pies[KT], seg = seguimientoHoy(), aviso = !!(pHoy && pHoy.max > REGLA.tibio);
+  const enHoy = aviso && !seg?.pendiente && seg?.dif > REGLA.tibio ? seg : { lado: pHoy?.lado, dif: pHoy?.max }, izq = aviso && enHoy.lado === "izquierdo";
   $("hoy-arte").src = aviso ? (izq ? "img/hoy-plantas-aviso-izq.webp" : "img/hoy-plantas-aviso.webp") : "img/hoy-plantas.webp";
   $("hoy-arte").alt = aviso ? `Tus plantas, con un punto tibio en el pie ${izq ? "izquierdo" : "derecho"}` : "";
-  const seg = seguimientoHoy(), pendiente = !aviso && seg?.pendiente;
+  const pendiente = !aviso && seg?.pendiente;
   $("hoy-aviso").hidden = !(aviso || pendiente);
-  if (aviso) $("hoy-aviso").innerHTML = `Hoy un punto de tu pie ${izq ? "izquierdo" : "derecho"} salió ${r1(pHoy.max)} °C más tibio. <a href="#pies">Mira qué hacer</a>`;
-  else if (pendiente) $("hoy-aviso").innerHTML = `${seg.dia === K(dOff(-1)) ? "Ayer" : "Antier"} un punto de tu pie ${seg.lado || "derecho"} salió ${r1(seg.dif)} °C más tibio. Hoy vuelve a medirlo. <a href="#pies">Mira qué hacer</a>`;
+  if (aviso) $("hoy-aviso").innerHTML = `Hoy un punto de tu pie ${izq ? "izquierdo" : "derecho"} salió ${fTemp(enHoy.dif)} °C más tibio. ${HOY_TIBIO[seg?.nivel] || ""} <a href="#pies">Mira qué hacer</a>`;
+  else if (pendiente) $("hoy-aviso").innerHTML = `${seg.dia === K(dOff(-1)) ? "Ayer" : "Antier"} un punto de tu pie ${seg.lado || "derecho"} salió ${fTemp(seg.dif)} °C más tibio. Hoy vuelve a medirlo. <a href="#pies">Mira qué hacer</a>`;
   const map = { glucosa: "r-glucosa", animo: "r-animo", chequeo: "r-chequeo", pies: "r-pies" };
   Object.entries(map).forEach(([id, el]) => $(el).classList.toggle("hecho", items.find(i => i.id === id).hecho));
   $("r-antojo").classList.toggle("hecho", S.antojos.some(a => a.k === KT));
@@ -2036,6 +2102,8 @@ function pintarHoy() {
   pintarInsight();
   pintarCaminar();
 }
+// Qué hacer, en una línea, para el aviso de Hoy. El primer día no alarma: la guía pide dos días seguidos.
+const HOY_TIBIO = { mide: "Puede ser algo pasajero: mañana vuelve a medirlo.", camina: "Ya salió tibio dos días seguidos: camina la mitad o menos y avísale a tu podólogo.", hoy: "Ve con tu podólogo hoy mismo.", piel: "Marcaste un cambio en la piel: busca atención hoy." };
 function barraRango(g) {
   const m = S.metas, des = g.m === "despues";
   const lo = 40, hi = des ? 300 : 260;
@@ -2046,14 +2114,15 @@ function barraRango(g) {
   <div class="etqs">${z.filter(x => x[3]).map(([, a, b, t]) => `<span style="left:${((pct(a) + pct(b)) / 2).toFixed(1)}%">${t}</span>`).join("")}</div></div>`;
 }
 function pintarGlucHoy() {
-  const g = ultimaGluc();
-  if (!g) { $("gluc-hoy").innerHTML = `<p>Todavía no tienes lecturas.</p><button class="btn main" data-abrir="glucosa">Registrar glucosa</button>`; return; }
+  const g = ultimaGluc(), r = (S.raras || []).filter(x => x.tipo === "glucosa" && x.k === KT).at(-1);
+  const rara = r ? `<p class="small">Hoy guardaste una lectura rara: ${r.v} mg/dL ${MOM[r.m]}${r.h ? `, ${fHora(r.h)}` : ""}. No cuenta en tus promedios.</p>` : "";
+  if (!g) { $("gluc-hoy").innerHTML = `<p>Todavía no tienes lecturas.</p>${rara}<button class="btn main" data-abrir="glucosa">Registrar glucosa</button>`; return; }
   const e = estadoGluc(g), m = S.metas;
   const cuando = g.k === KT ? `hoy, ${fHora(g.h)}` : `${fCorto(fromK(g.k))}, ${fHora(g.h)}`;
   const rango = g.m === "despues" ? `Después de comer, tu rango es menos de ${m.dMax}.` : `Tu rango ${MOM[g.m]} es de ${m.aMin} a ${m.aMax}.`;
   $("gluc-hoy").innerHTML = `<div class="gluc-num"><span class="num">${g.v}<span class="u">mg/dL</span></span><span class="cuando">${esc(MOM[g.m])}, ${esc(cuando)}</span></div>
    <p style="margin:10px 0 0"><span class="estado ${e.c}"><i></i>${e.t}</span></p>${barraRango(g)}
-   <p class="small">${rango}</p><div class="btns" style="margin-top:12px"><button class="btn main" data-abrir="glucosa">Registrar otra</button><a class="btn lite" href="#patrones">Ver tu semana</a></div>`;
+   <p class="small">${rango}</p>${rara}<div class="btns" style="margin-top:12px"><button class="btn main" data-abrir="glucosa">Registrar otra</button><a class="btn lite" href="#patrones">Ver tu semana</a></div>`;
 }
 function pintarTomas() {
   const t = S.tomas[KT] || {};
@@ -2078,15 +2147,16 @@ function pistas() {
   const ch = S.chequeo;
   const poco = S.antojos.filter(a => ch[a.k] && ch[a.k].sueno < 6).map(a => a.f);
   const bien = S.antojos.filter(a => ch[a.k] && ch[a.k].sueno >= 6).map(a => a.f);
-  if (poco.length && bien.length) out.push({ ic: "sueno", c: "Esta noche intenta acostarte media hora antes. Dormir más suele bajar los antojos del día siguiente.", t: `Los días que dormiste menos de 6 horas, tus antojos fueron más fuertes: ${r1(prom(poco))} de 5, contra ${r1(prom(bien))} de 5 los demás días.` });
+  // Cada consejo dice lo que de verdad salió en tus datos: si no salió así, no se muestra.
+  if (poco.length && bien.length && prom(poco) > prom(bien)) out.push({ ic: "sueno", c: "Esta noche intenta acostarte media hora antes. Dormir más suele bajar los antojos del día siguiente.", t: `Los días que dormiste menos de 6 horas, tus antojos fueron más fuertes: ${r1(prom(poco))} de 5, contra ${r1(prom(bien))} de 5 los demás días.` });
   const d = S.gluc.filter(g => g.m === "despues");
   const conCam = d.filter(g => ch[g.k] && ch[g.k].mov.includes("camine")).map(g => g.v);
   const sinCam = d.filter(g => !(ch[g.k] && ch[g.k].mov.includes("camine"))).map(g => g.v);
-  if (conCam.length && sinCam.length) out.push({ ic: "caminar", c: "Después de comer, camina aunque sean 5 minutos. Dentro de tu casa también cuenta.", t: `Los días que caminaste después de comer, tu glucosa de después salió en ${r0(prom(conCam))} en promedio. Los días que no, en ${r0(prom(sinCam))}.` });
+  if (conCam.length && sinCam.length && prom(conCam) < prom(sinCam)) out.push({ ic: "caminar", c: "Después de comer, camina aunque sean 5 minutos. Dentro de tu casa también cuenta.", t: `Los días que caminaste después de comer, tu glucosa de después salió en ${r0(prom(conCam))} en promedio. Los días que no, en ${r0(prom(sinCam))}.` });
   const dif = Object.entries(S.animo).filter(([, a]) => a.tags.some(t => t === "cansancio" || t === "ansiedad")).map(([k]) => k);
   const aDif = S.gluc.filter(g => g.m === "ayunas" && dif.includes(g.k)).map(g => g.v);
   const aRes = S.gluc.filter(g => g.m === "ayunas" && !dif.includes(g.k) && S.animo[g.k]).map(g => g.v);
-  if (aDif.length && aRes.length) out.push({ ic: "animo", c: "Si amaneces con cansancio, mide tu glucosa y anótalo. Si se repite, platícalo en tu próxima cita.", t: `Las mañanas que amaneciste con cansancio o ansiedad, tu glucosa en ayunas salió más alta: ${r0(prom(aDif))} en promedio, contra ${r0(prom(aRes))} los demás días.` });
+  if (aDif.length && aRes.length && prom(aDif) > prom(aRes)) out.push({ ic: "animo", c: "Si amaneces con cansancio, mide tu glucosa y anótalo. Si se repite, platícalo en tu próxima cita.", t: `Las mañanas que amaneciste con cansancio o ansiedad, tu glucosa en ayunas salió más alta: ${r0(prom(aDif))} en promedio, contra ${r0(prom(aRes))} los demás días.` });
   let tom = 0, deb = 0; ultimos(7).forEach(k => { const t = tomasDia(k); tom += t.tomadas; deb += k === KT ? t.debidas : t.total; });
   out.push({ ic: "pastillas", c: tom >= deb ? "Vas bien con tus pastillas. Sigue tomándolas a la misma hora." : "Deja tus pastillas junto a algo que usas diario, como el cepillo de dientes o la cafetera.", t: `Esta semana registraste ${Math.min(tom, deb)} de ${deb} tomas de tus pastillas.` });
   const a7 = ultimos(7).map(k => S.gluc.find(g => g.k === k && g.m === "ayunas")).filter(Boolean);
@@ -2128,7 +2198,7 @@ function pintarMapa() {
   t += fila("Antojos", k => { const a = S.antojos.filter(x => x.k === k); if (!a.length) return ["·", "vacio", `${quien(k)}: sin antojos`]; const f = Math.max(...a.map(x => x.f)); return [puntos5(f), "", `${quien(k)}: antojo de ${a.map(x => x.tipo.map(t => TIPOS[t].toLowerCase()).join(" y ")).join(", ")}, fuerza ${f} de 5`]; });
   t += fila("Energía", k => { const a = S.animo[k]; if (!a) return ["·", "vacio", `${quien(k)}: sin registro de ánimo`]; return [cara(a.e), "", `${quien(k)}: ${a.tags.map(x => ANIMOS[x].toLowerCase()).join(" y ")}, energía ${ENERGIA[a.e - 1].toLowerCase()}`]; });
   t += fila("Sueño", k => { const c = S.chequeo[k]; if (!c) return ["·", "vacio", `${quien(k)}: sin chequeo`]; return [r1(c.sueno), c.sueno < 6 ? "arriba" : "", `${quien(k)}: dormiste ${r1(c.sueno)} horas`]; });
-  t += fila("Pies", k => { const p = S.pies[k]; if (!p) return ["·", "vacio", `${quien(k)}: sin medir los pies`]; return p.max > 2.2 ? [r1(p.max), "baja", `${quien(k)}: un punto salió ${r1(p.max)} °C más tibio`] : [I("check", "ic s"), "ok", `${quien(k)}: pies parejos`]; });
+  t += fila("Pies", k => { const p = S.pies[k]; if (!p) return ["·", "vacio", `${quien(k)}: sin medir los pies`]; if (!(p.max >= 0)) return ["?", "vacio", `${quien(k)}: una lectura rara, sin un par para comparar`]; return p.max > REGLA.tibio ? [fTemp(p.max), "baja", `${quien(k)}: un punto salió ${fTemp(p.max)} °C más tibio`] : [I("check", "ic s"), "ok", `${quien(k)}: pies parejos${p.rara ? ", con una lectura rara" : ""}`]; });
   $("mapa").innerHTML = t + "</tbody>";
   notaDia(diaSel);
 }
@@ -2141,7 +2211,8 @@ function notaDia(k) {
   const pld = platoDia(k); if (pld) partes.push(pld);
   if (g) partes.push(`tu glucosa en ayunas fue de ${g.v}` + (dg ? ` y después de comer, de ${dg.v}` : ""));
   partes.push(`tomaste ${tm.tomadas} de ${k === KT ? tm.debidas : tm.total} pastillas`);
-  if (p && p.max > 2.2) partes.push(`un punto de tu pie salió ${r1(p.max)} °C más tibio`);
+  if (p && p.max > REGLA.tibio) partes.push(`un punto de tu pie salió ${fTemp(p.max)} °C más tibio`);
+  if (p?.rara) partes.push("guardaste una lectura rara de tus pies");
   const d = fCorto(fromK(k));
   $("dia-nota").innerHTML = `<b>${esc(d.charAt(0).toUpperCase() + d.slice(1))}:</b> ${esc(partes.join("; "))}.`;
 }
@@ -2257,7 +2328,7 @@ function resumen() {
   const okA = a.filter(g => estadoGluc(g).c === "ok").length, okD = d.filter(g => estadoGluc(g).c === "ok").length;
   const bajas = S.gluc.filter(g => g.v < 70 && dias.includes(g.k));
   let tom = 0, deb = 0; dias.forEach(k => { const t = tomasDia(k); tom += t.tomadas; deb += k === KT ? t.debidas : t.total; });
-  const tib = dias.filter(k => S.pies[k] && S.pies[k].max > 2.2);
+  const tib = dias.filter(k => S.pies[k] && S.pies[k].max > REGLA.tibio);
   const an = S.antojos.filter(x => dias.includes(x.k));
   const ch = dias.map(k => S.chequeo[k]).filter(Boolean);
   const ani = dias.map(k => S.animo[k]).filter(Boolean);
@@ -2271,8 +2342,10 @@ function resumen() {
   if (d.length) L.push(`Después de comer: promedio ${r0(prom(d.map(g => g.v)))} mg/dL; ${okD} de ${d.length} lecturas abajo de ${m.dMax}.`);
   L.push(bajas.length ? `Bajas de azúcar: ${bajas.length} (${bajas.map(b => `${b.v} el ${fDia(fromK(b.k), { weekday: "long", day: "numeric" })}`).join(", ")}).` : "Bajas de azúcar: ninguna.");
   L.push(`Pastillas: ${Math.min(tom, deb)} de ${deb} tomas registradas.`);
-  L.push(tib.length ? `Pies: ${tib.length} día con un punto tibio de más de 2.2 °C (${tib.map(k => fDia(fromK(k), { day: "numeric", month: "long" })).join(", ")}); al día siguiente bajó.` : "Pies: sin puntos tibios.");
-  if (an.length) L.push(`Antojos: ${an.length} registros, la mayoría en la tarde y de dulce; más fuertes los días con menos de 6 horas de sueño.`);
+  // Lo que pasó al día siguiente de cada punto tibio sale de lo que se midió; si no se midió, no se dice nada.
+  const despues = k => { const s = S.pies[diaAntes(k, -1)]; return !s || !(s.max >= 0) ? "" : s.max > REGLA.tibio ? ": al día siguiente siguió tibio" : ": al día siguiente bajó"; };
+  L.push(tib.length ? `Pies: ${tib.length} ${tib.length === 1 ? "día" : "días"} con un punto tibio de más de 2.2 °C (${tib.map(k => fDia(fromK(k), { day: "numeric", month: "long" }) + despues(k)).join("; ")}).` : "Pies: sin puntos tibios.");
+  if (an.length) L.push(`Antojos: ${an.length} ${an.length === 1 ? "registro" : "registros"}${patronAntojos(an)}.`);
   const rp = resumenPlato(dias); if (rp) L.push(rp);
   if (ch.length) L.push(`Sueño: ${r1(prom(ch.map(c => c.sueno)))} horas en promedio. Agua: ${r1(prom(ch.map(c => c.agua)))} vasos al día.`);
   if (ani.length) L.push(`Ánimo: ${dif} de ${ani.length} días con cansancio, ansiedad, irritación o tristeza.`);
@@ -2281,15 +2354,28 @@ function resumen() {
   if (sint.length) L.push(`Molestias: ${sint.map(k => `${S.chequeo[k].sint.map(s => SINT[s].toLowerCase()).join(" y ")} el ${fDia(fromK(k), { weekday: "long", day: "numeric" })}`).join("; ")}.`);
   const malD = (S.mal || []).filter(x => dias.includes(x.k));
   const hilo = malD.filter(x => x.tipo === "hi" || x.tipo === "lo"), malS = malD.filter(x => !hilo.includes(x));
-  if (malS.length) L.push(`Me sentí mal: ${malS.length} ${malS.length === 1 ? "vez" : "veces"}${malS.some(x => x.v) ? ` (glucosa: ${malS.filter(x => x.v).map(x => x.v).join(", ")} mg/dL)` : ""}.`);
+  if (malS.length) L.push(`Me sentí mal: ${malS.length} ${malS.length === 1 ? "vez" : "veces"}${malS.some(x => x.v) ? ` (glucosa: ${malS.filter(x => x.v).map(x => x.v + (x.rara ? " (lectura rara)" : "")).join(", ")} mg/dL)` : ""}.`);
   const enf = episodiosEn(S.enfermedad, dias[0], KT);
   if (enf.length) {
     const gs = S.gluc.filter(g => enf.some(e => g.k >= e.k && g.k <= e.fin)).map(g => g.v);
     L.push(`Me enfermé ${listaY(enf.map(e => e.sigue ? `desde el ${diaLargo(e.k)} (todavía no me recupero)` : rangoEnf(e)))}.${gs.length ? ` Esos días mi glucosa fue de ${Math.min(...gs)} a ${Math.max(...gs)} mg/dL (${gs.length} ${gs.length === 1 ? "lectura" : "lecturas"}).` : ""}`);
   }
   if (hilo.length) L.push(`Mi glucómetro no dio número: ${hilo.map(x => `${x.tipo.toUpperCase()} el ${fCorto(fromK(x.k))} a las ${fHora(x.h)}`).join(", ")}.`);
+  const raras = (S.raras || []).filter(r => dias.includes(r.k));
+  if (raras.length) L.push(`Lecturas raras que guardé (no cuentan en los promedios): ${raras.map(r => `${textoRara(r)} el ${fCorto(fromK(r.k))}${r.h ? ` a las ${fHora(r.h)}` : ""}`).join("; ")}.`);
   if (dudas.length) { L.push(""); L.push("Mis dudas:"); dudas.forEach(q => L.push(`- ${q}`)); }
   return L.join("\n");
+}
+// Lo que más se repite en los antojos, solo si de verdad se repite: más de la mitad en un momento o de un tipo, y más fuertes
+// con poco sueño solo si el promedio sale más alto.
+function patronAntojos(an) {
+  const masComun = a => Object.entries(a.reduce((c, x) => (c[x] = (c[x] || 0) + 1, c), {})).sort((x, y) => y[1] - x[1])[0] || ["", 0];
+  const [mom, nm] = masComun(an.map(x => x.mom)), [tipo, nt] = masComun(an.flatMap(x => x.tipo)), partes = [];
+  if (nm > an.length / 2 && MOMDIA[mom]) partes.push(`la mayoría en la ${MOMDIA[mom].toLowerCase()}`);
+  if (nt > an.length / 2 && TIPOS[tipo]) partes.push(`${partes.length ? "" : "la mayoría "}de ${TIPOS[tipo].toLowerCase()}`);
+  const poco = an.filter(x => S.chequeo[x.k]?.sueno < 6).map(x => x.f), bien = an.filter(x => S.chequeo[x.k]?.sueno >= 6).map(x => x.f);
+  const sueno = poco.length && bien.length && prom(poco) > prom(bien) ? "más fuertes los días con menos de 6 horas de sueño" : "";
+  return (partes.length ? `, ${partes.join(" y ")}` : "") + (sueno ? `; ${sueno}` : "");
 }
 $("copiar-resumen").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(resumen()); $("copiado-res").textContent = "Listo, lo copiamos. Pégalo donde quieras."; }
@@ -2299,18 +2385,18 @@ function pintarEstudios() {
   const lab = S.citas.find(c => c.id === "c2"), ojo = S.citas.find(c => c.id === "c4"), pod = S.citas.find(c => c.id === "c1");
   const cuando = c => c ? `${fDia(fromK(c.k), { day: "numeric", month: "long" })}` : "Pregúntale a tu médico";
   const larga = d => fDia(d, { day: "numeric", month: "long", year: "numeric" });
-  const pr = S.presion.at(-1);
+  const pr = S.presion.at(-1), demo = S.modo !== "real";
   const E = [
-    ["a1c", "A1C", "Cada 3 meses mientras no esté en tu meta; cada 6 si ya lo está.", `La última fue de 7.4% el ${larga(dOff(-92))}.`, cuando(lab)],
-    ["rinon", "Riñones (orina y sangre)", "Una vez al año.", `La última fue el ${larga(dOff(-340))}.`, cuando(lab)],
-    ["ojos", "Ojos (fondo de ojo)", "Cada 1 a 2 años si todo sale bien; cada año si hay cambios.", `La última fue el ${larga(dOff(-380))}.`, cuando(ojo)],
-    ["pies", "Revisión completa de pies", "Una vez al año, y una revisión rápida en cada consulta.", `La última fue el ${larga(dOff(-350))}.`, cuando(pod)],
-    ["dientes", "Dientes", "Una revisión con el dentista al año.", `La última fue el ${larga(dOff(-400))}.`, "Ya te toca"],
-    ["vacunas", "Vacunas", "La de la influenza cada año. Pregúntale a tu médico cuáles más te tocan por tu edad, como la del neumococo y la de la hepatitis B.", `La de la influenza fue el ${larga(dOff(-330))}.`, "En temporada de frío"],
+    ["a1c", "A1C", "Cada 3 meses mientras no esté en tu meta; cada 6 si ya lo está.", demo ? `La última fue de 7.4% el ${larga(dOff(-92))}.` : "", cuando(lab)],
+    ["rinon", "Riñones (orina y sangre)", "Una vez al año.", demo ? `La última fue el ${larga(dOff(-340))}.` : "", cuando(lab)],
+    ["ojos", "Ojos (fondo de ojo)", "Cada 1 a 2 años si todo sale bien; cada año si hay cambios.", demo ? `La última fue el ${larga(dOff(-380))}.` : "", cuando(ojo)],
+    ["pies", "Revisión completa de pies", "Una vez al año, y una revisión rápida en cada consulta.", demo ? `La última fue el ${larga(dOff(-350))}.` : "", cuando(pod)],
+    ["dientes", "Dientes", "Una revisión con el dentista al año.", demo ? `La última fue el ${larga(dOff(-400))}.` : "", demo ? "Ya te toca" : "Pregúntale a tu dentista"],
+    ["vacunas", "Vacunas", "La de la influenza cada año. Pregúntale a tu médico cuáles más te tocan por tu edad, como la del neumococo y la de la hepatitis B.", demo ? `La de la influenza fue el ${larga(dOff(-330))}.` : "", "En temporada de frío"],
     ["presion", "Presión", "En cada consulta. Para muchos adultos la meta es menos de 130/80.", pr ? `La última fue de ${pr.s}/${pr.d}.` : "", "En tu próxima consulta"]
   ];
   $("estudios-lista").innerHTML = E.map(([id, n, f, u, c]) => `<li><b>${n}</b><span class="cuando">${esc(c)}</span><small>${f} ${u}</small><button class="btn lite rec" type="button" data-rec="${id}" aria-pressed="${!!S.recordar[id]}">${S.recordar[id] ? "Te lo recordamos" : "Recordármelo"}</button></li>`).join("");
-  $("pd-est").textContent = "Te tocan cinco en los próximos tres meses";
+  $("pd-est").textContent = demo ? "Te tocan cinco en los próximos tres meses" : "Cada cuánto te tocan";
 }
 
 // ---------- Medicinas y rangos ----------
@@ -2448,6 +2534,41 @@ document.addEventListener("click", e => {
   const antes = instantanea(); delete S[c][KT]; pintarTodo(); cerrar();
   notifica({ titulo: "Lo borramos", texto: { animo: "Quitamos cómo te sentías hoy.", plato: "Quitamos tu plato de hoy." }[c] || "Quitamos tu chequeo de hoy.", progreso: c !== "plato", deshacer: antes });
 });
+// ---------- lecturas raras: avisar, dejar corregirla y, si la persona la deja así, guardarla marcada (Mary, dic 2026) ----------
+const textoRara = r => r.tipo === "glucosa" ? `glucosa de ${r.v} mg/dL ${MOM[r.m]}` : `presión de ${r.s}/${r.d}`;
+const avisoGlucRara = (v, conHilo, boton = "Guardar así") => `Esa lectura es muy rara: ${queRaro({ de: "glucosa", v })}. Revisa la pantalla y corrígela.`
+  + (conHilo ? ` Si dice ${v < 20 ? "LO" : "HI"}, toca «¿Tu glucómetro dice HI o LO?».` : "") + ` Si es el número que marca, toca «${boton}» y lo guardamos marcado como raro.`;
+// La primera vez avisa y deja corregir. Si la persona vuelve a guardar el mismo número, devuelve true: ya se guarda como rara.
+// Mientras tanto el botón dice «Guardar así»; si cambia el número, vuelve a decir lo de antes.
+function confirmaRara(form, clave, err, campo, texto, boton = "Guardar así") {
+  if (form.dataset.rara === clave) { finRara(form); return true; }
+  const b = form.querySelector('[type="submit"]');
+  form.dataset.rara = clave; b.dataset.antes ??= b.textContent; b.textContent = boton;
+  err.textContent = texto; campo.focus(); campo.select?.();
+  return false;
+}
+function finRara(form) {
+  delete form.dataset.rara;
+  const b = form.querySelector("[data-antes]"); if (b) { b.textContent = b.dataset.antes; delete b.dataset.antes; }
+}
+document.addEventListener("input", e => { const f = e.target.closest?.("form[data-rara]"); if (f) finRara(f); });
+// Guarda una lectura rara que la persona confirmó en el asistente o con GUARDAR por WhatsApp, en la fecha y hora en que la dijo.
+// La glucosa y la presión van aparte, en S.raras; una caminata larga sí cuenta como caminata. false si no se puede guardar.
+function guardaRaraDe(a, cuando) {
+  if (!raraGuardable(a)) return false;
+  const k = K(cuando), h = `${cuando.getHours()}:${String(cuando.getMinutes()).padStart(2, "0")}`;
+  if (a.de === "glucosa") (S.raras ||= []).push({ tipo: "glucosa", k, h, m: a.m || (cuando.getHours() < 10 ? "ayunas" : "antes"), v: a.v });
+  else if (a.de === "presion") (S.raras ||= []).push({ tipo: "presion", k, h, s: a.s, d: a.d });
+  else S.camina[k] = a.min;
+  pintarTodo(); pintarEstudios();
+  return true;
+}
+function resultadoRara(g) {
+  const c = g.v < 70 ? "baja" : "arriba";
+  return `<div class="resultado ${c}"><div class="gluc-num"><span class="num">${g.v}<span class="u">mg/dL</span></span><span class="cuando">${MOM[g.m]}</span></div><p style="margin:10px 0 0"><span class="estado ${c}"><i></i>Lectura rara</span></p><p class="small" style="margin:10px 0 0">La guardamos marcada como rara: no cuenta en tus promedios ni en tus patrones, y sale en el resumen para tu médico.</p></div>
+   <p><b>Si de verdad es tu número, es urgente.</b> Lávate las manos y vuelve a medirte.</p>${planHTML(g.v, false)}
+   <div class="btns" style="margin-top:12px"><button class="btn main" type="button" id="g-ok">Listo</button><button class="btn" type="button" data-abrir="glucosa">Volver a medir</button></div>`;
+}
 function resultadoGluc(g) {
   const e = estadoGluc(g);
   let extra = "";
@@ -2464,12 +2585,15 @@ function enlazar(tipo) {
   const c = $("hoja-c");
   if (tipo === "glucosa") $("f-gluc").addEventListener("submit", e => {
     e.preventDefault();
-    const v = +$("g-v").value;
-    if (!(v >= 20 && v <= 600)) { $("g-err").textContent = "Escribe el número que marcó tu glucómetro, entre 20 y 600."; $("g-v").focus(); return; }
+    const v = numeroDe($("g-v")), no = errLectura(v, TOPE.glucosa, 130, "Escribe el número que marcó tu glucómetro.");
+    if (no) { $("g-err").textContent = no; $("g-v").focus(); return; }
+    const rara = glucosaRara(v);
+    if (rara && !confirmaRara($("f-gluc"), String(v), $("g-err"), $("g-v"), avisoGlucRara(v, true))) return;
     const g = { k: KT, h: hm(), m: leerGrupo(c, "mom")[0] || "ayunas", v }, antes = instantanea();
-    S.gluc.push(g); pintarTodo();
-    $("hoja-t").textContent = "Quedó anotado"; c.innerHTML = resultadoGluc(g);
-    notifica({ titulo: "Lo anotamos", texto: `Tu glucosa: ${v} mg/dL ${MOM[g.m]}.`, progreso: true, deshacer: antes });
+    if (rara) (S.raras ||= []).push({ tipo: "glucosa", ...g }); else S.gluc.push(g);
+    pintarTodo();
+    $("hoja-t").textContent = rara ? "La guardamos como rara" : "Quedó anotado"; c.innerHTML = rara ? resultadoRara(g) : resultadoGluc(g);
+    notifica({ titulo: rara ? "La guardamos como rara" : "Lo anotamos", texto: `Tu glucosa: ${v} mg/dL ${MOM[g.m]}${rara ? ", marcada como lectura rara" : ""}.`, progreso: !rara, deshacer: antes });
     $("g-ok").addEventListener("click", cerrar); $("g-ok").focus();
   });
   if (tipo === "plato") enlazaPlato(c);
@@ -2626,6 +2750,7 @@ function ir(primera) {
   if (v === "rutina") pintarRutina(); else paraReloj();
   if (v === "zapatos") pintarZapatos();
   if (v === "enfermedad") pintarEnfermedad();
+  if (v === "pies" && !hojaTocada) hojaDeHoy();
   cerrar();
   if (!primera) { window.scrollTo(0, 0); const t = document.querySelector(`.view[data-view="${v}"] h1`); t && t.focus({ preventScroll: true }); enfocaFoco(); }
 }
@@ -2634,15 +2759,22 @@ window.addEventListener("hashchange", () => ir(false));
 // ---------- pies ----------
 // >>> núcleo de pies: solo cálculos, sin pantalla. Lo prueba herramientas/pruebas/pies.test.mjs en cada cambio.
 // La regla es la de la guía IWGDF 2023 y el ensayo DIATEMP: un punto es tibio si el mismo punto de los dos pies tiene más de
-// 2.2 °C de diferencia. Si sale tibio en dos mediciones seguidas (dentro de 72 horas), toca caminar la mitad o menos y avisar al
-// podólogo. Si pasa de 4 °C, o no baja en 2 días, al podólogo ese mismo día. El líder clínico revisa estos números.
+// 2.2 °C de diferencia. Un solo día tibio no es aviso: puede ser algo pasajero, y se vuelve a medir al día siguiente. Si sale
+// tibio dos días seguidos (sin un día en medio), se confirma: toca caminar la mitad o menos y avisar al podólogo. Ya
+// confirmado, si pasa de 4 °C o no baja en 2 días, al podólogo ese mismo día (decisión de diciembre de 2026, para seguir la
+// guía). Una herida, una ampolla o piel roja e hinchada no esperan al termómetro. Falta que un clínico revise estos números.
+// hueco: los días sin medir que puede haber entre dos mediciones de la misma racha. Sirve para seguir un punto y para
+// recordarte medir; para confirmar no basta: tienen que ser dos días seguidos.
 const REGLA = Object.freeze({ tibio: 2.2, fuerte: 4, repetir: 6, min: 15, max: 40, hueco: 2 });
 const diaAntes = (k, n) => { const [a, m, d] = k.split("-").map(Number); return new Date(Date.UTC(a, m - 1, d - n)).toISOString().slice(0, 10); };
 const diasEntre = (a, b) => { const t = k => { const [x, y, z] = k.split("-").map(Number); return Date.UTC(x, y - 1, z); }; return Math.round((t(b) - t(a)) / 864e5); };
 const lecturaValida = v => typeof v === "number" && Number.isFinite(v) && v >= REGLA.min && v <= REGLA.max;
-// La diferencia de un par se redondea a una décima antes de compararla, como la lee el termómetro.
-// Pendiente con el líder clínico: si la báscula lee más decimales, ¿la regla va sobre la lectura completa o la redondeada?
-const difPar = (a, b) => Math.round(Math.abs(a - b) * 10) / 10;
+// La diferencia de un par, sin redondearla a décimas antes de comparar: 2.24 °C sí pasa de 2.2 y avisa (decisión de diciembre
+// de 2026). Solo se quita el error de la computadora al restar decimales: 33.2 − 31 da 2.200000000000003 y debe ser 2.2.
+const difPar = (a, b) => Math.round(Math.abs(a - b) * 1e6) / 1e6;
+// Una lectura o una diferencia para mostrar, con los decimales que trae (2.24, 2.4 o 2.0). Así un punto que pasó de 2.2 °C
+// nunca se ve como «2.2».
+const fTemp = x => { const s = String(Math.round(x * 1e4) / 1e4); return s.includes(".") ? s : s + ".0"; };
 // Compara los 6 pares. Una lectura fuera de 15 a 40 °C no cuenta: casi siempre es un número mal escrito, como 334 por 33.4.
 function comparaPies(d, i) {
   const puntos = [], fuera = [];
@@ -2674,43 +2806,110 @@ function parEn(e, k) {
 }
 // La medición anterior a «dia», si es de los 2 días anteriores (dentro de 72 horas).
 function previaDe(pies, dia) { for (let j = 1; j <= REGLA.hueco; j++) { const x = diaAntes(dia, j); if (pies?.[x]) return x; } return null; }
-// Las mediciones seguidas en que salió tibio el punto k, de la más vieja a «dia». Si la app no tiene la medición anterior
-// y marcaste a mano que ayer ese mismo punto también salió tibio (e.ayer), ayer cuenta.
+// Las mediciones seguidas en que salió tibio el punto k, de la más vieja a «dia». Si la app no tiene la medición de ayer y
+// marcaste a mano que ayer ese mismo punto también salió tibio (e.ayer), ayer cuenta.
 function rachaDe(pies, dia, e, k) {
   const dias = [dia];
   for (let x = dia, cur = e; ;) {
+    const ayer = diaAntes(x, 1);
+    if (!pies?.[ayer] && cur?.ayer === true && cur.punto === k) { dias.unshift(ayer); x = ayer; cur = null; continue; }
     const p = previaDe(pies, x);
-    if (!p) { if (cur?.ayer === true && cur.punto === k) dias.unshift(diaAntes(x, 1)); return dias; }
-    if (tibioEn(pies[p], k) !== true) return dias;
+    if (!p || tibioEn(pies[p], k) !== true) return dias;
     dias.unshift(p); x = p; cur = pies[p];
   }
 }
+// El día en que se confirmó el punto: el primero de la racha que va justo después de otro día tibio, porque la guía pide dos
+// días seguidos. null si todavía no se confirma.
+function confirmadoEn(dias) { for (let j = 1; j < dias.length; j++) if (diasEntre(dias[j - 1], dias[j]) === 1) return dias[j]; return null; }
+// Qué tan urgente es cada nivel de un punto tibio, para elegir el que manda.
+const URGE = Object.freeze({ mide: 1, camina: 2, hoy: 3 });
 // Qué hacer con la medición de un día. e: la medición (guardada o la que está en pantalla); pies: lo guardado; menos: los días
 // que caminaste menos; extra: lo que marcas a mano (piel, ayer, nobaja). Del más urgente al más tranquilo, el nivel es:
-// piel, vacio, hoy (ve con tu podólogo hoy mismo), camina (la mitad o menos y avisa), mide (confirma y mide mañana) o parejo.
+// piel, vacio, hoy (ve con tu podólogo hoy mismo), camina (la mitad o menos y avisa), mide (mide otra vez mañana) o parejo.
+// confirmado: el día en que el punto que manda salió tibio por segundo día seguido (null si todavía no).
 function guiaPies(e, pies, menos, dia, extra = {}) {
-  const previa = previaDe(pies, dia), base = { nivel: "parejo", k: -1, lado: "", dif: -1, dias: [], menos: 0, previa, bajo: null };
+  const previa = previaDe(pies, dia), base = { nivel: "parejo", k: -1, lado: "", dif: -1, dias: [], menos: 0, previa, bajo: null, confirmado: null };
   if (extra.piel) return { ...base, nivel: "piel", k: e?.punto ?? -1, lado: e?.lado || "", dif: e?.max ?? -1 };
   if (!e || !(e.punto >= 0)) return { ...base, nivel: "vacio" };
-  const tibios = [], conAyer = { ...e, ayer: e.ayer === true || (!!extra.ayer && !previa) };
-  for (let k = 0; k < 6; k++) if (tibioEn(e, k) === true) { const par = parEn(e, k); tibios.push({ k, dias: rachaDe(pies, dia, conAyer, k), dif: par.dif, lado: par.lado }); }
+  const tibios = [], conAyer = { ...e, ayer: e.ayer === true || (!!extra.ayer && !pies?.[diaAntes(dia, 1)]) };
+  for (let k = 0; k < 6; k++) {
+    if (tibioEn(e, k) !== true) continue;
+    const par = parEn(e, k), dias = rachaDe(pies, dia, conAyer, k), conf = confirmadoEn(dias);
+    let m = 0;
+    for (let x = dias[0]; x < dia; x = diaAntes(x, -1)) if (menos?.[x]) m++;
+    // No bajó: ya confirmado, 2 días o más desde que se confirmó, 2 días caminando menos, o lo marcas tú.
+    const noBaja = !!conf && (diasEntre(conf, dia) >= 2 || m >= 2 || !!extra.nobaja);
+    // Sin confirmar, aunque pase de 4 °C, se vuelve a medir mañana. Ya confirmado, más de 4 °C o no bajar es ir hoy.
+    const nivel = !conf ? "mide" : noBaja || par.dif > REGLA.fuerte ? "hoy" : "camina";
+    tibios.push({ k, dias, conf, m, nivel, dif: par.dif, lado: par.lado });
+  }
   if (!tibios.length) {
-    // ¿Bajó? El punto que salió tibio en la medición anterior hoy salió parejo.
+    // ¿Bajó? El punto que salió tibio en la medición anterior hoy salió parejo. confirmado: si ya venía de dos días seguidos.
     const ant = previa && pies[previa];
-    if (ant) for (let k = 0; k < 6; k++) if (tibioEn(ant, k) === true && tibioEn(e, k) === false) { base.bajo = { k, dif: parEn(e, k)?.dif ?? e.max, antes: parEn(ant, k)?.dif ?? null }; break; }
+    if (ant) for (let k = 0; k < 6; k++) if (tibioEn(ant, k) === true && tibioEn(e, k) === false) { base.bajo = { k, dif: parEn(e, k)?.dif ?? e.max, antes: parEn(ant, k)?.dif ?? null, confirmado: !!confirmadoEn(rachaDe(pies, previa, ant, k)) }; break; }
     return { ...base, k: e.punto, lado: e.lado || "", dif: e.max };
   }
-  // Manda el punto de más de 4 °C, si lo hay; si no, el que lleva más mediciones tibio, y luego el más tibio.
-  tibios.sort((a, b) => (b.dif > REGLA.fuerte) - (a.dif > REGLA.fuerte) || b.dias.length - a.dias.length || b.dif - a.dif);
-  const t = tibios[0], n = t.dias.length;
-  let m = 0;
-  for (let x = t.dias[0]; x < dia; x = diaAntes(x, -1)) if (menos?.[x]) m++;
-  // No bajó: 2 días o más desde que se confirmó, 2 días caminando menos, o lo marcas tú.
-  const noBaja = n >= 2 && (diasEntre(t.dias[1], dia) >= 2 || m >= 2 || !!extra.nobaja);
-  const nivel = e.max > REGLA.fuerte || noBaja ? "hoy" : n >= 2 ? "camina" : "mide";
-  return { ...base, nivel, k: t.k, lado: t.lado, dif: t.dif, dias: t.dias, menos: m };
+  // Manda el punto más urgente; si empatan, el que lleva más mediciones tibio, y luego el más tibio.
+  tibios.sort((a, b) => URGE[b.nivel] - URGE[a.nivel] || b.dias.length - a.dias.length || b.dif - a.dif);
+  const t = tibios[0];
+  return { ...base, nivel: t.nivel, k: t.k, lado: t.lado, dif: t.dif, dias: t.dias, menos: t.m, confirmado: t.conf };
 }
 // <<< núcleo de pies
+// >>> núcleo de lecturas: qué número es una lectura rara y cómo se guarda aparte. Lo prueba herramientas/pruebas/lecturas.test.mjs.
+// Decisión de Mary (dic 2026): una lectura imposible no se bloquea. La app avisa que es rara y deja corregirla; si la persona la
+// guarda igual, queda marcada como rara en S.raras. Ahí no cuenta en promedios, patrones ni avisos, y sí sale en el resumen para
+// el médico. Los rangos son lo que alcanzan a marcar los aparatos de casa: fuera de eso, el glucómetro dice LO o HI.
+const RANGOS = Object.freeze({ glucosa: Object.freeze({ min: 20, max: 600 }), alta: Object.freeze({ min: 70, max: 250 }), baja: Object.freeze({ min: 40, max: 150 }) });
+// Lo más grande que puede dar un aparato, aunque sea raro. Con más cifras ya no es una lectura y no se guarda ni como rara.
+const TOPE = Object.freeze({ glucosa: 9999, presion: 999 });
+const enRango = (v, r) => Number.isFinite(v) && v >= r.min && v <= r.max;
+const glucosaRara = v => !enRango(v, RANGOS.glucosa);
+const presionRara = (s, d) => !(enRango(s, RANGOS.alta) && enRango(d, RANGOS.baja) && s > d);
+const guardable = (v, tope) => Number.isFinite(v) && v >= 0 && v <= tope;
+// Lo que escribió la persona en un campo de número: null si lo dejó vacío, NaN si no se entiende y el número si sí (con coma o punto).
+function numeroDe(el) {
+  if (el?.validity?.badInput) return NaN;
+  const t = String(el?.value ?? "").trim();
+  if (!t) return null;
+  const v = Number(t.replace(",", "."));
+  return Number.isFinite(v) ? v : NaN;
+}
+// Por qué un número no se puede guardar ni como lectura rara; "" si sí se puede.
+function errLectura(v, tope, ejemplo, vacio = "Escribe el número que marca tu aparato.") {
+  if (v === null) return vacio;
+  if (!Number.isFinite(v)) return `No entendimos el número. Escríbelo solo con cifras, como ${ejemplo}.`;
+  if (v < 0 || v > tope) return `${v} no puede ser una lectura. Revisa el número y escríbelo otra vez.`;
+  return "";
+}
+// Las lecturas raras guardadas: solo glucosa y presión, con su fecha, su hora y números que se puedan guardar. Lo demás se quita.
+// Quedan de la más vieja a la más nueva.
+function limpiaRaras(lista) {
+  const dia = x => typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x), hora = x => typeof x === "string" && /^\d{1,2}:\d{2}$/.test(x);
+  const orden = r => r.k + r.h.padStart(5, "0");
+  return (Array.isArray(lista) ? lista : []).flatMap(r => {
+    if (!r || typeof r !== "object" || !dia(r.k)) return [];
+    const h = hora(r.h) ? r.h : "";
+    if (r.tipo === "glucosa" && guardable(r.v, TOPE.glucosa)) return [{ tipo: "glucosa", k: r.k, h, m: ["ayunas", "antes", "despues"].includes(r.m) ? r.m : "antes", v: r.v }];
+    if (r.tipo === "presion" && guardable(r.s, TOPE.presion) && guardable(r.d, TOPE.presion)) return [{ tipo: "presion", k: r.k, h, s: r.s, d: r.d }];
+    return [];
+  }).sort((a, b) => orden(a).localeCompare(orden(b)));
+}
+// Lo que ya estaba guardado fuera de rango (de una copia, o de antes de esta regla) pasa a las raras, para que no cuente en
+// promedios ni avisos. Una presión sin fecha o sin números se quita.
+function separaRaras(s) {
+  const raras = Array.isArray(s?.raras) ? [...s.raras] : [], gluc = [], presion = [];
+  for (const g of Array.isArray(s?.gluc) ? s.gluc : []) {
+    if (g && typeof g === "object" && glucosaRara(g.v)) raras.push({ tipo: "glucosa", k: g.k, h: g.h, m: g.m, v: g.v });
+    else gluc.push(g);
+  }
+  for (const p of Array.isArray(s?.presion) ? s.presion : []) {
+    if (!p || typeof p !== "object" || !/^\d{4}-\d{2}-\d{2}$/.test(p.k) || !Number.isFinite(p.s) || !Number.isFinite(p.d)) continue;
+    if (presionRara(p.s, p.d)) raras.push({ tipo: "presion", k: p.k, h: p.h, s: p.s, d: p.d });
+    else presion.push(p);
+  }
+  return { gluc, presion, raras: limpiaRaras(raras) };
+}
+// <<< núcleo de lecturas
 // >>> núcleo de rutina: la rutina de pies y tobillos, sin pantalla. Lo prueba herramientas/pruebas/rutina.test.mjs en cada cambio.
 // Los ejercicios, sus niveles y cómo se avanza vienen del programa SOPeD de la Universidad de São Paulo (Ferreira et al., 2019,
 // PLOS ONE, tabla S3, licencia CC BY 4.0), dichos en palabras simples. Dejamos fuera los de caminar, los de liga y el de pararse
@@ -3235,8 +3434,12 @@ const DIBUJO = (() => {
 const NOMBRES = ["Dedo gordo", "Bajo el dedo gordo", "Centro de la bola", "Bajo el dedo chiquito", "Medio pie", "Talón"];
 const LARGOS = ["dedo gordo", "bola bajo el dedo gordo", "centro de la bola", "bola bajo el dedo chiquito", "el medio pie, por la orilla de afuera", "talón"];
 const EJEMPLO = { d: [30.2, 31.6, 31.9, 31.2, 31.6, 29.8], i: [30.6, 31.4, 31.5, 31.0, 31.9, 29.5] };
-$("filas").innerHTML = NOMBRES.map((n, k) => `<tr id="pf${k}"><td><span class="pn"><b>${k + 1}</b>${n}</span></td><td><input type="number" inputmode="decimal" step="0.1" min="15" max="42" id="pd${k}" aria-label="Pie derecho, punto ${k + 1}"></td><td><input type="number" inputmode="decimal" step="0.1" min="15" max="42" id="pi${k}" aria-label="Pie izquierdo, punto ${k + 1}"></td><td class="dif" id="px${k}">–</td></tr>`).join("");
-const leer = id => { const v = parseFloat(String($(id).value).replace(",", ".")); return Number.isFinite(v) ? v : null; };
+$("filas").innerHTML = NOMBRES.map((n, k) => `<tr id="pf${k}"><td><span class="pn"><b>${k + 1}</b>${n}</span></td><td><input type="number" inputmode="decimal" step="0.1" min="15" max="40" id="pd${k}" aria-label="Pie derecho, punto ${k + 1}"></td><td><input type="number" inputmode="decimal" step="0.1" min="15" max="40" id="pi${k}" aria-label="Pie izquierdo, punto ${k + 1}"></td><td class="dif" id="px${k}">–</td></tr>`).join("");
+// Lee una lectura tal cual la escribiste, sin redondear. Vacío: null. Si el teléfono no entendió el número (a veces pasa con
+// coma), da NaN: cuenta como mal escrita y se pide corregirla, en vez de tomarla como vacía sin decir nada.
+const leer = id => numeroDe($(id));
+// Una lectura para el cuadro y los mensajes: 31.0, 33.24 o, si es rara, como la escribiste (334).
+const fLect = v => Number.isFinite(v) ? (lecturaValida(v) && Number.isInteger(v) ? v.toFixed(1) : String(v)) : "";
 function marcar(k) {
   qsa(".pt").forEach(p => p.classList.toggle("sel", +p.dataset.k === k));
   qsa("#filas tr").forEach((r, j) => r.classList.toggle("sel", j === k));
@@ -3248,50 +3451,59 @@ const QUE_PIES = {
   vacio: () => "Escribe tus 12 lecturas para comparar cada par.",
   hoy: () => "Ve con tu podólogo hoy mismo.",
   camina: () => "Camina la mitad o menos hasta que baje, y avísale a tu podólogo.",
-  mide: () => "Vuelve a medir ese punto para confirmar. Mañana mides otra vez.",
+  mide: () => "Puede ser algo pasajero. Vuelve a medir ese punto y mañana mide otra vez.",
   parejo: f => (f ? `Te faltan ${f} ${f === 1 ? "punto" : "puntos"}. ` : "") + "Ninguna diferencia pasa de 2.2 °C. Mide igual mañana."
 };
-// Un número mal escrito no da un aviso: se pide corregirlo, con la lectura que quizá quisiste escribir.
+// Después de «Vuelve a medir…» por más de 6 °C: qué hacer si sale igual.
+const SI_IGUAL = { mide: "Si sale igual, revisa tu pie con buena luz y mañana mide otra vez.", camina: "Si sale igual, camina la mitad o menos hasta que baje, y avísale a tu podólogo.", hoy: "Si sale igual, ve con tu podólogo hoy mismo." };
+// Una lectura rara no da un aviso: se pide revisarla, con la que quizá quisiste escribir. Si es la que marca tu termómetro,
+// se puede guardar así: queda con la marca de lectura rara y la regla no la compara.
 function queFuera(f) {
+  if (!Number.isFinite(f.v)) return `Revisa el punto ${f.k + 1} del pie ${f.pie}: no entendimos el número. Escríbelo con punto, como 31.4.`;
   const quiza = [f.v / 10, f.v * 10].find(lecturaValida);
-  return `Revisa el punto ${f.k + 1} del pie ${f.pie}: escribiste ${String(f.v)} y una lectura del pie va de 15 a 40\u00a0°C.${quiza ? ` ¿Querías escribir ${r1(quiza)}?` : ""}`;
+  return `Esa lectura es muy rara: en el punto ${f.k + 1} del pie ${f.pie} escribiste ${String(f.v)} y un pie va de 15 a 40\u00a0°C.${quiza ? ` ¿Querías escribir ${fTemp(quiza)}?` : ""} Corrígela. Si es la que marca tu termómetro, puedes guardarla así: la marcamos como rara y no la comparamos.`;
 }
 function calcularPies() {
-  const { d, i } = lecturasPies(), c = comparaPies(d, i), pies = S?.pies || {}, previa = previaDe(pies, KT);
+  const { d, i } = lecturasPies(), c = comparaPies(d, i), pies = S?.pies || {};
   c.puntos.forEach(({ k, dif, lado }) => {
     const warm = dif !== null && dif > REGLA.tibio;
-    $("px" + k).textContent = dif === null ? "–" : dif.toFixed(1);
+    $("px" + k).textContent = dif === null ? "–" : fTemp(dif);
     $("pf" + k).classList.toggle("warm", warm);
     qsa(`.pt[data-k="${k}"]`).forEach(p => p.classList.toggle("warm", warm && lado === (p.dataset.lado === "d" ? "derecho" : "izquierdo")));
   });
   for (let k = 0; k < 6; k++) [["pd", d[k]], ["pi", i[k]]].forEach(([pre, v]) => { if (v !== null && !lecturaValida(v)) $(pre + k).setAttribute("aria-invalid", "true"); else $(pre + k).removeAttribute("aria-invalid"); });
   const e = c.kmax >= 0 ? { max: c.max, punto: c.kmax, lado: c.lado, d, i } : null;
-  // «Ayer» sale de lo guardado. Solo si la app no tiene tu medición de los 2 días anteriores, lo marcas a mano.
-  $("ayer-l").hidden = !(c.max > REGLA.tibio && !previa);
+  // «Ayer» sale de lo guardado. Solo si la app no tiene tu medición de ayer, lo marcas a mano.
+  $("ayer-l").hidden = !(c.max > REGLA.tibio && !pies[diaAntes(KT, 1)]);
   const extra = { piel: $("piel").checked, ayer: !$("ayer-l").hidden && $("ayer").checked };
   const g0 = guiaPies(e, pies, S?.menos, KT, extra);
   // «No baja» se cuenta con los días que anotas «Hoy caminé menos». Si no los anotaste, lo marcas aquí.
   $("nobaja-l").hidden = g0.nivel !== "camina";
   extra.nobaja = !$("nobaja-l").hidden && $("nobaja").checked;
   const g = extra.nobaja ? guiaPies(e, pies, S?.menos, KT, extra) : g0;
-  let que = QUE_PIES[g.nivel](c.faltan), alerta = !["vacio", "parejo"].includes(g.nivel);
+  // El primer día tibio no se pinta como aviso: la guía pide dos días seguidos.
+  let que = QUE_PIES[g.nivel](c.faltan), alerta = ["piel", "hoy", "camina"].includes(g.nivel);
   if (g.nivel !== "piel" && c.fuera.length) que = queFuera(c.fuera[0]);
-  else if (g.nivel !== "piel" && c.repetir.length) { que = `Vuelve a medir el punto ${c.repetir[0] + 1} en los dos pies: más de 6 °C de diferencia casi siempre es un error al medir. Si sale igual, ve con tu podólogo hoy mismo.`; alerta = true; }
+  else if (g.nivel !== "piel" && c.repetir.length) que = `Vuelve a medir el punto ${c.repetir[0] + 1} en los dos pies: más de 6 °C de diferencia casi siempre es un error al medir. ${SI_IGUAL[g.nivel] || ""}`;
   $("res").classList.toggle("alerta", alerta);
-  $("res-num").innerHTML = c.kmax >= 0 ? `${c.max.toFixed(1)}<span class="u">°C</span>` : "–";
+  $("res-num").innerHTML = c.kmax >= 0 ? `${fTemp(c.max)}<span class="u">°C</span>` : "–";
   $("res-punto").textContent = c.kmax >= 0 ? `Punto ${c.kmax + 1}, ${LARGOS[c.kmax]}${c.lado && c.max > REGLA.tibio ? `: más tibio el pie ${c.lado}` : ""}` : "Sin lecturas todavía";
   $("res-que").textContent = que;
   ultimoPies = { ...c, d, i, guia: g, extra };
 }
-function llenarPies(src) { for (let k = 0; k < 6; k++) { $("pd" + k).value = src ? src.d[k].toFixed(1) : ""; $("pi" + k).value = src ? src.i[k].toFixed(1) : ""; } ["ayer", "nobaja", "piel"].forEach(id => $(id).checked = false); calcularPies(); }
-// Guarda las 12 lecturas del día, no solo la mayor: así mañana se compara el mismo punto.
+function llenarPies(src) { for (let k = 0; k < 6; k++) { $("pd" + k).value = fLect(src?.d?.[k]); $("pi" + k).value = fLect(src?.i?.[k]); } ["ayer", "nobaja", "piel"].forEach(id => $(id).checked = src?.[id] === true); hojaTocada = false; calcularPies(); }
+// Guarda las 12 lecturas del día, no solo la mayor: así mañana se compara el mismo punto. Una lectura rara que decidiste
+// guardar queda tal cual, y el día lleva la marca «rara»: la regla no la compara (ver comparaPies).
 function guardaPiesHoy(u) {
-  const e = { max: u.max, punto: u.kmax, lado: u.lado, d: u.d.map(v => lecturaValida(v) ? v : null), i: u.i.map(v => lecturaValida(v) ? v : null) };
+  const num = v => Number.isFinite(v) ? v : null;
+  const e = { max: u.max, punto: u.kmax, lado: u.lado, d: u.d.map(num), i: u.i.map(num) };
+  if ([...e.d, ...e.i].some(v => v !== null && !lecturaValida(v))) e.rara = true;
   if (u.extra?.ayer) e.ayer = true;
   if (u.extra?.piel) e.piel = true;
   S.pies[KT] = e;
 }
-$("filas").addEventListener("input", calcularPies);
+let hojaTocada = false;
+$("filas").addEventListener("input", () => { hojaTocada = true; calcularPies(); });
 $("filas").addEventListener("focusin", e => { const m = /^p[di](\d)$/.exec(e.target.id || ""); if (m) marcar(+m[1]); });
 ["ayer", "nobaja", "piel"].forEach(id => $(id).addEventListener("change", calcularPies));
 qsa(".pt").forEach(p => {
@@ -3301,27 +3513,46 @@ qsa(".pt").forEach(p => {
 });
 $("ejemplo").addEventListener("click", () => { llenarPies(EJEMPLO); $("copiado").textContent = "Lecturas de ejemplo: cámbialas por las tuyas."; });
 $("borrar").addEventListener("click", () => { llenarPies(null); $("copiado").textContent = "Hoja en blanco."; $("pd0").focus(); });
-$("pies-guardar").addEventListener("click", () => {
+const cuadroDe = f => $((f.pie === "derecho" ? "pd" : "pi") + f.k);
+$("pies-guardar").addEventListener("click", async () => {
   calcularPies();
-  const u = ultimoPies;
-  if (u.fuera.length) { const f = u.fuera[0]; $("copiado").textContent = `Corrige o borra la lectura del punto ${f.k + 1} del pie ${f.pie} antes de guardar.`; $((f.pie === "derecho" ? "pd" : "pi") + f.k).focus(); return; }
-  if (u.kmax < 0) { $("copiado").textContent = "Escribe al menos un par de lecturas para guardar."; return; }
+  let u = ultimoPies;
+  const nan = u.fuera.find(f => !Number.isFinite(f.v));
+  if (nan) { $("copiado").textContent = `Corrige el punto ${nan.k + 1} del pie ${nan.pie}: no entendimos el número. Escríbelo con punto, como 31.4.`; cuadroDe(nan).focus(); return; }
+  if (u.kmax < 0 && !u.fuera.length) { $("copiado").textContent = "Escribe al menos un par de lecturas para guardar."; return; }
+  // Una lectura rara: te decimos cuál es y tú eliges. Si es la que marca tu termómetro, se guarda así, con su marca.
+  if (u.fuera.length) {
+    const n = u.fuera.length, cuales = listaY(u.fuera.map(f => `${String(f.v)} °C en el punto ${f.k + 1} del pie ${f.pie}`));
+    const si = await confirmar(n === 1 ? "¿Guardar una lectura rara?" : `¿Guardar ${n} lecturas raras?`, `Escribiste ${cuales}, y un pie va de 15 a 40 °C. Si te equivocaste, corrígela. Si es lo que marca tu termómetro, la guardamos con una nota de lectura rara y no la comparamos.`, n === 1 ? "Guardarla así" : "Guardarlas así", n === 1 ? "Corregirla" : "Corregirlas");
+    if (!si) { $("copiado").textContent = ""; cuadroDe(u.fuera[0]).focus(); return; }
+    calcularPies(); u = ultimoPies;
+  }
   const antes = instantanea(), g = u.guia;
-  guardaPiesHoy(u); pintarTodo();
+  guardaPiesHoy(u); hojaTocada = false; pintarTodo();
   const que = { piel: "Busca atención hoy.", hoy: "Hoy ve con tu podólogo.", camina: "Hoy camina la mitad o menos y avísale a tu podólogo.", mide: "Mañana vuelve a medir ese punto." }[g.nivel];
-  notifica(que ? { titulo: "Lo guardamos", texto: que, progreso: true, deshacer: antes } : { titulo: g.bajo ? "¡Ya bajó!" : "¡Bien hecho!", texto: g.bajo ? "Ese punto salió parejo. Sigue midiendo cada mañana." : "Gracias por cuidar tus pies.", progreso: true, deshacer: antes });
+  const rara = u.fuera.length ? (u.kmax < 0 ? "La guardamos con la nota de lectura rara. Sin un par que se pueda comparar, mañana mide otra vez." : "Con la nota de lectura rara.") : "";
+  notifica(que ? { titulo: "Lo guardamos", texto: [que, rara].filter(Boolean).join(" "), progreso: true, deshacer: antes } : rara ? { titulo: "Lo guardamos", texto: rara, progreso: true, deshacer: antes } : { titulo: g.bajo ? "¡Ya bajó!" : "¡Bien hecho!", texto: g.bajo ? "Ese punto salió parejo. Sigue midiendo cada mañana." : "Gracias por cuidar tus pies.", progreso: true, deshacer: antes });
   if (que && !$("seguir").hidden) $("seguir").scrollIntoView({ behavior: quieto() ? "auto" : "smooth", block: "start" });
 });
 $("copiar").addEventListener("click", async () => {
   calcularPies();
   let t = `Mis pies hoy, ${fDia(T0, { day: "numeric", month: "long" })} (derecho / izquierdo):`;
-  for (let k = 0; k < 6; k++) { const d = leer("pd" + k), i = leer("pi" + k); t += `\n${k + 1}. ${NOMBRES[k]}: ${d === null ? "–" : d.toFixed(1)} / ${i === null ? "–" : i.toFixed(1)}`; }
-  if (ultimoPies.kmax >= 0) t += `\nDiferencia mayor: punto ${ultimoPies.kmax + 1}, ${ultimoPies.max.toFixed(1)} °C.`;
+  const lect = v => v === null || Number.isNaN(v) ? "–" : lecturaValida(v) ? fLect(v) : `${String(v)} (lectura rara)`;
+  for (let k = 0; k < 6; k++) t += `\n${k + 1}. ${NOMBRES[k]}: ${lect(leer("pd" + k))} / ${lect(leer("pi" + k))}`;
+  if (ultimoPies.kmax >= 0) t += `\nDiferencia mayor: punto ${ultimoPies.kmax + 1}, ${fTemp(ultimoPies.max)} °C.`;
   if ($("piel").checked) t += "\nVeo un cambio en la piel.";
   try { await navigator.clipboard.writeText(t); $("copiado").textContent = "Mensaje copiado. Pégalo en el chat de PasoSeguro."; }
   catch (err) { $("copiado").textContent = "No se pudo copiar aquí. El mensaje es: " + t; }
 });
 llenarPies(EJEMPLO); marcar(1);
+// La hoja abre con lo que guardaste hoy. Si hoy no mides: en blanco con tus datos, y el ejemplo solo en la demostración.
+// Así nunca se guardan por error las lecturas del ejemplo como si fueran tuyas.
+function hojaDeHoy() {
+  const p = S?.pies?.[KT];
+  llenarPies(p && Array.isArray(p.d) && Array.isArray(p.i) ? p : S?.modo === "real" ? null : EJEMPLO);
+  $("ejemplo").hidden = S?.modo === "real";
+  $("copiado").textContent = p ? "Estas son tus lecturas de hoy. Si vuelves a medir, cámbialas y guarda otra vez." : S?.modo === "real" ? "Escribe tus lecturas de hoy. La app solo resta números y no sustituye la revisión de tu podólogo." : "Las lecturas que ves son un ejemplo. La app solo resta números y no sustituye la revisión de tu podólogo.";
+}
 function panel(n) {
   qsa("[data-tab]").forEach(x => x.setAttribute("aria-pressed", x.dataset.tab === n ? "true" : "false"));
   qsa(".panel").forEach(p => p.hidden = p.dataset.panel !== n);
@@ -3415,7 +3646,7 @@ function pintarHuella() {
   if (!$("hu-estado")) return;
   const p = S.pies[KT], kg = S.peso[KT], bat = Math.round(S.bateria * 100);
   $("hu-estado").textContent = huHora ? `La app registró sola tu lectura de las ${fHora(huHora)}` : p ? "Hoy ya registraste tus pies." : "Todavía no te subes hoy.";
-  $("hu-cifras").innerHTML = `<div><div class="num">${kg ? r1(kg) : "–"} <small>kg</small></div><span class="small">tu peso de hoy</span></div><div><div class="num">${p ? r1(p.max) : "–"} <small>°C</small></div><span class="small">diferencia mayor</span></div><div><div class="num">${bat} <small>%</small></div><span class="small">de batería</span></div>`;
+  $("hu-cifras").innerHTML = `<div><div class="num">${kg ? r1(kg) : "–"} <small>kg</small></div><span class="small">tu peso de hoy</span></div><div><div class="num">${p && p.max >= 0 ? fTemp(p.max) : "–"} <small>°C</small></div><span class="small">diferencia mayor</span></div><div><div class="num">${bat} <small>%</small></div><span class="small">de batería</span></div>`;
   const pesos = ultimos(14).map(x => S.peso[x]).filter(Boolean);
   $("hu-tend").textContent = pesos.length > 1 ? `En dos semanas, tu peso fue de ${r1(pesos[0])} a ${r1(pesos.at(-1))} kg.` : "";
   $("hu-detalles").innerHTML = [["Conexión", "WiFi de tu casa"], ["Batería", `${bat} %, unos ${mesesBateria(S.bateria)} meses más`], ["Última lectura", huHora ? `hoy, ${fHora(huHora)}` : p ? "hoy" : "ayer"], ["Sin internet", "guarda hasta 30 días"], ["Número", "HU-000123"]].map(([a, b]) => `<li><span>${a}</span><b>${esc(b)}</b></li>`).join("");
@@ -3439,6 +3670,15 @@ function subirme() {
     const src = { d: EJEMPLO.d.map(x => +(x + ruido()).toFixed(1)), i: EJEMPLO.i.map(x => +(x + ruido()).toFixed(1)) };
     if ($("hu-tibio").checked) src.d[2] = +(src.i[2] + 2.4).toFixed(1);
     else for (let n = 0; n < 6; n++) if (Math.abs(src.d[n] - src.i[n]) > 1.6) src.d[n] = +(src.i[n] + 0.6).toFixed(1);
+    // Con tus datos, la báscula de prueba no escribe en tus registros: sus lecturas, su peso y su balanceo son inventados.
+    if (S.modo === "real") {
+      const c = comparaPies(src.d, src.i);
+      huOcupada = false; btn.disabled = false;
+      $("hu-cifras").classList.remove("cargando"); $("hu-cifras").setAttribute("aria-busy", "false");
+      voz.textContent = `Tu báscula de prueba dice: "Listo". En esta prueba la diferencia mayor salió de ${fTemp(c.max)} °C. Es una demostración: no la guardamos en tus registros.`;
+      aviso("Es una demostración: no guardamos esas lecturas en tus registros. Las tuyas las escribes en la hoja de abajo.");
+      return;
+    }
     llenarPies(src);
     guardaPiesHoy(ultimoPies);
     S.peso[KT] = +((S.peso[K(dOff(-1))] || 72.5) + ruido() / 2).toFixed(1);
@@ -3489,7 +3729,7 @@ function msgTibio(g) {
   const n = nombreCorto(), L = [`Hola${n ? `, soy ${n}` : ""}.`];
   if (g.dias.length) {
     L[0] += ` Un punto de mi pie ${g.lado || "derecho"} salió más tibio que el mismo punto del otro pie: punto ${g.k + 1}, ${LARGOS[g.k]}.`;
-    for (let x = g.dias[0]; x <= g.dia; x = diaAntes(x, -1)) { const par = parEn(S.pies[x], g.k); if (par) L.push(`${nomDia(x)}: ${r1(par.dif)} °C de diferencia.`); }
+    for (let x = g.dias[0]; x <= g.dia; x = diaAntes(x, -1)) { const par = parEn(S.pies[x], g.k); if (par) L.push(`${nomDia(x)}: ${fTemp(par.dif)} °C de diferencia.`); }
     const m = diasMenos(g); if (m) L.push(`Caminé menos ${m} ${m === 1 ? "día" : "días"}.`);
   }
   if (g.nivel === "piel") L.push("Veo un cambio en la piel de mis pies.");
@@ -3500,7 +3740,7 @@ const accionesAviso = g => `<div class="btns"><a class="btn" href="https://wa.me
 // Los pasos de cada nivel: qué hacer, por qué y, si lleva, su botón.
 const PASOS_TIBIO = {
   piel: [["Busca atención hoy", "Marcaste un cambio en la piel de tus pies. No esperes al termómetro.", "avisa"]],
-  mide: [["Vuelve a medir ese punto para confirmar", "En los dos pies. Si ahora sale parejo, corrige tu lectura."], ["Revisa tu pie con buena luz", "Si ves una herida, una ampolla o piel roja e hinchada, busca atención hoy."], ["Mañana mide otra vez", "Si ese punto sigue tibio, toca caminar menos y avisarle a tu podólogo."]],
+  mide: [["Vuelve a medir ese punto ahora", "En los dos pies, por si fue un error al medir. Si ahora sale parejo, corrige tu lectura."], ["Revisa tu pie con buena luz", "Si ves una herida, una ampolla o piel roja e hinchada, busca atención hoy."], ["Mañana mide otra vez", "Un solo día puede ser algo pasajero. Si ese punto sale tibio dos días seguidos, toca caminar la mitad o menos y avisarle a tu podólogo."]],
   camina: [["Camina la mitad o menos hasta que baje", "", "menos"], ["Avísale a tu podólogo", "Mándale tus lecturas de estos días.", "avisa"], ["Mañana vuelve a medir ese punto", "Si no baja en 2 días o pasa de 4 °C, ve con tu podólogo ese mismo día."]],
   hoy: [["Ve con tu podólogo hoy mismo", "Mándale tus lecturas antes de ir. Si no te puede ver hoy, busca atención hoy en otro lugar.", "avisa"], ["Sigue caminando la mitad o menos", "", "menos"], ["Revisa tu pie con buena luz", "Si ves una herida, una ampolla o piel roja e hinchada, díselo a quien te revise."]]
 };
@@ -3510,12 +3750,12 @@ function pintarSeguir() {
   const g = seguimientoHoy(), activo = !!g && g.nivel in TITULO_TIBIO, bajo = !!g && g.nivel === "parejo" && !!g.bajo;
   card.hidden = !(activo || bajo);
   if (card.hidden) return;
-  card.classList.toggle("alerta", activo);
+  card.classList.toggle("alerta", activo && g.nivel !== "mide");
   const donde = k => `Punto ${k + 1}, ${LARGOS[k]}`;
   if (bajo) {
     $("seguir-etq").textContent = "Tu punto tibio";
     $("t-seguir").textContent = "Ya bajó";
-    $("seguir-donde").textContent = `${donde(g.bajo.k)}: hoy salió ${r1(g.bajo.dif)} °C${g.bajo.antes !== null ? ` y la vez anterior ${r1(g.bajo.antes)} °C` : ""}. Ya puedes caminar como siempre. Sigue midiendo cada mañana.`;
+    $("seguir-donde").textContent = `${donde(g.bajo.k)}: hoy salió ${fTemp(g.bajo.dif)} °C${g.bajo.antes !== null ? ` y la vez anterior ${fTemp(g.bajo.antes)} °C` : ""}.${g.bajo.confirmado ? " Ya puedes caminar como siempre." : ""} Sigue midiendo cada mañana.`;
     $("seguir-dias").innerHTML = ""; $("seguir-dias").hidden = true; $("seguir-pasos").innerHTML = "";
     return;
   }
@@ -3528,7 +3768,7 @@ function pintarSeguir() {
   if (conPunto) {
     for (let x = g.dias[0]; x <= KT; x = diaAntes(x, -1)) {
       const par = parEn(S.pies[x], g.k), aMano = !S.pies[x] && S.pies[diaAntes(x, -1)]?.ayer === true;
-      chips.push(`<li class="${par ? (par.dif > REGLA.tibio ? "tibio" : "parejo") : "sin"}"><span>${nomDia(x)}</span><b>${par ? `<span class="num">${r1(par.dif)}<span class="u">°C</span></span>` : aMano ? "más de 2.2 °C" : x === KT ? "falta medir" : "sin medir"}</b></li>`);
+      chips.push(`<li class="${par ? (par.dif > REGLA.tibio ? "tibio" : "parejo") : "sin"}"><span>${nomDia(x)}</span><b>${par ? `<span class="num">${fTemp(par.dif)}<span class="u">°C</span></span>` : aMano ? "más de 2.2 °C" : x === KT ? "falta medir" : "sin medir"}</b></li>`);
     }
     if (!g.pendiente) chips.push('<li class="sigue"><span>Mañana</span><b>vuelve a medir</b></li>');
   }
@@ -3561,7 +3801,10 @@ document.addEventListener("click", async e => {
 function pintarCaminar() {
   const el = $("caminar"); if (!el) return;
   const p = S.pies[KT], min = S.camina[KT];
-  if (p && p.max > 2.2) {
+  if (p && p.max > REGLA.tibio && seguimientoHoy()?.nivel === "mide") {
+    $("t-caminar").textContent = "Hoy revisa tus pies";
+    el.innerHTML = `<p>Un punto salió más tibio esta mañana. Puede ser algo pasajero: revisa tus pies con buena luz y mañana vuelve a medir ese punto.</p><div class="btns"><a class="btn" href="#pies">Mira qué hacer</a></div>`;
+  } else if (p && p.max > REGLA.tibio) {
     $("t-caminar").textContent = "Hoy cuida tus pies";
     el.innerHTML = `<p>Un punto salió más tibio esta mañana. Hoy camina menos, revisa tus pies y mañana vuelve a subirte a tu báscula.</p><div class="btns">${botonMenos()}<a class="btn lite" href="#pies">Mira qué hacer</a></div>`;
   } else if (!p) {
@@ -3634,12 +3877,15 @@ function enlazarEco(tipo) {
     $("mal-v").focus();
     $("f-mal").addEventListener("submit", e => {
       e.preventDefault();
-      const v = +$("mal-v").value;
-      if (!(v >= 20 && v <= 600)) { $("mal-err").textContent = "Escribe el número que marcó tu glucómetro, entre 20 y 600."; $("mal-v").focus(); return; }
+      const v = numeroDe($("mal-v")), no = errLectura(v, TOPE.glucosa, 130, "Escribe el número que marcó tu glucómetro.");
+      if (no) { $("mal-err").textContent = no; $("mal-v").focus(); return; }
+      const rara = glucosaRara(v);
+      if (rara && !confirmaRara($("f-mal"), String(v), $("mal-err"), $("mal-v"), avisoGlucRara(v, true, "Ver mi plan así"), "Ver mi plan así")) return;
       const g = { k: KT, h: hm(), m: new Date().getHours() < 10 ? "ayunas" : "antes", v };
-      S.gluc.push(g); S.mal.push({ k: KT, h: g.h, v, tipo: "numero" }); pintarTodo();
+      if (rara) (S.raras ||= []).push({ tipo: "glucosa", ...g }); else S.gluc.push(g);
+      S.mal.push({ k: KT, h: g.h, v, tipo: "numero", ...(rara && { rara: true }) }); pintarTodo();
       $("hoja-t").textContent = "Tu plan";
-      c.innerHTML = planHTML(v, true) + `<div class="btns col">${telMed()}${famBtn()}<button class="btn lite" type="button" id="mal-ok">Listo</button></div><p class="small pie">Anotamos tu número para tu próxima cita.</p>`;
+      c.innerHTML = planHTML(v, true) + `<div class="btns col">${telMed()}${famBtn()}<button class="btn lite" type="button" id="mal-ok">Listo</button></div><p class="small pie">${rara ? "Anotamos tu número marcado como lectura rara, para tu próxima cita." : "Anotamos tu número para tu próxima cita."}</p>`;
       cierre(); $("mal-ok").focus();
     });
     $("mal-sin").addEventListener("click", () => {
@@ -3669,14 +3915,18 @@ document.addEventListener("click", e => {
   aviso(S.recordar[id] ? "Te avisamos un mes antes." : "Ya no te lo recordamos.");
 });
 function resumenPod() {
-  const dias = ultimos(14), con = dias.filter(x => S.pies[x]);
-  const tib = con.filter(x => S.pies[x].max > 2.2);
+  const dias = ultimos(14), con = dias.filter(x => S.pies[x]), comp = con.filter(x => S.pies[x].max >= 0);
+  const tib = comp.filter(x => S.pies[x].max > REGLA.tibio);
   const pesos = dias.map(x => S.peso[x]).filter(Boolean), bal = dias.map(x => S.balanceo[x]).filter(Boolean);
   const corto = x => fDia(fromK(x), { day: "numeric", month: "long" });
   const L = [`Resumen de pies de ${S.nombre || "Lupita"}, del ${corto(dias[0])} al ${corto(dias.at(-1))}`, ""];
-  L.push(`Mediciones en la báscula PasoSeguro Huella: ${con.length} de 14 días. Talla ${S.talla}.`);
-  L.push(tib.length ? `Puntos con más de 2.2 °C de diferencia: ${tib.map(x => `${corto(x)}, ${NOMBRES[S.pies[x].punto].toLowerCase()}${S.pies[x].lado ? ` del pie ${S.pies[x].lado}` : ""}, ${r1(S.pies[x].max)} °C`).join("; ")}.` : "Puntos con más de 2.2 °C de diferencia: ninguno.");
-  if (con.length) L.push(`Diferencia mayor, en promedio: ${r1(prom(con.map(x => S.pies[x].max)))} °C.`);
+  // Con datos reales las lecturas se escriben a mano (la báscula aún no existe) y la talla no se ha elegido: no se inventan.
+  L.push(S.modo === "real" ? `Mediciones de la temperatura de sus pies: ${con.length} de 14 días.` : `Mediciones en la báscula PasoSeguro Huella: ${con.length} de 14 días. Talla ${S.talla}.`);
+  L.push(tib.length ? `Puntos con más de 2.2 °C de diferencia: ${tib.map(x => `${corto(x)}, ${NOMBRES[S.pies[x].punto].toLowerCase()}${S.pies[x].lado ? ` del pie ${S.pies[x].lado}` : ""}, ${fTemp(S.pies[x].max)} °C`).join("; ")}.` : "Puntos con más de 2.2 °C de diferencia: ninguno.");
+  if (comp.length) L.push(`Diferencia mayor, en promedio: ${fTemp(Math.round(prom(comp.map(x => S.pies[x].max)) * 100) / 100)} °C.`);
+  // Las lecturas raras que la persona decidió guardar: van aparte, para que el podólogo las revise.
+  const raras = con.flatMap(x => comparaPies(S.pies[x].d, S.pies[x].i).fuera.filter(f => Number.isFinite(f.v)).map(f => `${corto(x)}, punto ${f.k + 1} del pie ${f.pie}: ${String(f.v)} °C`));
+  if (raras.length) L.push(`Lecturas raras que guardó (fuera de 15 a 40 °C, sin comparar): ${raras.join("; ")}.`);
   const menosD = dias.filter(x => S.menos?.[x]), pielD = con.filter(x => S.pies[x].piel);
   if (menosD.length) L.push(`Días que caminó menos por un punto tibio: ${menosD.map(corto).join(", ")}.`);
   if (pielD.length) L.push(`Al medir, marcó un cambio en la piel: ${pielD.map(corto).join(", ")}.`);
@@ -3706,9 +3956,10 @@ function resumenFamilia() {
   const dias = ultimos(7), fam = S.familia[0];
   const a = S.gluc.filter(g => g.m === "ayunas" && dias.includes(g.k)), ok = a.filter(g => estadoGluc(g).c === "ok").length;
   let tom = 0, deb = 0; dias.forEach(x => { const t = tomasDia(x); tom += t.tomadas; deb += x === KT ? t.debidas : t.total; });
-  const tib = dias.filter(x => S.pies[x] && S.pies[x].max > 2.2).length;
-  const quien = fam && /hij[oa]/.test(fam.rel || "") ? "a tu mamá" : "a Lupita";
-  return `Hola, ${fam ? fam.nombre : ""}. Así le fue ${quien} esta semana: glucosa en ayunas en su rango ${ok} de ${a.length} mañanas, ${Math.min(tom, deb)} de ${deb} pastillas y ${tib ? `${tib} ${tib === 1 ? "día" : "días"} con un pie tibio` : "pies parejos"}. ${tib ? "Ayúdale a revisar sus pies y a ir con su podólogo." : "Si puedes, márcale para felicitarla."}`;
+  const tib = dias.filter(x => S.pies[x] && S.pies[x].max > REGLA.tibio).length;
+  // El nombre de quien usa la app (Lupita solo en la demostración).
+  const quien = fam && /hij[oa]/.test(fam.rel || "") ? "a tu mamá" : `a ${S.modo === "real" ? nombreCorto() || "tu familiar" : "Lupita"}`;
+  return `Hola, ${fam ? fam.nombre : ""}. Así le fue ${quien} esta semana: glucosa en ayunas en su rango ${ok} de ${a.length} mañanas, ${Math.min(tom, deb)} de ${deb} pastillas y ${tib ? `${tib} ${tib === 1 ? "día" : "días"} con un pie tibio` : "pies parejos"}. ${tib ? "Ayúdale a revisar sus pies y a ir con su podólogo." : "Si puedes, márcale para felicitarle."}`;
 }
 function pintarFamilia() {
   if (!$("fam-quien")) return;
@@ -3737,13 +3988,25 @@ function proximaToma(k = KT, ahora = minutos(hm())) {
   const pend = [...S.meds].sort((a, b) => minutos(a.hora) - minutos(b.hora)).filter(m => !t[m.id]);
   return pend.find(m => minutos(m.hora) <= ahora + 60) || pend[0];
 }
+// La última lectura rara del asistente, por si la persona dice «guárdala» en los siguientes minutos.
+let raraChat = null;
 function entiende(txt) {
+  if (esGuardar(txt)) {
+    const p = raraChat; raraChat = null;
+    if (!p || Date.now() - p.cuando > RARA_MIN * 60000) return "No tengo ninguna lectura rara pendiente. Dime tu número, por ejemplo «mi azúcar salió en 130».";
+    guardaRaraDe(p.a, new Date(p.cuando));
+    return p.a.de === "camina" ? `Listo, anoté ${p.a.min} minutos de caminata.` : "Listo, la guardé como lectura rara. No cuenta en tus promedios y sale en el resumen para tu médico.";
+  }
   const a = interpreta(txt), r = aplica(a, new Date(), null, txt);
+  raraChat = raraGuardable(a) ? { a, cuando: Date.now() } : null;
   switch (a.tipo) {
     case "mal": setTimeout(() => abrir("mal"), 500); return "Vamos paso a paso. Te abro tu plan.";
     case "toma": return r.med ? fin(`Anotado: ${r.med.nombre} ${r.med.para}, a las ${fHora(r.hora)}`) : r.ya ? "Esa pastilla ya estaba anotada hoy. Gracias." : "Ya tienes todas tus pastillas de hoy. Gracias.";
     case "sin-toma": return "Entendido, no la anotamos como tomada.";
-    case "raro": return "Ese número no me cuadra. ¿Me lo repites?";
+    case "raro": return `Ese número es muy raro: ${queRaro(a)}. Revísalo y dímelo otra vez.` + (!raraChat ? ""
+      : a.de === "camina" ? " Si así fue, di «guárdalo»." : " Si así lo marca tu aparato, di «guárdalo» y lo anoto como lectura rara.");
+    case "camina-cuanto": return "¿Cuántos minutos caminaste? Dímelo así: «caminé 20 minutos».";
+    case "sin-camina": return "Entendido, no lo anoto. Después de comer, caminar aunque sean 5 minutos ayuda.";
     case "glucosa": return `Anotado: ${a.v} mg/dL ${MOM[r.g.m]}. ${estadoGluc(r.g).t}.${a.v < 70 || a.v >= (S.plan.desde || 250) ? ' Si te sientes mal, di "me siento mal" y te muestro tu plan.' : ""}`;
     case "presion": return `Anotamos tu presión: ${a.s}/${a.d}.`;
     case "camina": return `Anotado: caminaste ${a.min} minutos.`;
@@ -3840,17 +4103,26 @@ document.addEventListener("click", e => { const b = e.target.closest("#apa-modo 
 $("apa-foto-in").addEventListener("change", e => agregaFoto(e.target, $("apa-foto-v"), () => { $("f-apa-g").hidden = false; $("apa-g").focus(); }));
 $("f-apa-g").addEventListener("submit", e => {
   e.preventDefault();
-  const v = +$("apa-g").value;
-  if (!(v >= 20 && v <= 600)) { $("apa-g-msg").textContent = "Escribe el número que ves en la foto, entre 20 y 600."; return; }
-  const g = { k: KT, h: hm(), m: new Date().getHours() < 10 ? "ayunas" : "antes", v }; S.gluc.push(g); pintarTodo();
-  $("apa-g-msg").textContent = `Guardamos ${v} mg/dL ${MOM[g.m]}: ${estadoGluc(g).t.toLowerCase()}.`; $("f-apa-g").hidden = true; $("apa-g").value = "";
+  const f = $("f-apa-g"), v = numeroDe($("apa-g")), no = errLectura(v, TOPE.glucosa, 130, "Escribe el número que ves en la foto.");
+  if (no) { $("apa-g-msg").textContent = no; $("apa-g").focus(); return; }
+  const rara = glucosaRara(v);
+  if (rara && !confirmaRara(f, String(v), $("apa-g-msg"), $("apa-g"), avisoGlucRara(v, false))) return;
+  const g = { k: KT, h: hm(), m: new Date().getHours() < 10 ? "ayunas" : "antes", v };
+  if (rara) (S.raras ||= []).push({ tipo: "glucosa", ...g }); else S.gluc.push(g);
+  pintarTodo();
+  $("apa-g-msg").textContent = rara ? `Guardamos ${v} mg/dL ${MOM[g.m]}, marcado como lectura rara: no cuenta en tus promedios.` : `Guardamos ${v} mg/dL ${MOM[g.m]}: ${estadoGluc(g).t.toLowerCase()}.`; f.hidden = true; $("apa-g").value = "";
 });
 $("f-pres").addEventListener("submit", e => {
   e.preventDefault();
-  const s = +$("pr-s").value, d = +$("pr-d").value;
-  if (!(s >= 70 && s <= 250 && d >= 40 && d <= 150 && s > d)) { $("pr-msg").textContent = "Revisa los números: la alta va de 70 a 250, la baja de 40 a 150 y la alta es la mayor."; return; }
+  const f = $("f-pres"), s = numeroDe($("pr-s")), d = numeroDe($("pr-d")), dos = "Escribe los dos números: la alta y la baja.";
+  const noS = errLectura(s, TOPE.presion, 128, dos), no = noS || errLectura(d, TOPE.presion, 82, dos);
+  if (no) { $("pr-msg").textContent = no; (noS ? $("pr-s") : $("pr-d")).focus(); return; }
+  const rara = presionRara(s, d);
+  if (rara && !confirmaRara(f, `${s}/${d}`, $("pr-msg"), $("pr-s"), `Esa lectura es muy rara: ${queRaro({ de: "presion", s, d })}.${s <= d ? " ¿Las escribiste al revés?" : ""} Corrígela. Si es la que marca tu baumanómetro, toca «Guardar así» y la guardamos marcada como rara.`)) return;
   const antes = instantanea();
-  S.presion.push({ k: KT, s, d }); $("pr-s").value = ""; $("pr-d").value = ""; pintarAparatos(); pintarEstudios(); notifica({ titulo: "Lo anotamos", texto: `Tu presión: ${s}/${d}.`, deshacer: antes });
+  if (rara) (S.raras ||= []).push({ tipo: "presion", k: KT, h: hm(), s, d }); else S.presion.push({ k: KT, s, d });
+  $("pr-s").value = ""; $("pr-d").value = ""; pintarAparatos(); pintarEstudios(); guardar();
+  notifica({ titulo: rara ? "La guardamos como rara" : "Lo anotamos", texto: rara ? `Tu presión: ${s}/${d}, marcada como lectura rara. No cuenta como tu última presión.` : `Tu presión: ${s}/${d}.`, deshacer: antes });
 });
 // ---------- rutina de pies y tobillos ----------
 // Una sesión a la vez, un ejercicio por pantalla. Lo que marcas («fácil», «me cansó», «me cansó mucho») sube o baja el nivel.
@@ -4263,9 +4535,9 @@ function phqBoton() {
   return hoy || tocaPhq(S.phq, KT, null) ? `<button class="btn" type="button" data-abrir="phq" id="ani-phq">${hoy ? "Cambiar mis respuestas" : "Contestar las dos preguntas"}</button>` : "";
 }
 // ---------- interfaz: confirmación, avisos con campana y esqueletos de imágenes ----------
-function confirmar(titulo, texto, si) {
+function confirmar(titulo, texto, si, no = "Cancelar") {
   const d = $("confirma");
-  $("cf-t").textContent = titulo; $("cf-d").textContent = texto; $("cf-si").textContent = si;
+  $("cf-t").textContent = titulo; $("cf-d").textContent = texto; $("cf-si").textContent = si; d.querySelector('button[value="no"]').textContent = no;
   d.returnValue = ""; d.showModal();
   return new Promise(r => d.addEventListener("close", () => r(d.returnValue === "si"), { once: true }));
 }
@@ -4304,13 +4576,33 @@ function guardar() {
 setInterval(guardar, 4000);
 document.addEventListener("visibilitychange", () => { if (document.hidden) guardar(); });
 addEventListener("pagehide", guardar);
+// Si la app se queda abierta pasada la medianoche, «hoy» cambia: guardamos y la volvemos a abrir con la fecha nueva, para no
+// anotar lo de hoy en el día de ayer. Nunca a media captura: con una hoja o un diálogo abiertos, o escribiendo, espera.
+function revisaDia() {
+  if (K(new Date()) === KT) return;
+  if (hoja.classList.contains("abierto") || document.querySelector("dialog[open]") || hojaTocada || document.activeElement?.matches?.("input,textarea,select")) return;
+  guardar(); location.reload();
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) revisaDia(); });
+addEventListener("pageshow", e => { if (e.persisted) revisaDia(); });
+setInterval(revisaDia, 30000);
+// La app abierta en dos lugares (dos pestañas, o la app instalada y el navegador): si la otra guardó algo y aquí no hay cambios
+// sin guardar, tomamos lo suyo, para que una no borre lo que anotaste en la otra. Si allá borraron todo, aquí también.
+addEventListener("storage", e => {
+  if (e.key !== CLAVE && e.key !== null) return;
+  const d = (() => { try { return JSON.parse(e.newValue); } catch { return null; } })();
+  if (!(d && d.v === 5 && d.modo === "real")) { if (S.modo === "real" && !leerLS(CLAVE)) { ultimoGuardado = JSON.stringify(S); location.reload(); } return; }
+  if (S.modo === "real" && JSON.stringify(S) !== ultimoGuardado) return;
+  S = d; normaliza(); ultimoGuardado = JSON.stringify(S);
+  ordenaTarjetas(); pintarTodo(); pintarPlan(); pintarCampana(); if (!hojaTocada) hojaDeHoy();
+});
 function registra(que, si, quien) { (S.consent ||= []).push({ que, si, quien, cuando: new Date().toISOString(), version: VERSION_LEGAL }); guardar(); }
 function firmante() { return S.privacidad?.tutor ? `${S.privacidad.tutor} (tutor de ${S.nombre})` : S.nombre || "titular"; }
 // Borra lo que pasó del plazo. Devuelve cuántos registros quitó.
 function purgar(s, meses, hoy = T0) {
   const corte = K(new Date(hoy.getFullYear(), hoy.getMonth() - meses, hoy.getDate()));
   let n = 0;
-  ["gluc", "antojos", "presion", "mal", "citas", "notis", "tacto"].forEach(c => { if (Array.isArray(s[c])) { const a = s[c].length; s[c] = s[c].filter(x => !x.k || x.k >= corte); n += a - s[c].length; } });
+  ["gluc", "raras", "antojos", "presion", "mal", "citas", "notis", "tacto"].forEach(c => { if (Array.isArray(s[c])) { const a = s[c].length; s[c] = s[c].filter(x => !x.k || x.k >= corte); n += a - s[c].length; } });
   ["tomas", "chequeo", "animo", "pies", "peso", "balanceo", "camina", "menos", "plato"].forEach(c => { for (const k in s[c] || {}) if (k < corte) { delete s[c][k]; n++; } });
   if (Array.isArray(s.rutina?.ses)) { const a = s.rutina.ses.length; s.rutina.ses = s.rutina.ses.filter(x => !x.k || x.k >= corte); n += a - s.rutina.ses.length; }
   if (s.zapatos) { for (const k in s.zapatos.rev || {}) if (k < corte) { delete s.zapatos.rev[k]; n++; } if (s.zapatos.fondo?.k < corte) { s.zapatos.fondo = null; n++; } }
@@ -4320,7 +4612,7 @@ function purgar(s, meses, hoy = T0) {
 }
 function vacio() {
   const s = muestra();
-  Object.assign(s, { modo: "real", nombre: "", gluc: [], meds: [], tomas: {}, antojos: [], animo: {}, chequeo: {}, pies: {}, citas: [], peso: {}, balanceo: {}, camina: {}, menos: {}, rutina: { ok: null, niv: {}, ses: [] }, zapatos: { rev: {}, indicado: false, fondo: null }, enfermedad: [], phq: [], phqDespues: null, plato: {}, presion: [], mal: [], familia: [], notis: [], consent: [], tacto: [], recWA: { on: false, nombre: false } });
+  Object.assign(s, { modo: "real", nombre: "", gluc: [], meds: [], tomas: {}, antojos: [], animo: {}, chequeo: {}, pies: {}, citas: [], peso: {}, balanceo: {}, camina: {}, menos: {}, rutina: { ok: null, niv: {}, ses: [] }, zapatos: { rev: {}, indicado: false, fondo: null }, enfermedad: [], phq: [], phqDespues: null, plato: {}, presion: [], raras: [], recordar: {}, mal: [], familia: [], notis: [], consent: [], tacto: [], recWA: { on: false, nombre: false } });
   return s;
 }
 function pintarNombre() {
@@ -4389,7 +4681,7 @@ $("bv-2").addEventListener("submit", e => {
   registra("Datos de salud", true, firmante());
   registra("Novedades", $("bv-mkt").checked, firmante());
   borrarLS(CLAVE_ELECCION); guardar();
-  chat.length = 0; ordenaTarjetas(); pintarTodo(); pintarPlan(); pintarCampana();
+  chat.length = 0; ordenaTarjetas(); pintarTodo(); pintarPlan(); pintarCampana(); hojaDeHoy();
   $("bienvenida").close(); location.hash = "#hoy";
   notifica({ titulo: `Listo, ${nombreCorto()}`, texto: "Guardamos tu permiso. Lo puedes ver o cambiar en Tus datos." });
 });
@@ -4424,7 +4716,7 @@ $("pv-borrar").addEventListener("click", () => {
     if (!ok) return;
     if (S.whats?.token && BOT.servidor) fetch(`${BOT.servidor}/api/cuenta`, { method: "DELETE", headers: { Authorization: `Bearer ${S.whats.token}` } }).catch(() => aviso("No pudimos borrar lo de WhatsApp. Escribe BORRAR TODO al bot."));
     borrarLS(CLAVE, CLAVE + ":respaldo", CLAVE_ELECCION); S = muestra(); ultimoGuardado = ""; chat.length = 0;
-    ordenaTarjetas(); pintarTodo(); pintarPlan(); pintarCampana(); location.hash = "#hoy";
+    ordenaTarjetas(); pintarTodo(); pintarPlan(); pintarCampana(); hojaDeHoy(); location.hash = "#hoy";
     aviso("Borramos todos tus datos de este teléfono."); abreBienvenida(1);
   });
 });
@@ -4463,13 +4755,14 @@ $("pv-subir").addEventListener("change", async () => {
       && (d.zapatos.fondo == null || (obj(d.zapatos.fondo) && fecha(d.zapatos.fondo.k) && lista(d.zapatos.fondo.senales) && (d.zapatos.fondo.senales || []).every(ident)))))
     && (d.enfermedad || []).every(e => obj(e) && fecha(e.k) && hora(e.h) && (e.fin == null || fecha(e.fin)))
     && (d.phq || []).every(x => obj(x) && fecha(x.k) && Array.isArray(x.r) && x.r.length === 2 && x.r.every(n => Number.isInteger(n) && n >= 0 && n <= 3)) && (d.phqDespues == null || fecha(d.phqDespues))
-    && Object.entries(d.plato || {}).every(([k, v]) => fecha(k) && Array.isArray(v) && v.every(p => PLATO.partes.includes(p)));
+    && Object.entries(d.plato || {}).every(([k, v]) => fecha(k) && Array.isArray(v) && v.every(p => PLATO.partes.includes(p)))
+    && (d.raras === undefined || (Array.isArray(d.raras) && limpiaRaras(d.raras).length === d.raras.length));
   if (!forma) return no();
   confirmar("¿Recuperar esta copia?", `Es de ${d.nombre}. Reemplaza lo que hay ahora en este teléfono.`, "Sí, recuperar").then(ok => {
     if (!ok) return;
     S = d; normaliza(); purgar(S, S.privacidad.retencion || 24); ultimoGuardado = "";
     registra("Recuperar mis datos desde una copia", true, firmante());
-    ordenaTarjetas(); pintarTodo(); pintarCampana(); pintarPlan(); location.hash = "#hoy";
+    ordenaTarjetas(); pintarTodo(); pintarCampana(); pintarPlan(); hojaDeHoy(); location.hash = "#hoy";
     aviso("Listo, recuperamos tu copia.");
   });
 });
@@ -4493,6 +4786,7 @@ function pintarWA() {
   const w = S.whats;
   if (w?.token) $("wa-estado").textContent = w.vinculado ? "Tu WhatsApp está conectado. Lo que mandes llega aquí." : "Falta que mandes el código desde tu WhatsApp.";
 }
+let raraWA = null;
 $("f-wa").addEventListener("submit", e => {
   e.preventDefault();
   const t = $("wa-in").value.trim(); if (!t) return;
@@ -4502,10 +4796,15 @@ $("f-wa").addEventListener("submit", e => {
   if (/^(ayuda|menu|hola|inicio)$/.test(s)) r = AYUDA;
   else if (PALABRAS[s]) r = `En el WhatsApp de verdad, ${s.toUpperCase()} ${PALABRAS[s]}. Aquí solo es una prueba.`;
   else if (/^recordar\b/.test(s)) r = "En el WhatsApp de verdad, RECORDAR y una hora, por ejemplo RECORDAR 8:00, le manda cada día un recordatorio con el botón Ya me la tomé. Aquí puede ver cómo llega: toque «Ver un recordatorio».";
-  else {
+  else if (esGuardar(t)) {
+    const p = raraWA, vale = p && Date.now() - p.cuando <= RARA_MIN * 60000; raraWA = null;
+    if (vale) { guardaRaraDe(p.a, new Date(p.cuando)); nota(`Llegó de WhatsApp, marcada como lectura rara: ${p.t}`, "#hoy"); }
+    r = respuestaGuardar(vale ? p.a : null);
+  } else {
     const a = interpreta(t);
     aplica(a, new Date(), null, t); r = respuestaWA(a);
-    if (!["nada", "raro", "sin-toma"].includes(a.tipo)) nota(`Llegó de WhatsApp: ${t}`, "#hoy");
+    raraWA = raraGuardable(a) ? { a, t, cuando: Date.now() } : null;
+    if (seAnota(a)) nota(`Llegó de WhatsApp: ${t}`, "#hoy");
     if (a.tipo === "mal") setTimeout(() => abrir("mal"), 600);
   }
   waChat.push(["yo", t], ["ps", r]);
@@ -4539,7 +4838,10 @@ async function sincronizar() {
     S.whats.vinculado = !!vinculado;
     for (const x of Array.isArray(registros) ? registros : []) {
       const txt = String(x?.texto || "").slice(0, 300), a = interpreta(txt), d = new Date(x?.cuando);
-      if (["nada", "raro", "sin-toma"].includes(a.tipo) || isNaN(d) || d > new Date(Date.now() + 6e4)) continue;
+      if (isNaN(d) || d > new Date(Date.now() + 6e4)) continue;
+      // Una lectura rara que la persona confirmó con GUARDAR: se guarda aparte, marcada como rara.
+      if (x?.rara === true && a.tipo === "raro") { if (guardaRaraDe(a, d)) nota(`Llegó de WhatsApp, marcada como lectura rara: ${txt}`, "#hoy"); continue; }
+      if (!seAnota(a)) continue;
       const boton = x?.origen === "recordatorio", r = aplica(a, d, a.tipo === "toma" && boton ? medsDeId(x?.med) : null, txt);
       if (boton) nota(`Tocaste «Ya me la tomé» en WhatsApp${r.meds ? ": " + listaY(r.meds.map(m => m.nombre)) : ""}.`, "#hoy");
       else nota(x?.voz ? `Llegó una nota de voz de WhatsApp: «${txt}»` : `Llegó de WhatsApp: ${txt}`, "#hoy");
@@ -4766,7 +5068,7 @@ document.addEventListener("click", e => {
     const frase = FRASES_VOZ[iVoz++ % FRASES_VOZ.length], a = interpreta(frase);
     waChat.push(["yo", frase, { audio: 3 }]);
     aplica(a, new Date(), null, frase);
-    if (!["nada", "raro", "sin-toma"].includes(a.tipo)) nota(`Llegó una nota de voz de WhatsApp: «${frase}»`, "#hoy");
+    if (seAnota(a)) nota(`Llegó una nota de voz de WhatsApp: «${frase}»`, "#hoy");
     waChat.push(["ps", `Escuché: «${frase}».\n${respuestaWA(a)}`]);
   } else {
     const g = grupoDemo(); if (!g) { aviso("Primero agrega una medicina en Tus medicinas."); return; }
@@ -4956,6 +5258,8 @@ document.addEventListener("click", e => {
 function normaliza() {
   // Días que caminaste menos por un punto tibio, y las 12 lecturas de cada día (si su forma no es la esperada, se quedan solo el máximo y el punto).
   const esObj = x => !!x && typeof x === "object" && !Array.isArray(x), esFecha = k => /^\d{4}-\d{2}-\d{2}$/.test(k);
+  // Las lecturas raras van aparte: lo que esté fuera de rango en la glucosa o la presión pasa ahí y no cuenta en promedios.
+  Object.assign(S, separaRaras(S));
   S.menos = Object.fromEntries(Object.entries(esObj(S.menos) ? S.menos : {}).filter(([k, v]) => esFecha(k) && v === true));
   const seis = a => Array.isArray(a) && a.length === 6 && a.every(v => v === null || Number.isFinite(v));
   Object.values(esObj(S.pies) ? S.pies : {}).forEach(e => { if (!esObj(e)) return; if (!seis(e.d) || !seis(e.i)) { delete e.d; delete e.i; } ["ayer", "piel"].forEach(c => { if (e[c] !== true) delete e[c]; }); });
@@ -5138,7 +5442,7 @@ function arranca(data) {
     S.avisoVisto = VERSION_LEGAL;
     nota("Actualizamos el aviso de privacidad el 6 de diciembre de 2026: notas de voz y recordatorios por WhatsApp, la prueba del tacto y Escuchar la pantalla.", "#aviso");
   }
-  ordenaTarjetas(); pintarTodo(); pintarPlan(); pintarCampana(); ir(true);
+  ordenaTarjetas(); pintarTodo(); pintarPlan(); pintarCampana(); hojaDeHoy(); ir(true);
   if (S.modo !== "real" && leerLS(CLAVE_ELECCION) !== "demo") trasEntrada(() => abreBienvenida(1)); else muestraCookies();
   sincronizar();
 }
