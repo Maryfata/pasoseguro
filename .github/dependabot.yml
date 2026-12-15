@@ -13,3 +13,8 @@ updates:
     directory: "/movil"
     schedule:
       interval: "weekly"
+  # El proyecto de Android (Gradle): las piezas de Google y de Capacitor del lado de Android.
+  - package-ecosystem: "gradle"
+    directory: "/movil/android"
+    schedule:
+      interval: "weekly"

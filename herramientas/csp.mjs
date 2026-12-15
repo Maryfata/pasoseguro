@@ -36,7 +36,8 @@ for (const ruta of paginas) {
     }
     const tipo = (attrs.match(/\stype="([^"]*)"/) || [])[1];
     if (tipo && !/^(text\/javascript|module)$/i.test(tipo)) continue;
-    hashes.push("'sha256-" + createHash("sha256").update(m[2], "utf8").digest("base64") + "'");
+    // Con saltos de línea de Windows (\r\n) el hash saldría distinto al del archivo que sirve GitHub (\n): se calcula como en GitHub.
+    hashes.push("'sha256-" + createHash("sha256").update(m[2].replace(/\r\n/g, "\n"), "utf8").digest("base64") + "'");
   }
   const fuentes = hashes.length || deArchivo ? ["'self'", ...hashes] : ["'none'"];
   const nueva = meta[1].replace(/script-src [^;]*/, "script-src " + fuentes.join(" "));

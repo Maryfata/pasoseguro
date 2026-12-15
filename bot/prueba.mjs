@@ -6,8 +6,8 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { execFile } from "node:child_process";
-import { interpreta, conversa, purga, horaDe } from "./nucleo.mjs";
-import { config, firmaValida, cifra, descifra, abreAlmacen, crearServidor, cuerpoWA, horaLocal, igual, limitador, ipCorta } from "./servidor.mjs";
+import { interpreta, conversa, purga, horaDe, seAnota, respuestaWA, esGuardar } from "./nucleo.mjs";
+import { config, firmaValida, cifra, descifra, abreAlmacen, crearServidor, cuerpoWA, horaLocal, igual, limitador, ipCorta, respaldoDiario } from "./servidor.mjs";
 import { transcribe, bajaAudio, limpiaTranscripcion, urlDeMeta, esOgg } from "./voz.mjs";
 
 const SECRETO = "secreto-de-prueba", ORIGEN = "https://app.pasoseguro.test";
@@ -49,6 +49,75 @@ test("entiende lo que escribe la gente", () => {
   assert.deepEqual(interpreta("caminé 5 minutos"), { tipo: "camina", min: 5 });
   assert.deepEqual(interpreta("Me siento mal"), { tipo: "mal" });
   assert.equal(interpreta("hola qué tal").tipo, "nada");
+});
+
+test("una hora no se anota como lectura y un número raro no se anota", () => {
+  // Antes «a las 7:30 mi glucosa salió 130» anotaba 30 (una baja que no pasó).
+  assert.deepEqual(interpreta("a las 7:30 mi glucosa salió 130"), { tipo: "glucosa", v: 130, m: "" });
+  assert.deepEqual(interpreta("a las 10 mi glucosa salió 95"), { tipo: "glucosa", v: 95, m: "" });
+  assert.deepEqual(interpreta("mi glucosa de las 10 de la mañana fue 95"), { tipo: "glucosa", v: 95, m: "" });
+  assert.deepEqual(interpreta("hace 15 minutos mi glucosa salió 130"), { tipo: "glucosa", v: 130, m: "" });
+  assert.deepEqual(interpreta("glucosa en ayunas 7.30 am 104"), { tipo: "glucosa", v: 104, m: "ayunas" });
+  assert.deepEqual(interpreta("130 de glucosa"), { tipo: "glucosa", v: 130, m: "" });
+  // «1,200» es mil doscientos, no 200: no se anota.
+  assert.deepEqual(interpreta("glucosa 1,200"), { tipo: "raro", de: "glucosa", v: 1200, m: "" });
+  assert.deepEqual(interpreta("glucosa 1200"), { tipo: "raro", de: "glucosa", v: 1200, m: "" });
+  assert.deepEqual(interpreta("presion 300/90"), { tipo: "raro", de: "presion", s: 300, d: 90 });
+  assert.deepEqual(interpreta("a las 10:30 presion 120/80"), { tipo: "presion", s: 120, d: 80 });
+  for (const t of ["glucosa 900", "presion 82/128", "caminé 500 minutos"]) {
+    const a = interpreta(t);
+    assert.equal(seAnota(a), false, t);
+    assert.match(respuestaWA(a), /^No lo anoté: .+\. Revíselo y escríbamelo otra vez\. Si así (lo marca su aparato|fue), escriba GUARDAR/, t);
+  }
+});
+
+test("una lectura rara se avisa y, si la persona escribe GUARDAR en 10 minutos, se anota marcada como rara", () => {
+  const u = { estado: "activo", registros: [] }, t0 = "2026-12-14T15:00:00.000Z", en = min => new Date(Date.parse(t0) + min * 60000).toISOString();
+  for (const t of ["guardar", "GUARDAR", "Guárdala", "sí, guárdalo", "Si guardala asi."]) assert.ok(esGuardar(t), t);
+  for (const t of ["no la guardes", "guardar recordatorios", "glucosa 130"]) assert.ok(!esGuardar(t), t);
+  let r = conversa(u, "glucosa 1040", t0);
+  assert.equal(r.registro, null);
+  assert.equal(r.textos[0], "No lo anoté: 1040 mg/dL es más de lo que marcan los glucómetros (de 20 a 600). Revíselo y escríbamelo otra vez. Si así lo marca su aparato, escriba GUARDAR y lo anoto como lectura rara.");
+  r = conversa(u, "Sí, guárdala", en(3));
+  assert.deepEqual(r.registro, { cuando: t0, accion: { tipo: "raro", de: "glucosa", v: 1040, m: "" }, texto: "glucosa 1040", rara: true });
+  assert.match(r.textos[0], /lectura rara/);
+  // Solo una vez: otro GUARDAR ya no anota nada.
+  r = conversa(u, "GUARDAR", en(4));
+  assert.equal(r.registro, null);
+  assert.match(r.textos[0], /No tengo ninguna lectura rara pendiente/);
+  // Pasados 10 minutos ya no se guarda.
+  conversa(u, "presion 300/20", en(5));
+  assert.equal(conversa(u, "guardar", en(16)).registro, null);
+  // Un número que no cabe en ningún aparato ni se ofrece guardar.
+  assert.doesNotMatch(conversa(u, "glucosa 123456", en(20)).textos[0], /GUARDAR/);
+  assert.equal(conversa(u, "guardar", en(21)).registro, null);
+  // Si después escribe el número bien, la rara ya no espera.
+  conversa(u, "glucosa 1040", en(30));
+  assert.equal(conversa(u, "glucosa 104", en(31)).registro.accion.v, 104);
+  assert.equal(conversa(u, "guardar", en(32)).registro, null);
+  // Una caminata muy larga también se puede confirmar.
+  conversa(u, "caminé 300 minutos", en(35));
+  assert.deepEqual(conversa(u, "guardar", en(36)).registro.accion, { tipo: "raro", de: "camina", min: 300 });
+  // La limpieza quita una rara que nadie confirmó.
+  conversa(u, "glucosa 5", en(40));
+  assert.ok(u.rara);
+  purga({ usuarios: { "5213340000001": u }, codigos: {}, vistos: [] }, new Date(Date.parse(t0) + 60 * 60000));
+  assert.equal(u.rara, undefined);
+});
+
+test("los minutos de una caminata salen de lo que dice la persona, sin inventarlos", () => {
+  assert.deepEqual(interpreta("caminé media hora"), { tipo: "camina", min: 30 });
+  assert.deepEqual(interpreta("caminé una hora"), { tipo: "camina", min: 60 });
+  assert.deepEqual(interpreta("caminé 2 horas"), { tipo: "camina", min: 120 }, "antes eran 2 minutos");
+  assert.deepEqual(interpreta("caminé hora y media"), { tipo: "camina", min: 90 });
+  assert.deepEqual(interpreta("camine 1.5 horas"), { tipo: "camina", min: 90 });
+  assert.deepEqual(interpreta("caminé a las 7:30 20 minutos"), { tipo: "camina", min: 20 }, "antes eran 7 minutos");
+  assert.deepEqual(interpreta("camine 20"), { tipo: "camina", min: 20 });
+  // Sin tiempo no se inventa: antes «ya caminé» anotaba 10 minutos y «caminé 500 minutos» anotaba 240.
+  for (const t of ["ya caminé", "caminé 3 km", "camine 5000 pasos"]) assert.deepEqual(interpreta(t), { tipo: "camina-cuanto" }, t);
+  assert.deepEqual(interpreta("caminé 500 minutos"), { tipo: "raro", de: "camina", min: 500 });
+  assert.deepEqual(interpreta("no caminé hoy"), { tipo: "sin-camina" });
+  for (const t of ["ya caminé", "no caminé hoy"]) assert.equal(seAnota(interpreta(t)), false, t);
 });
 
 test("la firma de Meta se revisa", () => {
@@ -565,8 +634,14 @@ test("zero trust: el audio solo se baja de Meta, con tope, y solo se escucha si 
   try {
     finge({ url: "http://169.254.169.254/latest/meta-data/" }, "x");
     await assert.rejects(bajaAudio(cfg, "123"), /no es de Meta/);
-    finge({ url: "https://lookaside.fbsbx.com/a" }, "x", "https://evil.test/a");
+    // Una redirección a otro sitio se revisa antes de ir: ni siquiera se pide (y el token no sale).
+    const pedidos = [];
+    globalThis.fetch = async (u, o) => { pedidos.push(String(u)); if (String(u).startsWith(cfg.graph)) return new Response(JSON.stringify({ url: "https://lookaside.fbsbx.com/a" }));
+      assert.equal(o.redirect, "manual"); assert.ok(o.signal, "toda petición a Meta lleva tope de espera");
+      return new Response(null, { status: 302, headers: { location: "https://evil.test/a" } }); };
     await assert.rejects(bajaAudio(cfg, "123"), /no es de Meta/);
+    assert.ok(!pedidos.some(u => u.includes("evil.test")), "no se pide nada a evil.test");
+    assert.equal(urlDeMeta("https://lookaside.fbsbx.com:8443/a"), false);
     finge({ url: "https://lookaside.fbsbx.com/a", mime_type: "audio/mpeg" }, "x");
     await assert.rejects(bajaAudio(cfg, "123"), e => e.formato === true);
     finge({ url: "https://lookaside.fbsbx.com/a" }, "#EXTM3U\n#EXTINF:1,\nhttp://169.254.169.254/\n");
@@ -589,5 +664,62 @@ test("zero trust: el audio solo se baja de Meta, con tope, y solo se escucha si 
     await s.manda({ from: "5213340000001", type: "audio", audio: { id: "5" } });
     await s.srv.escuchando();
     assert.match(s.enviados.at(-1)[1], /Solo escucho notas de voz grabadas en WhatsApp/);
+  } finally { await s.cierra(); }
+});
+
+test("revisión integral: crisis, presión sin separador y presión muy alta", () => {
+  for (const t of ["quiero hacerme daño", "ya no quiero vivir", "tengo dolor de pecho", "me falta el aire"]) {
+    assert.equal(interpreta(t).tipo, "crisis", t);
+    assert.match(respuestaWA(interpreta(t)), /800 911 2000.*911/s);
+    assert.equal(seAnota(interpreta(t)), false, "una crisis no se anota como registro");
+  }
+  assert.equal(interpreta("presión 12880").tipo, "nada", "sin separador no se parte en 128/80");
+  assert.deepEqual(interpreta("presión 128 80"), { tipo: "presion", s: 128, d: 80 });
+  assert.match(respuestaWA(interpreta("presión 185/100")), /911/);
+  assert.match(respuestaWA(interpreta("presión 150/122")), /911/);
+  assert.doesNotMatch(respuestaWA(interpreta("presión 128/80")), /911/);
+  assert.deepEqual(interpreta("Hace 30 minutos mi azúcar salió en 240"), { tipo: "glucosa", v: 240, m: "" });
+});
+
+test("revisión integral: el limitador no crece sin fin con una lluvia de IPs", () => {
+  const l = limitador(() => 1000);
+  for (let i = 0; i < 50_000; i++) l.permite(`ip${i}`, 5, 60e3);
+  assert.equal(l.permite("nueva", 5, 60e3), false, "pasado el tope, una IP nueva espera");
+  assert.equal(l.permite("ip1", 5, 60e3), true, "las que ya conoce siguen con su cuenta");
+});
+
+test("revisión integral: respaldo diario cifrado, se quedan los últimos días", async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "ps-resp-"));
+  try {
+    const archivo = path.join(dir, "datos.enc"), carpeta = path.join(dir, "respaldos");
+    await fs.writeFile(archivo, "cifrado");
+    for (let d = 1; d <= 9; d++) await respaldoDiario(archivo, carpeta, 7, new Date(`2026-12-0${d}T12:00:00Z`));
+    const quedan = (await fs.readdir(carpeta)).sort();
+    assert.deepEqual(quedan, ["03", "04", "05", "06", "07", "08", "09"].map(d => `datos-2026-12-${d}.enc`));
+    assert.equal(await fs.readFile(path.join(carpeta, quedan[0]), "utf8"), "cifrado");
+  } finally { await fs.rm(dir, { recursive: true, force: true }); }
+});
+
+test("revisión integral: «Más tarde» antes de medianoche pregunta por la toma de ayer, no por la de hoy", async () => {
+  let ahora = new Date("2026-12-07T05:40:00Z");
+  const s = await levanta({}, { reloj: () => ahora });
+  try {
+    const v = await (await fetch(`${s.base}/api/vincular`, { method: "POST", headers: { Origin: ORIGEN, "Content-Type": "application/json" }, body: JSON.stringify({ permiso: true, quien: "Juana Pérez" }) })).json();
+    await s.escribe("5213399999999", `VINCULAR ${v.codigo}`);
+    await fetch(`${s.base}/api/recordatorios`, { method: "PUT", headers: { Authorization: `Bearer ${v.token}`, Origin: ORIGEN, "Content-Type": "application/json" }, body: JSON.stringify({ permiso: true, quien: "Juana Pérez", recordatorios: [{ id: "m1", hora: "23:50", texto: "su pastilla de la noche" }] }) });
+    const u = s.almacen.db.usuarios["5213399999999"]; u.ultimo = ahora.toISOString();
+    // 23:50 del 6 de diciembre en Ciudad de México = 05:50 UTC del 7.
+    await s.srv.recordatorios(new Date("2026-12-07T05:50:30Z"));
+    const msg = s.enviados.at(-1)[1];
+    assert.deepEqual(msg.botones.map(b => b.id), ["toma:m1:2026-12-06", "luego:m1:2026-12-06"]);
+    ahora = new Date("2026-12-07T05:51:00Z");
+    await s.manda({ from: "5213399999999", type: "interactive", interactive: { type: "button_reply", button_reply: { id: msg.botones[1].id, title: "Más tarde" } } });
+    await s.srv.recordatorios(new Date("2026-12-07T06:21:30Z"));
+    const otra = s.enviados.at(-1)[1];
+    assert.match(otra.texto, /^Le vuelvo a preguntar/);
+    assert.deepEqual(otra.botones.map(b => b.id), ["toma:m1:2026-12-06", "luego:m1:2026-12-06"], "sigue siendo la toma del 6");
+    ahora = new Date("2026-12-07T06:22:00Z");
+    await s.manda({ from: "5213399999999", type: "interactive", interactive: { type: "button_reply", button_reply: { id: otra.botones[0].id, title: "Ya me la tomé" } } });
+    assert.equal(u.recordatorios[0].tomado, "2026-12-06", "la del 7 queda pendiente");
   } finally { await s.cierra(); }
 });

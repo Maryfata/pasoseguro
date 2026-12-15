@@ -7,7 +7,8 @@ import os from "node:os";
 import path from "node:path";
 
 const corre = (bin, args, ms) => new Promise((ok, mal) => {
-  execFile(bin, args, { timeout: ms, maxBuffer: 1 << 20, windowsHide: true }, (e, stdout, stderr) => {
+  // SIGKILL: si ffmpeg o whisper se cuelgan con un audio raro, un SIGTERM puede no bastar.
+  execFile(bin, args, { timeout: ms, killSignal: "SIGKILL", maxBuffer: 1 << 20, windowsHide: true }, (e, stdout, stderr) => {
     if (e) mal(Object.assign(new Error(`${path.basename(bin)} falló: ${e.killed ? "tardó demasiado" : e.code ?? e.message}`), { stderr: String(stderr).slice(0, 300) }));
     else ok(String(stdout));
   });
@@ -24,7 +25,19 @@ export async function carpetaTemporal(preferida) {
 // El token de Meta solo viaja a direcciones de Meta (HTTPS). Si la respuesta trae otra, no se baja nada.
 const HOSTS_META = /(^|\.)(fbsbx\.com|facebook\.com|fbcdn\.net|whatsapp\.net)$/i;
 export function urlDeMeta(u) {
-  try { const x = new URL(u); return x.protocol === "https:" && HOSTS_META.test(x.hostname) && !x.username && !x.password; } catch { return false; }
+  try { const x = new URL(u); return x.protocol === "https:" && HOSTS_META.test(x.hostname) && !x.username && !x.password && (x.port === "" || x.port === "443"); } catch { return false; }
+}
+// Ninguna petición a Meta espera para siempre: una conexión colgada trabaría la cola de notas de voz de todos.
+export const ESPERA_MS = 15_000;
+// Sigue las redirecciones a mano, revisando cada salto antes de ir (y sin pasar el token a un sitio que no sea de Meta).
+async function bajaDeMeta(url, auth, saltos = 3) {
+  for (let i = 0; i <= saltos; i++) {
+    if (!urlDeMeta(url)) throw new Error("el audio llegó de una dirección que no es de Meta");
+    const r = await fetch(url, { ...auth, redirect: "manual", signal: AbortSignal.timeout(ESPERA_MS) });
+    if (![301, 302, 303, 307, 308].includes(r.status)) return r;
+    url = new URL(r.headers.get("location") || "", url).href;
+  }
+  throw new Error("demasiadas redirecciones al bajar el audio");
 }
 
 // Lee la respuesta en pedazos y corta en cuanto pasa del tope, sin cargar todo en memoria.
@@ -46,15 +59,13 @@ export const esOgg = buf => Buffer.isBuffer(buf) && buf.length > 4 && buf.subarr
 export async function bajaAudio(cfg, mediaId) {
   if (!/^\d{1,30}$/.test(String(mediaId))) throw new Error("id de audio raro");
   const auth = { headers: { Authorization: `Bearer ${cfg.token}` } };
-  const r1 = await fetch(`${cfg.graph}/${cfg.version}/${mediaId}`, auth);
+  const r1 = await fetch(`${cfg.graph}/${cfg.version}/${mediaId}`, { ...auth, signal: AbortSignal.timeout(ESPERA_MS) });
   if (!r1.ok) throw new Error(`Meta respondió ${r1.status} al pedir el audio`);
   const info = await r1.json();
   if (!urlDeMeta(info?.url)) throw new Error("la dirección del audio no es de Meta");
   if (info.mime_type && !/^audio\/ogg\b/i.test(String(info.mime_type))) throw Object.assign(new Error("no es una nota de voz"), { formato: true });
   if (+info.file_size > cfg.audioMaxBytes) throw Object.assign(new Error("audio muy largo"), { largo: true });
-  const r2 = await fetch(info.url, auth);
-  // Si Meta redirige, fetch quita el token al cambiar de sitio; igual se revisa a dónde llegó.
-  if (!urlDeMeta(r2.url)) throw new Error("el audio llegó de una dirección que no es de Meta");
+  const r2 = await bajaDeMeta(info.url, auth);
   if (!r2.ok) throw new Error(`Meta respondió ${r2.status} al bajar el audio`);
   const buf = await leeConTope(r2, cfg.audioMaxBytes);
   if (info.sha256) {
@@ -95,3 +106,11 @@ export async function transcribe(cfg, buf) {
 }
 
 export const vozLista = cfg => !!(cfg.whisper && cfg.modelo);
+
+// Al arrancar: si el proceso se cayó a media nota, pudo quedar audio en ps-voz-*. Se borra antes de atender a nadie.
+export async function limpiaRestos(preferida) {
+  const d = await carpetaTemporal(preferida);
+  const restos = (await fs.readdir(d).catch(() => [])).filter(n => n.startsWith("ps-voz-"));
+  await Promise.all(restos.map(n => fs.rm(path.join(d, n), { recursive: true, force: true })));
+  return restos.length;
+}
