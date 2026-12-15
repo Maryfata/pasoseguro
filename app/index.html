@@ -7,7 +7,7 @@
 <meta name="description" content="Tu glucosa, tus pastillas, tus pies, tus citas y tu familia en uno o dos toques. Se instala en tu teléfono y abre sin internet.">
 <meta name="referrer" content="no-referrer">
 <!-- Política de seguridad: solo corren los scripts de esta página. Si cambias el código de un script de esta página, corre «node herramientas/csp.mjs» para actualizar los sha256. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-uEA5eIMrJjgXSD0jHnzCiLc9jVp5D3EBLb5QKECZuh4=' 'sha256-Su8bwh1KnqlCgJ1uy4H0a/68xLgp1UgGNb3zowg/Alo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-uEA5eIMrJjgXSD0jHnzCiLc9jVp5D3EBLb5QKECZuh4=' 'sha256-e3ghE79vpEH7IKw07h3LBRcymysGMqgKrXqRMAs75Sw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22 width=%22256%22 height=%22256%22%3E%3Ctitle%3EPasoSeguro%3C/title%3E%3Cg transform=%22translate%28-26.24 -27.75%29 scale%281.205%29%22%3E%3Cpath fill=%22%232B2F8F%22 fill-rule=%22evenodd%22 d=%22M164 23 C188 23 205 49 205 79 C205 111 200.67 133.51 195 165 C192.34 179.76 184.5 193 172 193 C161 193 152 179 152 163 C152 149 157 137 157 123 C157 103 139 91 139 71 C139 45 149 23 164 23Z M145 69 A17 17 0 1 0 179 69 A17 17 0 1 0 145 69Z%22/%3E%3Cpath fill=%22%232B2F8F%22 d=%22M92 57 C68 57 51 83 51 113 C51 145 55.33 167.51 61 199 C63.66 213.76 71.5 227 84 227 C95 227 104 213 104 197 C104 183 99 171 99 157 C99 137 117 125 117 105 C117 79 107 57 92 57Z%22/%3E%3Cpath fill=%22%23F26B2A%22 d=%22M145 69 A17 17 0 1 1 179 69 A17 17 0 1 1 145 69Z%22/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
 <meta name="theme-color" content="#F1EFE8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13152A" media="(prefers-color-scheme: dark)">
@@ -227,6 +227,10 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--calmring);outlin
 .toma .h{font:600 15px Lexend,sans-serif;color:var(--muted);white-space:nowrap;min-width:5.6em}
 .toma b{display:block;font-weight:700}
 .toma small{color:var(--muted);font-size:14.5px}
+/* ¿Qué pasó? con una pastilla de ayer */
+.que-paso{margin-top:12px;padding:14px 16px;border-radius:18px;background:var(--soft)}
+.que-paso p{margin:0 0 10px}
+.que-paso .btns{margin-top:4px}
 .tomar{min-height:44px;min-width:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;font:500 14.5px Lexend,sans-serif;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .tomar[aria-pressed=true]{background:var(--calmsoft);border-color:transparent;color:var(--calm)}
 .insight .n{font:500 14px Lexend,sans-serif;color:var(--muted)}
@@ -306,6 +310,9 @@ pre.resumen{white-space:pre-wrap;font:15.5px/1.55 "Atkinson Hyperlegible",Arial,
 .estudios li:last-child{border-bottom:0}
 .estudios small{grid-column:1/-1;color:var(--muted);font-size:14.5px}
 .estudios .cuando{font:500 14px Lexend,sans-serif;color:var(--brand);text-align:right}
+.estudios .cuando.ya{color:var(--warmink)}
+.estudios .est-ult{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14.5px;color:var(--muted)}
+.estudios .est-ult select{min-height:44px;font-size:15px;color:var(--ink)}
 /* más */
 .lista-mas{display:grid;gap:10px;margin-bottom:16px}
 .fila-mas{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 18px;border-radius:20px;background:var(--surface);text-decoration:none;color:var(--ink)}
@@ -726,6 +733,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .toggles li{display:flex;justify-content:space-between;align-items:center;gap:16px}
 .toggles b{display:block;font-weight:500}
 .toggles small{display:block;color:var(--muted);font-size:14.5px}
+.toggles li.fam-sub{margin-left:6px;padding-left:14px;border-left:3px solid var(--line)}
+.interruptor[aria-disabled=true]{opacity:.5;cursor:not-allowed}
 .interruptor{flex:none;width:58px;height:34px;border-radius:999px;border:0;background:var(--soft2);position:relative;cursor:pointer}
 .interruptor i{position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .15s}
 .interruptor[aria-checked=true]{background:var(--calmring)}
@@ -1113,6 +1122,7 @@ html{scroll-padding-top:76px}
    <article class="card" aria-labelledby="t-tomas">
     <h2 id="t-tomas">Tus pastillas de hoy</h2>
     <ul class="tomas" id="tomas-hoy"><li class="esq" aria-hidden="true"><i></i></li><li class="esq" aria-hidden="true"><i></i></li><li class="esq" aria-hidden="true"><i></i></li></ul>
+    <div id="tomas-que"></div>
     <p class="small pie">Si se te pasó una, no tomes doble para reponerla. Pregúntale a tu médico o farmacéutico qué hacer.</p>
    </article>
    <article class="card" aria-labelledby="t-caminar">
@@ -1171,7 +1181,7 @@ html{scroll-padding-top:76px}
     <div class="btns"><button class="btn main" type="button" id="copiar-pod"><svg class="ic" viewBox="15.0 16.0 50.0 50.0" aria-hidden="true" focusable="false"><rect x="31" y="31" width="30" height="30" rx="6"/><path d="M49 31v-4a6 6 0 0 0-6-6H25a6 6 0 0 0-6 6v18a6 6 0 0 0 6 6h4"/></svg> Copiar</button><a class="btn" id="wa-pod" href="https://wa.me/" target="_blank" rel="noopener"><svg class="ic" viewBox="14.5 12.2 50.0 50.0" aria-hidden="true" focusable="false"><path d="M22 36a18 14 0 1 1 8 12l-9 4 3-8a14 14 0 0 1-2-8z"/><circle class="f" cx="32" cy="37" r="2"/><circle class="f" cx="40" cy="37" r="2"/><circle class="f" cx="48" cy="37" r="2"/></svg> Mandar por WhatsApp</a></div>
     <p class="small pie" id="copiado-pod" aria-live="polite">Tú decides a quién se lo mandas.</p></div></details>
   <details class="card" id="estudios"><summary><span class="t">Tus estudios del año</span><span class="d" id="pd-est"></span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></summary>
-   <div class="cuerpo"><ul class="estudios" id="estudios-lista"></ul><p class="small pie">Así los recomienda la Asociación Americana de Diabetes (ADA) para muchos adultos. Tu médico puede pedirlos más seguido.</p></div></details>
+   <div class="cuerpo"><ul class="estudios" id="estudios-lista"></ul><p class="small pie">Son las recomendaciones de la Asociación Americana de Diabetes (ADA) de 2026 para la mayoría de los adultos. Tu médico decide cuáles te tocan y cuándo. Lo que anotas aquí se queda en tu teléfono.</p><details class="seguir-por"><summary>De dónde salen</summary><ol class="fuentes"><li>American Diabetes Association Professional Practice Committee for Diabetes. (2026a). 4. Comprehensive medical evaluation and assessment of comorbidities: Standards of Care in Diabetes—2026. <i>Diabetes Care, 49</i>(Suppl. 1), S61–S88. <a href="https://doi.org/10.2337/dc26-S004">https://doi.org/10.2337/dc26-S004</a></li><li>American Diabetes Association Professional Practice Committee for Diabetes. (2026b). 6. Glycemic goals, hypoglycemia, and hyperglycemic crises: Standards of Care in Diabetes—2026. <i>Diabetes Care, 49</i>(Suppl. 1), S132–S149. <a href="https://doi.org/10.2337/dc26-S006">https://doi.org/10.2337/dc26-S006</a></li><li>American Diabetes Association Professional Practice Committee for Diabetes. (2026c). 10. Cardiovascular disease and risk management: Standards of Care in Diabetes—2026. <i>Diabetes Care, 49</i>(Suppl. 1), S216–S245. <a href="https://doi.org/10.2337/dc26-S010">https://doi.org/10.2337/dc26-S010</a></li><li>American Diabetes Association Professional Practice Committee for Diabetes. (2026d). 11. Chronic kidney disease and risk management: Standards of Care in Diabetes—2026. <i>Diabetes Care, 49</i>(Suppl. 1), S246–S260. <a href="https://doi.org/10.2337/dc26-S011">https://doi.org/10.2337/dc26-S011</a></li><li>American Diabetes Association Professional Practice Committee for Diabetes. (2026e). 12. Retinopathy, neuropathy, and foot care: Standards of Care in Diabetes—2026. <i>Diabetes Care, 49</i>(Suppl. 1), S261–S276. <a href="https://doi.org/10.2337/dc26-S012">https://doi.org/10.2337/dc26-S012</a></li></ol></details></div></details>
  </div>
  </div>
 </section>
@@ -1677,12 +1687,15 @@ html{scroll-padding-top:76px}
 </section>
 
 <section class="view" data-view="familia" aria-labelledby="t-fam" hidden>
- <header class="vhead"><p class="fecha"><a href="#mas">Más</a></p><h1 id="t-fam" tabindex="-1">Tu familia</h1><p class="lede">Alguien de tu casa puede enterarse de lo importante. Tú decides qué le llega y lo puedes quitar cuando quieras.</p></header>
+ <header class="vhead"><p class="fecha"><a href="#mas">Más</a></p><h1 id="t-fam" tabindex="-1">Tu familia</h1><p class="lede">Alguien de tu casa puede acompañarte. Tú decides qué le llega y lo puedes apagar cuando quieras.</p></header>
  <div class="stack">
-  <article class="card" aria-labelledby="t-fam-quien"><h2 id="t-fam-quien">Quién te acompaña</h2><div id="fam-quien"></div>
+ <article class="card" aria-labelledby="t-fam-quien"><h2 id="t-fam-quien">Quién te acompaña</h2><div id="fam-quien"></div>
    <form id="f-fam" class="form2" novalidate style="margin-top:12px"><label class="campo">Nombre<input type="text" id="fa-nom" autocomplete="off"></label><label class="campo">Celular con WhatsApp<input type="text" id="fa-tel" inputmode="tel" autocomplete="off"></label><button class="btn" type="submit">Invitar</button></form>
    <p class="small pie" id="fa-msg" aria-live="polite"></p></article>
-  <article class="card" aria-labelledby="t-fam-que"><h2 id="t-fam-que">Qué le llega</h2><ul class="toggles" id="fam-avisos"></ul></article>
+  <article class="card" aria-labelledby="t-fam-permiso"><h2 id="t-fam-permiso">Tu permiso</h2>
+   <ul class="toggles"><li><span><b id="fam-si-t">Compartir con tu familia</b><small id="fam-si-d">Apagado: no le llega nada.</small></span><button class="interruptor" type="button" role="switch" aria-checked="false" id="fam-si" aria-labelledby="fam-si-t" aria-describedby="fam-si-d fam-permiso"><i></i></button></li></ul>
+   <p class="small" id="fam-permiso" style="margin-top:14px">Lo que compartes son datos de tu salud: por eso te pedimos este permiso aparte. Al encenderlo aceptas que PasoSeguro le mande por WhatsApp, a quien tú invites y acepte, solo lo que elijas aquí. Si lo apagas, ya no le llega nada.</p></article>
+  <article class="card" aria-labelledby="t-fam-que"><h2 id="t-fam-que">Qué le llega</h2><p class="small" id="fam-que-n">Primero enciende tu permiso, aquí arriba.</p><ul class="toggles" id="fam-avisos"></ul></article>
   <article class="card" aria-labelledby="t-fam-ej"><h2 id="t-fam-ej">Así le llega el resumen del domingo</h2><div class="chat" id="fam-ejemplo"></div><p class="small pie">Ejemplo con tus datos de esta semana. Le llegará así por WhatsApp en cuanto ese servicio esté listo.</p></article>
  </div>
 </section>
@@ -1907,6 +1920,8 @@ function muestra() {
   s.meds = [{ id: "m1", nombre: "Metformina", para: "con el desayuno", hora: "08:00" }, { id: "m2", nombre: "Losartán", para: "para la presión", hora: "08:00" }, { id: "m3", nombre: "Metformina", para: "con la cena", hora: "20:00" }];
   for (let i = 0; i < 13; i++) s.tomas[k(i)] = { m1: "8:10", m2: "8:10", m3: "20:15" };
   delete s.tomas[k(10)].m3; delete s.tomas[k(8)].m2; delete s.tomas[k(5)].m3;
+  // Ayer no anotó la de la cena: la app le pregunta «¿Qué pasó?».
+  delete s.tomas[k(12)].m3;
   s.tomas[k(13)] = { m1: "8:12", m2: "8:12" };
   const S = [7, 6.5, 5, 7.5, 7, 5.5, 6, 7, 7.5, 5.5, 6.5, 7, 6.5];
   const W = [5, 6, 4, 7, 6, 4, 5, 7, 6, 4, 6, 7, 6];
@@ -1937,7 +1952,12 @@ function muestra() {
   s.plato = { [k(1)]: ["proteina", "carbos"], [k(4)]: ["verduras", "proteina", "carbos", "agua"], [k(7)]: ["verduras", "proteina", "carbos"], [k(9)]: ["verduras", "proteina", "carbos", "agua"], [k(10)]: ["proteina", "carbos", "agua"], [k(11)]: ["verduras", "carbos"], [k(12)]: ["verduras", "proteina", "carbos", "agua"] };
   s.familia = [{ nombre: "Daniel", rel: "tu hijo", tel: "" }];
   s.avisosFam = { semanal: true, tibio: true, mal: true, pastillas: false };
-  s.recordar = { a1c: true, rinon: false, ojos: true, pies: true, dientes: false, vacunas: false, presion: false };
+  // Ya dio su permiso para compartir con su familia y eligió las tres cosas del resumen.
+  s.compartirFam = { si: true, glucosa: true, pastillas: true, pies: true };
+  s.recordar = { a1c: true, rinon: false, ojos: true, pies: true, dientes: false, vacunas: true, presion: false };
+  // Cuándo fue su último estudio de cada uno, contado desde este mes.
+  const mes = n => K(new Date(T0.getFullYear(), T0.getMonth() + n, 1)).slice(0, 7);
+  s.estudios = { a1c: mes(-3), rinon: mes(-11), ojos: mes(-13), pies: mes(-11), dientes: mes(-14), vacunas: mes(-11) }; s.estudiosAvisados = {};
   s.camina = {}; [3, 4, 7, 9, 12].forEach(i => s.camina[k(i)] = 15);
   s.menos = {};
   // La rutina de pies: la revisó con su podólogo hace dos semanas y lleva 5 sesiones.
@@ -2063,6 +2083,7 @@ function pintarTomas() {
     return `<li class="toma"><span class="h">${fHora(m.hora)}</span><span><b>${esc(m.nombre)}</b><small>${esc(m.para)}</small></span>
       <button class="tomar" type="button" data-toma="${esc(m.id)}" aria-pressed="${tom ? "true" : "false"}">${tom ? I("check", "ic s") + " " + fHora(tom) + `<span class="sr">: ${esc(m.nombre)} ${esc(m.para)}, tomada</span>` : `Ya la tomé<span class="sr">: ${esc(m.nombre)} ${esc(m.para)}</span>`}</button></li>`;
   }).join("") || `<li class="vacio-meds"><span class="small">Todavía no anotas tus medicinas.</span><a class="btn" href="#medicinas">Agregar tus medicinas</a></li>`;
+  pintarQuePaso();
 }
 function proximaCita() { return [...S.citas].filter(c => fromK(c.k) >= T0).sort((a, b) => a.k < b.k ? -1 : 1)[0]; }
 function calHTML(d) { return `<div class="cal"><b>${d.getDate()}</b><span>${d.toLocaleDateString("es-MX", { month: "short" }).replace(".", "")}</span></div>`; }
@@ -2296,22 +2317,39 @@ $("copiar-resumen").addEventListener("click", async () => {
   catch (err) { $("copiado-res").textContent = "No se pudo copiar aquí. Selecciona el texto de arriba y cópialo."; }
 });
 function pintarEstudios() {
-  const lab = S.citas.find(c => c.id === "c2"), ojo = S.citas.find(c => c.id === "c4"), pod = S.citas.find(c => c.id === "c1");
-  const cuando = c => c ? `${fDia(fromK(c.k), { day: "numeric", month: "long" })}` : "Pregúntale a tu médico";
-  const larga = d => fDia(d, { day: "numeric", month: "long", year: "numeric" });
-  const pr = S.presion.at(-1);
-  const E = [
-    ["a1c", "A1C", "Cada 3 meses mientras no esté en tu meta; cada 6 si ya lo está.", `La última fue de 7.4% el ${larga(dOff(-92))}.`, cuando(lab)],
-    ["rinon", "Riñones (orina y sangre)", "Una vez al año.", `La última fue el ${larga(dOff(-340))}.`, cuando(lab)],
-    ["ojos", "Ojos (fondo de ojo)", "Cada 1 a 2 años si todo sale bien; cada año si hay cambios.", `La última fue el ${larga(dOff(-380))}.`, cuando(ojo)],
-    ["pies", "Revisión completa de pies", "Una vez al año, y una revisión rápida en cada consulta.", `La última fue el ${larga(dOff(-350))}.`, cuando(pod)],
-    ["dientes", "Dientes", "Una revisión con el dentista al año.", `La última fue el ${larga(dOff(-400))}.`, "Ya te toca"],
-    ["vacunas", "Vacunas", "La de la influenza cada año. Pregúntale a tu médico cuáles más te tocan por tu edad, como la del neumococo y la de la hepatitis B.", `La de la influenza fue el ${larga(dOff(-330))}.`, "En temporada de frío"],
-    ["presion", "Presión", "En cada consulta. Para muchos adultos la meta es menos de 130/80.", pr ? `La última fue de ${pr.s}/${pr.d}.` : "", "En tu próxima consulta"]
-  ];
-  $("estudios-lista").innerHTML = E.map(([id, n, f, u, c]) => `<li><b>${n}</b><span class="cuando">${esc(c)}</span><small>${f} ${u}</small><button class="btn lite rec" type="button" data-rec="${id}" aria-pressed="${!!S.recordar[id]}">${S.recordar[id] ? "Te lo recordamos" : "Recordármelo"}</button></li>`).join("");
-  $("pd-est").textContent = "Te tocan cinco en los próximos tres meses";
+  // Lo que anotaste de cada estudio y, para la presión, el mes de tu última lectura. Las frecuencias y el cálculo están en el núcleo de estudios.
+  const ult = limpiaEstudios(S.estudios, KT), pr = (S.presion || []).at(-1), mes = KT.slice(0, 7);
+  if (pr && esDia(pr.k)) ult.presion = pr.k.slice(0, 7);
+  const fecha = k => fDia(fromK(k), { day: "numeric", month: "long" }), meses = Array.from({ length: 24 }, (_, i) => mesMas(mes, -i));
+  const op = (v, t, sel) => `<option value="${v}"${sel === v ? " selected" : ""}>${t}</option>`;
+  let ya = 0, pronto = 0;
+  $("estudios-lista").innerHTML = ESTUDIOS.map(e => {
+    const c = cuandoEstudio(e, ult[e.id] ?? null, S.citas, KT);
+    if (!c.cita && c.ya) ya++; else if (!c.cita && c.toca && c.toca <= mesMas(mes, 3)) pronto++;
+    const campo = e.id === "presion" ? (pr ? `<small>Tu última, en casa: ${pr.s}/${pr.d}.</small>` : "")
+      : `<label class="est-ult"><span>${e.ult[0].toUpperCase()}${e.ult.slice(1)}<span class="sr"> (${e.n})</span>:</span><select data-est="${e.id}">${op("", "Sin anotar", ult[e.id] ?? "")}${meses.map(m => op(m, `${MESES[+m.slice(5) - 1]} de ${m.slice(0, 4)}`, ult[e.id])).join("")}${op("antes", "Hace más de 2 años", ult[e.id])}${op("nunca", "Nunca", ult[e.id])}</select></label>`;
+    return `<li><b>${e.n}</b><span class="cuando${!c.cita && c.ya ? " ya" : ""}">${esc(textoCuando(e, c, KT, fecha))}</span><small>${e.f}</small>${campo}<button class="btn lite rec" type="button" data-rec="${e.id}" aria-pressed="${!!S.recordar[e.id]}">${S.recordar[e.id] ? "Te lo recordamos" : "Recordármelo"}<span class="sr">: ${e.n}</span></button></li>`;
+  }).join("");
+  $("pd-est").textContent = ya ? (ya === 1 ? "Ya te toca uno" : `Ya te tocan ${ya}`) : pronto ? (pronto === 1 ? "Te toca uno en los próximos 3 meses" : `Te tocan ${pronto} en los próximos 3 meses`) : "Cada cuánto te tocan";
+  avisaEstudios(ult);
 }
+// El recordatorio llega a la campana un mes antes, una sola vez por cada vez que te toca (el núcleo de estudios decide cuáles).
+function avisaEstudios(ult) {
+  const l = avisosEstudios(ult, S.recordar, S.estudiosAvisados, S.citas, KT);
+  if (!l.length) return;
+  S.estudiosAvisados = limpiaAvisados(S.estudiosAvisados);
+  for (const { id, toca } of l) {
+    const e = ESTUDIOS.find(x => x.id === id); S.estudiosAvisados[id] = toca;
+    nota(`${toca <= KT.slice(0, 7) ? "Ya te toca" : "Ya casi te toca"}: ${e.n}. Pide tu cita o pregúntale a tu médico.`, "#citas");
+  }
+}
+document.addEventListener("change", e => {
+  const s = e.target.closest?.("select[data-est]"); if (!s) return;
+  const id = s.dataset.est, v = s.value, antes = instantanea(), u = limpiaEstudios(S.estudios, KT);
+  if (v) u[id] = v; else delete u[id];
+  S.estudios = limpiaEstudios(u, KT); pintarEstudios(); $("estudios-lista").querySelector(`[data-est="${id}"]`)?.focus();
+  notifica({ texto: v ? "Lo anotamos." : "Lo borramos.", deshacer: antes });
+});
 
 // ---------- Medicinas y rangos ----------
 function pintarMeds() {
@@ -2326,7 +2364,7 @@ $("f-med").addEventListener("submit", e => {
   const n = $("m-nombre").value.trim(), p = $("m-para").value.trim(), h = $("m-hora").value;
   if (!n) { $("m-error").textContent = "Escribe el nombre de la medicina."; $("m-nombre").focus(); return; }
   if (!h) { $("m-error").textContent = "Elige la hora de la toma."; $("m-hora").focus(); return; }
-  S.meds.push({ id: "m" + Date.now(), nombre: n, para: p || "según tu receta", hora: h });
+  S.meds.push({ id: "m" + Date.now(), nombre: n, para: p || "según tu receta", hora: h, desde: KT });
   $("m-nombre").value = ""; $("m-para").value = ""; $("m-error").textContent = "";
   recChat.length = 0; pintarTodo(); mandaRecordatorios(); notifica({ titulo: "Agregamos tu medicina", texto: `${n}. Te la recordamos a las ${fHora(h)}` });
 });
@@ -2349,6 +2387,43 @@ document.addEventListener("click", e => {
   pintarTodo();
   if (marcar) notifica({ titulo: "¡Bien hecho!", texto: `${m.nombre} ${m.para}, a las ${fHora(S.tomas[KT][id])}`, progreso: true, deshacer: antes });
   else notifica({ texto: `La desmarcamos: ${m.nombre} ${m.para}.`, progreso: true });
+});
+// ---------- ¿Qué pasó? con una pastilla de ayer sin anotar (el núcleo de pastillas decide cuál y qué te contestamos) ----------
+// La respuesta se queda a la vista hasta que tocas «Listo»; si la deshaces, desaparece. Lo que contestas se queda en tu teléfono.
+let queResp = null, queHTML = null;
+const medDe = id => S.meds.find(x => x.id === id);
+function pintarQuePaso() {
+  const el = $("tomas-que"); if (!el) return;
+  const ayer = diaAntes(KT, 1), r = queResp;
+  if (r && (r.k !== ayer || !medDe(r.med) || (r.r === "tomada" ? !S.tomas[ayer]?.[r.med] : !(S.motivos || []).some(x => x.k === ayer && x.med === r.med && x.r === r.r)))) queResp = null;
+  let h = "";
+  if (queResp) {
+    const m = medDe(queResp.med), duda = dudaMotivo(queResp.r, m.nombre);
+    h = `<div class="que-paso"><p id="que-r" tabindex="-1">${esc(MOTIVOS[queResp.r].r)}</p><div class="btns">${duda ? '<button class="btn" type="button" data-motivo-cita>Llevarlo a mi cita</button>' : ""}${queResp.r === "olvido" ? '<a class="btn lite" href="#medicinas">Tus recordatorios</a>' : ""}<button class="btn lite" type="button" data-motivo-listo>Listo</button></div></div>`;
+  } else {
+    const m = S.motivosVisto === KT ? null : faltanAyer(S.meds, S.tomas, S.motivos, KT)[0];
+    // La hora ya puede terminar en punto («8:00 p. m.»): no le ponemos otro.
+    if (m) { const hr = fHora(m.hora); h = `<div class="que-paso" role="group" aria-labelledby="que-t"><p id="que-t"><b>Ayer no anotaste tu ${esc(m.nombre)} ${esc(m.para)}, de las ${hr}${hr.endsWith(".") ? "" : "."}</b> ¿Qué pasó?</p><div class="chips">${Object.entries(MOTIVOS).map(([id, x]) => `<button class="chip" type="button" data-motivo="${id}" data-med="${esc(m.id)}">${x.t}</button>`).join("")}</div><p class="small" style="margin:10px 0 0"><button class="enlace" type="button" data-motivo-no>Ahora no</button> · Tu respuesta se queda en tu teléfono.</p></div>`; }
+  }
+  if (h !== queHTML) { queHTML = h; el.innerHTML = h; }
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-motivo],[data-motivo-cita],[data-motivo-listo],[data-motivo-no]"); if (!b) return;
+  const ayer = diaAntes(KT, 1), primero = () => ($("tomas-que").querySelector("[data-motivo]") || document.querySelector("#tomas-hoy .tomar"))?.focus();
+  if (b.matches("[data-motivo-no]")) { S.motivosVisto = KT; queResp = null; pintarTodo(); primero(); aviso("Listo, hoy ya no te preguntamos."); return; }
+  if (b.matches("[data-motivo-listo]")) { queResp = null; pintarQuePaso(); primero(); return; }
+  if (b.matches("[data-motivo-cita]")) {
+    const m = queResp && medDe(queResp.med); if (!m) return;
+    anotaEnCita(dudaMotivo(queResp.r, m.nombre), /endocrin|m[eé]dic|internist|familiar|general|doctor|\bdra?\b/i, "Todavía no tienes una cita con tu médico. Cuando la agendes, platícale qué pasó con tu pastilla.", true);
+    return;
+  }
+  const r = b.dataset.motivo, m = medDe(b.dataset.med); if (!esMotivo(r) || !m) return;
+  const antes = instantanea();
+  if (r === "tomada") (S.tomas[ayer] ||= {})[m.id] = m.hora;
+  else S.motivos = limpiaMotivos([...(S.motivos || []), { k: ayer, med: m.id, r }]);
+  queResp = { k: ayer, med: m.id, r };
+  pintarTodo(); $("que-r")?.focus();
+  notifica({ texto: "Lo anotamos.", deshacer: antes });
 });
 
 // ---------- hoja que sube (registro) ----------
@@ -2994,6 +3069,172 @@ function compararPlato(plato, gluc, hoy) {
   return con.length >= PLATO.minimo && sin.length >= PLATO.minimo ? { con, sin } : null;
 }
 // <<< núcleo de plato
+// >>> núcleo de pastillas: «¿Qué pasó?» con una pastilla de ayer que quedó sin anotar, solo cálculos y sin pantalla. Lo prueba herramientas/pruebas/pastillas.test.mjs.
+// Usa las fechas de los núcleos de pies (diaAntes) y de enfermedad (esDia). En dos estudios de México, entre la mitad y tres de cada cuatro personas no
+// seguían su tratamiento; con insulina pesaban no planear el día (46%) y el miedo a una baja (41%). La app solo pregunta, te apoya y, si quieres, lleva la
+// pregunta a tu cita: nunca dice qué hacer con una dosis. t: el botón. r: lo que te contestamos. duda: tu pregunta para tu médico (de usted, como en tus citas).
+const MOTIVOS = Object.freeze({
+  tomada: Object.freeze({ t: "Sí me la tomé", r: "Listo, la anotamos como tomada.", duda: null }),
+  olvido: Object.freeze({ t: "Se me olvidó", r: "Le pasa a mucha gente. Ayuda dejarla junto a algo que usas cada día, como tu cepillo de dientes, o prender tus recordatorios.", duda: n => `A veces se me olvida tomar mi ${n}. ¿Qué me recomienda para no olvidarla?` }),
+  notenia: Object.freeze({ t: "No tenía", r: "Pide tu receta unos días antes de que se te acabe. Si hoy no tienes, pregúntale a tu médico o farmacéutico qué hacer.", duda: n => `A veces me quedo sin mi ${n}. ¿Cómo la consigo a tiempo?` }),
+  costo: Object.freeze({ t: "Por lo que cuesta", r: "No es tu culpa: muchas familias pagan sus medicinas de su bolsillo. Tu médico puede buscar contigo una opción que te alcance.", duda: n => `Me cuesta pagar mi ${n}. ¿Hay una opción que me alcance?` }),
+  caemal: Object.freeze({ t: "Me cae mal", r: "Cuéntale a tu médico qué sientes: a veces hay otra forma de tomarla u otra opción. Si es muy fuerte, llámale hoy.", duda: n => `Mi ${n} me cae mal. ¿Hay otra forma de tomarla u otra opción?` }),
+  miedo: Object.freeze({ t: "Miedo a una baja", r: "Qué bueno que lo dices. Tu médico puede revisar tu plan contigo. Si te sientes mal, mide tu glucosa y toca «Me siento mal».", duda: n => `Me da miedo que se me baje el azúcar con mi ${n}. ¿Qué hago para evitarlo?` }),
+  medico: Object.freeze({ t: "Me lo indicó mi médico", r: "Bien. Sigue lo que te indicó tu médico.", duda: null }),
+  otra: Object.freeze({ t: "Otra razón", r: "Gracias por contarnos. Si quieres, platícalo con tu médico.", duda: n => `A veces no me tomo mi ${n}. Quiero platicarle por qué.` })
+});
+const esMotivo = r => typeof r === "string" && Object.prototype.hasOwnProperty.call(MOTIVOS, r);
+const minDeHora = h => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(h)); return m ? +m[1] * 60 + +m[2] : 24 * 60; };
+// Las pastillas de ayer que quedaron sin anotar y sin respuesta, de la más temprana a la más tarde. Solo si anotaste alguna toma en los 7 días
+// antes de hoy: a quien no usa el botón no le preguntamos. Una medicina que agregaste después de ayer (desde) no cuenta.
+function faltanAyer(meds, tomas, motivos, hoy) {
+  if (!esDia(hoy) || !Array.isArray(meds)) return [];
+  const propio = (o, k) => !!o && typeof o === "object" && Object.prototype.hasOwnProperty.call(o, k);
+  const dia = k => propio(tomas, k) && tomas[k] && typeof tomas[k] === "object" && !Array.isArray(tomas[k]) ? tomas[k] : {};
+  const ayer = diaAntes(hoy, 1);
+  let usa = false;
+  for (let i = 1; i <= 7 && !usa; i++) { const d = dia(diaAntes(hoy, i)); usa = Object.keys(d).some(id => !!d[id]); }
+  if (!usa) return [];
+  const t = dia(ayer), dichos = new Set((Array.isArray(motivos) ? motivos : []).filter(x => x && x.k === ayer).map(x => x.med));
+  return meds.filter(m => m && typeof m.id === "string" && m.id && !(propio(t, m.id) && t[m.id]) && !dichos.has(m.id) && !(esDia(m.desde) && m.desde > ayer))
+    .sort((a, b) => minDeHora(a.hora) - minDeHora(b.hora));
+}
+// Lo que contestaste, limpio: [{ k, med, r }] con fecha, medicina y un motivo de la lista; uno por pastilla y día (gana el último).
+// «Sí me la tomé» no se guarda aquí: se anota como toma.
+function limpiaMotivos(x) {
+  const uno = new Map();
+  for (const m of Array.isArray(x) ? x : []) if (m && esDia(m.k) && typeof m.med === "string" && /^[\w-]{1,40}$/.test(m.med) && esMotivo(m.r) && m.r !== "tomada") uno.set(`${m.k}|${m.med}`, { k: m.k, med: m.med, r: m.r });
+  return [...uno.values()].sort((a, b) => a.k.localeCompare(b.k) || a.med.localeCompare(b.med));
+}
+// Tu pregunta para tu médico, con el nombre de tu medicina, o null si ese motivo no lleva pregunta.
+function dudaMotivo(r, nombre) {
+  const m = esMotivo(r) ? MOTIVOS[r] : null, n = String(nombre ?? "").trim() || "pastilla";
+  return m && m.duda ? m.duda(n) : null;
+}
+// <<< núcleo de pastillas
+// >>> núcleo de familia: lo que le llega a quien te acompaña, solo con tu permiso y solo lo que elijas. Lo prueba herramientas/pruebas/familia.test.mjs.
+// En 23 ensayos con 3,114 personas, el apoyo de la familia mejoró un poco la A1C, la presión y el autocuidado, y ayudó más cuando respetaba la autonomía.
+// Por eso el mensaje lo cuenta quien usa la app, suena a apoyo y no a vigilancia, y no lleva cifras de pastillas.
+const COMPARTE = Object.freeze(["glucosa", "pastillas", "pies"]);
+// Tu permiso (si) y lo que elegiste compartir. Sin permiso, nada; lo que no sea true queda apagado.
+function limpiaComparte(x) {
+  const o = x && typeof x === "object" && !Array.isArray(x) ? x : {};
+  return { si: o.si === true, ...Object.fromEntries(COMPARTE.map(c => [c, o[c] === true])) };
+}
+// Cuántos días de la semana, en palabras: se lee como plática y no como calificación.
+function vecesSemana(n) { return n >= 7 ? "todos los días" : n >= 5 ? "casi todos los días" : n >= 3 ? "algunos días" : n === 2 ? "dos días" : n === 1 ? "un día" : ""; }
+// El resumen del domingo. d: { quien (quien usa la app), para (a quien le llega), gluc: { dias, n, ok } (días y lecturas en ayunas, y cuántas en su
+// rango), tomas: { tomadas, debidas }, pies (días que revisó sus pies) }. Sin tu permiso, o si no hay nada que contar de lo que elegiste, no hay mensaje.
+function mensajeFamilia(comparte, d) {
+  const c = limpiaComparte(comparte), x = d && typeof d === "object" ? d : {}, L = [];
+  if (!c.si) return "";
+  const ent = v => Math.max(0, Math.floor(Number(v) || 0)), quien = String(x.quien ?? "").trim() || "Tu familiar", para = String(x.para ?? "").trim();
+  const g = x.gluc || {}, n = ent(g.n), ok = Math.min(n, ent(g.ok)), dias = Math.min(7, Math.max(ent(g.dias), n ? 1 : 0));
+  if (c.glucosa && n) L.push(`Se midió la glucosa en ayunas ${vecesSemana(dias)}${n === 1 ? (ok ? " y salió en su rango" : " y salió fuera de su rango") : ok === n ? " y siempre salió en su rango" : ok === 0 ? " y salió fuera de su rango" : `; salió en su rango ${ok} de ${n} veces`}.`);
+  const t = x.tomas || {}, deb = ent(t.debidas), tom = Math.min(deb, ent(t.tomadas));
+  if (c.pastillas && deb) L.push(tom === deb ? "Anotó todas sus pastillas." : tom / deb >= 0.8 ? "Anotó casi todas sus pastillas." : "Algunas pastillas quedaron sin anotar: un recordatorio con cariño ayuda.");
+  const p = Math.min(7, ent(x.pies));
+  if (c.pies && p) L.push(`Revisó sus pies ${vecesSemana(p)}.`);
+  if (!L.length) return "";
+  return `Hola${para ? `, ${para}` : ""}. ${quien} eligió contarte cómo le fue esta semana. ${L.join(" ")} Una forma de apoyar: pregúntale cómo se siente y qué necesita, sin regaños.`;
+}
+// <<< núcleo de familia
+// >>> núcleo de estudios: cada cuánto te toca cada estudio y cuándo te toca, solo cálculos y sin pantalla. Lo prueba herramientas/pruebas/estudios.test.mjs.
+// Frecuencias de los Estándares de Atención de la ADA 2026: A1C (6.2), presión (10.1 y 10.2), riñón (11.1a), ojos (12.3 a 12.5), pies (12.23 y 12.25),
+// dientes (4.15) y vacunas (tabla 4.3). Siempre «o cuando diga tu médico»: tu médico decide. cada: meses de la frecuencia mínima, para el recordatorio.
+// ult: cómo se dice «el último». cita: palabras de una cita tuya (quién o dónde) que cuenta para ese estudio. Usa la fecha del núcleo de enfermedad (esDia).
+const ESTUDIOS = Object.freeze([
+  Object.freeze({ id: "a1c", n: "A1C", cada: 6, ult: "el último", f: "Cada 6 meses si estás en tu meta, y cada 3 si no lo estás o te cambiaron el tratamiento, o cuando diga tu médico.", cita: /laborat|an[aá]lisis|\ba1c\b|hemoglobina/i }),
+  Object.freeze({ id: "rinon", n: "Riñones (orina y sangre)", cada: 12, ult: "el último", f: "Al menos una vez al año, en orina y en sangre, o cuando diga tu médico.", cita: /laborat|an[aá]lisis|ri[ñn][oó]n|orina/i }),
+  Object.freeze({ id: "ojos", n: "Ojos (fondo de ojo)", cada: 12, ult: "la última", f: "Cada año, o cuando diga tu médico. Si en tus revisiones no ha salido daño, tu médico puede espaciarla hasta cada 2 años.", cita: /oftalm|optom|\bojos?\b|retin/i }),
+  Object.freeze({ id: "pies", n: "Revisión completa de pies", cada: 12, ult: "la última", f: "Al menos una vez al año, o cuando diga tu médico. Si perdiste sensibilidad o ya tuviste una herida, pide que te revisen los pies en cada consulta.", cita: /pod[oó]log|\bpies?\b/i }),
+  Object.freeze({ id: "dientes", n: "Dientes", cada: 12, ult: "la última", f: "Una revisión con el dentista al menos una vez al año, o cuando diga tu médico.", cita: /dentist|dental|odont/i }),
+  Object.freeze({ id: "vacunas", n: "Vacuna de la influenza", cada: 12, ult: "la última", f: "Cada año, en temporada de frío, o cuando diga tu médico. Pregúntale qué otras vacunas te tocan por tu edad, como la del neumococo o la de la hepatitis B.", cita: /vacun|influenza/i }),
+  Object.freeze({ id: "presion", n: "Presión", cada: 6, ult: "la última", f: "En cada consulta o al menos cada 6 meses, o cuando diga tu médico. Si tienes la presión alta, mídetela también en casa. La meta para muchas personas es menos de 130/80; tu médico te dice la tuya.", cita: /endocrin|m[eé]dic|internist|familiar|general|doctor|\bdra?\b/i })
+]);
+const MESES = Object.freeze(["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]);
+const esMes = m => typeof m === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(m);
+// Un mes «AAAA-MM» más n meses (n puede ser negativo).
+function mesMas(m, n) { const [a, b] = m.split("-").map(Number), t = a * 12 + (b - 1) + n; return `${Math.floor(t / 12)}-${String(((t % 12) + 12) % 12 + 1).padStart(2, "0")}`; }
+// «marzo» si es del año de hoy, y «marzo de 2027» si no.
+function textoMes(m, hoy) { const [a, b] = m.split("-").map(Number); return `${MESES[b - 1]}${String(a) === String(hoy).slice(0, 4) ? "" : ` de ${a}`}`; }
+// Lo que anotaste de cada estudio: el mes del último («AAAA-MM»), «antes» (hace más de 2 años) o «nunca». Un mes del futuro no cuenta.
+function limpiaEstudios(x, hoy) {
+  const out = {}, o = x && typeof x === "object" && !Array.isArray(x) ? x : {}, mes = esDia(hoy) ? hoy.slice(0, 7) : "";
+  for (const e of ESTUDIOS) {
+    if (!Object.prototype.hasOwnProperty.call(o, e.id)) continue;
+    const v = o[e.id];
+    if (v === "antes" || v === "nunca" || (esMes(v) && mes && v <= mes)) out[e.id] = v;
+  }
+  return out;
+}
+// De qué mes ya te avisamos, por estudio: así no te avisamos dos veces de lo mismo.
+function limpiaAvisados(x) {
+  const out = {}, o = x && typeof x === "object" && !Array.isArray(x) ? x : {};
+  for (const e of ESTUDIOS) if (Object.prototype.hasOwnProperty.call(o, e.id) && esMes(o[e.id])) out[e.id] = o[e.id];
+  return out;
+}
+// Cuándo te toca. ultimo: lo que anotaste (para la presión, el mes de tu última lectura). La próxima cita tuya que coincide manda.
+// toca: el mes en que te toca («AAAA-MM») o null si no sabemos; ya: ya te toca; pronto: te toca este mes o el que sigue.
+function cuandoEstudio(e, ultimo, citas, hoy) {
+  const r = { cita: null, toca: null, ya: false, pronto: false };
+  if (!e || !esDia(hoy)) return r;
+  const mes = hoy.slice(0, 7);
+  if (e.cita) r.cita = (Array.isArray(citas) ? citas : []).filter(c => c && esDia(c.k) && c.k >= hoy && e.cita.test(`${c.quien ?? ""} ${c.donde ?? ""}`))
+    .sort((a, b) => (a.k + (a.h || "")).localeCompare(b.k + (b.h || "")))[0] || null;
+  if (ultimo === "antes" || ultimo === "nunca") r.toca = mes;
+  else if (esMes(ultimo) && ultimo <= mes) r.toca = mesMas(ultimo, e.cada);
+  if (r.toca) { r.ya = r.toca <= mes; r.pronto = r.toca <= mesMas(mes, 1); }
+  return r;
+}
+// Lo que dice la tarjeta. fecha: cómo escribir el día de una cita (lo pone la pantalla).
+function textoCuando(e, c, hoy, fecha) {
+  if (c.cita) return `Tu cita: ${fecha(c.cita.k)}`;
+  if (c.ya) return "Ya te toca";
+  if (c.toca) return `Te toca en ${textoMes(c.toca, hoy)}`;
+  return e.id === "presion" ? "En tu próxima consulta" : `¿Cuándo fue ${e.ult}?`;
+}
+// Los que toca recordarte: con el recordatorio prendido, sin una cita ya anotada para eso, que te toquen este mes o el que sigue y de los que
+// todavía no te avisamos para ese mes.
+function avisosEstudios(ultimos, recordar, avisados, citas, hoy) {
+  const r = recordar && typeof recordar === "object" ? recordar : {}, a = limpiaAvisados(avisados), u = ultimos && typeof ultimos === "object" ? ultimos : {};
+  return ESTUDIOS.filter(e => Object.prototype.hasOwnProperty.call(r, e.id) && r[e.id] === true)
+    .map(e => ({ e, c: cuandoEstudio(e, Object.prototype.hasOwnProperty.call(u, e.id) ? u[e.id] : null, citas, hoy) }))
+    .filter(({ e, c }) => !c.cita && c.toca && c.pronto && a[e.id] !== c.toca).map(({ e, c }) => ({ id: e.id, toca: c.toca }));
+}
+// <<< núcleo de estudios
+// >>> núcleo de peso: tu peso por semana, para ver la tendencia sin el sube y baja de cada día. Lo prueba herramientas/pruebas/peso.test.mjs.
+// No promete nada sobre tu glucosa: pesarse sin un programa no la mejoró en los estudios, y pesarse cada semana rindió igual que a diario.
+// Usa las fechas de los núcleos de pies (diaAntes) y de enfermedad (esDia).
+const PESO = Object.freeze({ min: 20, max: 300, semanas: 4 });
+const pesoValido = v => typeof v === "number" && Number.isFinite(v) && v >= PESO.min && v <= PESO.max;
+// Semanas de 7 días hacia atrás desde hoy (la 0 es esta: hoy y los 6 días antes), con cuántos días te pesaste y el promedio a una décima.
+function pesoSemanas(peso, hoy, semanas = PESO.semanas) {
+  if (!esDia(hoy)) return [];
+  const p = peso && typeof peso === "object" && !Array.isArray(peso) ? peso : {}, out = [];
+  for (let s = 0; s < semanas; s++) {
+    const vs = [];
+    for (let i = 0; i < 7; i++) { const k = diaAntes(hoy, s * 7 + i); if (Object.prototype.hasOwnProperty.call(p, k) && pesoValido(p[k])) vs.push(p[k]); }
+    out.push({ desde: diaAntes(hoy, s * 7 + 6), hasta: diaAntes(hoy, s * 7), n: vs.length, prom: vs.length ? Math.round(vs.reduce((a, b) => a + b, 0) / vs.length * 10) / 10 : null });
+  }
+  return out;
+}
+// El promedio de cada semana con datos y, si hay de esta semana y de la pasada, cuánto cambió. Sin juicios ni promesas.
+function textoPeso(sem) {
+  const kg = x => (Math.round(x * 10) / 10).toFixed(1).replace(/\.0$/, "");
+  const cual = s => s === 0 ? "esta semana" : s === 1 ? "la semana pasada" : `hace ${s} semanas`;
+  const con = (Array.isArray(sem) ? sem : []).map((x, s) => ({ x, s })).filter(({ x }) => x && x.n > 0 && Number.isFinite(x.prom));
+  if (!con.length) return "";
+  let txt;
+  if (con.length === 1) { const { x, s } = con[0], t = cual(s); txt = `${t[0].toUpperCase()}${t.slice(1)} te pesaste ${x.n === 1 ? `un día: ${kg(x.prom)} kg` : `${x.n} días: ${kg(x.prom)} kg en promedio`}.`; }
+  else txt = `Tu peso por semana, en promedio: ${con.map(({ x, s }) => `${cual(s)}, ${kg(x.prom)} kg`).join("; ")}.`;
+  if (con.length > 1 && con[0].s === 0 && con[1].s === 1) {
+    const d = Math.round((con[0].x.prom - con[1].x.prom) * 10) / 10;
+    txt += d === 0 ? " Esta semana, igual que la pasada." : ` Esta semana, ${kg(Math.abs(d))} kg ${d < 0 ? "menos" : "más"} que la pasada.`;
+  }
+  return txt + " De un día a otro el peso sube y baja por el agua y la comida; por eso lo vemos por semana.";
+}
+// <<< núcleo de peso
 // >>> núcleo de dibujos: los dibujos de la rutina (piernas, pies, silla y flechas) y de tus zapatos, con trazos simples. Los colores salen del tema.
 const DIBUJO = (() => {
   const G = Math.PI / 180, r = n => Math.round(n * 10) / 10;
@@ -3416,8 +3657,8 @@ function pintarHuella() {
   const p = S.pies[KT], kg = S.peso[KT], bat = Math.round(S.bateria * 100);
   $("hu-estado").textContent = huHora ? `La app registró sola tu lectura de las ${fHora(huHora)}` : p ? "Hoy ya registraste tus pies." : "Todavía no te subes hoy.";
   $("hu-cifras").innerHTML = `<div><div class="num">${kg ? r1(kg) : "–"} <small>kg</small></div><span class="small">tu peso de hoy</span></div><div><div class="num">${p ? r1(p.max) : "–"} <small>°C</small></div><span class="small">diferencia mayor</span></div><div><div class="num">${bat} <small>%</small></div><span class="small">de batería</span></div>`;
-  const pesos = ultimos(14).map(x => S.peso[x]).filter(Boolean);
-  $("hu-tend").textContent = pesos.length > 1 ? `En dos semanas, tu peso fue de ${r1(pesos[0])} a ${r1(pesos.at(-1))} kg.` : "";
+  // Tu peso por semana, sin el sube y baja de cada día y sin prometer nada sobre tu glucosa (núcleo de peso).
+  $("hu-tend").textContent = textoPeso(pesoSemanas(S.peso, KT));
   $("hu-detalles").innerHTML = [["Conexión", "WiFi de tu casa"], ["Batería", `${bat} %, unos ${mesesBateria(S.bateria)} meses más`], ["Última lectura", huHora ? `hoy, ${fHora(huHora)}` : p ? "hoy" : "ayer"], ["Sin internet", "guarda hasta 30 días"], ["Número", "HU-000123"]].map(([a, b]) => `<li><span>${a}</span><b>${esc(b)}</b></li>`).join("");
   $("hu-talla").value = String(S.talla);
   $("hu-talla-n").textContent = `Con talla ${S.talla}, la báscula usa las pastillas ${PAST_TALLA[S.talla].join(", ")} de cada pie.`;
@@ -3616,10 +3857,12 @@ FORMS.mal = () => ({ t: "Primero, una revisión rápida", h: `<p>¿Pasa alguna d
 function enlazarEco(tipo) {
   if (tipo !== "mal") return;
   const c = $("hoja-c"), fam = S.familia[0];
-  const famBtn = () => fam ? `<button class="btn" type="button" id="mal-fam">Avisar a ${esc(fam.nombre)}</button>` : "";
+  // Con tus datos reales, un botón para llamarle (el aviso por WhatsApp llega cuando ese servicio esté listo). En la demostración, el aviso de ejemplo.
+  const famBtn = () => !fam ? "" : S.modo === "real" ? (fam.tel ? `<a class="btn" href="tel:${esc(fam.tel.replace(/[^\d+]/g, ""))}">Llamar a ${esc(fam.nombre)}</a>` : "")
+    : `<button class="btn" type="button" id="mal-fam">Avisar a ${esc(fam.nombre)}</button>`;
   const telMed = () => S.plan.tel ? `<a class="btn" href="tel:${esc(S.plan.tel.replace(/[^\d+]/g, ""))}">Llamar a tu médico</a>` : "";
   const cierre = () => {
-    const b = $("mal-fam"); if (b) b.addEventListener("click", () => aviso(S.avisosFam.mal ? `Le avisamos a ${fam.nombre} por WhatsApp.` : "Ese aviso está apagado. Lo prendes en Tu familia."));
+    const b = $("mal-fam"); if (b) b.addEventListener("click", () => aviso(S.compartirFam?.si && S.avisosFam.mal ? `Así le avisaríamos a ${fam.nombre} por WhatsApp. En esta demostración no sale ningún mensaje.` : "Ese aviso está apagado. Lo prendes en Tu familia."));
     const ok = $("mal-ok"); if (ok) ok.addEventListener("click", cerrar);
   };
   $("mal-si").addEventListener("click", () => {
@@ -3665,8 +3908,8 @@ $("f-plan").addEventListener("submit", e => {
 
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-rec]"); if (!b) return;
-  const id = b.dataset.rec; S.recordar[id] = !S.recordar[id]; pintarEstudios();
-  aviso(S.recordar[id] ? "Te avisamos un mes antes." : "Ya no te lo recordamos.");
+  const id = b.dataset.rec; S.recordar[id] = !S.recordar[id]; pintarEstudios(); $("estudios-lista").querySelector(`[data-rec="${id}"]`)?.focus();
+  aviso(S.recordar[id] ? "Te avisamos en la campana cuando ya casi te toque." : "Ya no te lo recordamos.");
 });
 function resumenPod() {
   const dias = ultimos(14), con = dias.filter(x => S.pies[x]);
@@ -3701,26 +3944,51 @@ $("copiar-pod").addEventListener("click", async () => {
   catch (err) { $("copiado-pod").textContent = "No se pudo copiar aquí. Selecciona el texto de arriba y cópialo."; }
 });
 
-const AVISOS_FAM = [["semanal", "Un resumen cada domingo", "Glucosa, pastillas y pies de la semana"], ["tibio", "Si un pie sale tibio dos días seguidos", "Para que te acompañe al podólogo"], ["mal", "Si tocas Me siento mal", "Le llega tu glucosa de ese momento y el plan de tu médico"], ["pastillas", "Si se te pasa una pastilla", "Apagado de inicio"]];
+const AVISOS_FAM = [["semanal", "Un resumen cada domingo", "Lo que elijas aquí abajo, contado por ti"], ["tibio", "Si un pie sale tibio dos días seguidos", "Para que te acompañe al podólogo"], ["mal", "Si tocas Me siento mal", "Le llega tu glucosa de ese momento y el plan de tu médico"], ["pastillas", "Si se te pasa una pastilla", "Para que te la recuerde con cariño, sin regaños"]];
+const COMPARTE_T = Object.freeze({ glucosa: ["Tu glucosa en ayunas", "Cuántas mañanas salió en tu rango"], pastillas: ["Tus pastillas", "Si las anotaste, sin números"], pies: ["Tus pies", "Cuántos días los revisaste"] });
+// El resumen del domingo con lo que elegiste: el núcleo de familia arma el mensaje y, sin tu permiso, no hay mensaje.
 function resumenFamilia() {
-  const dias = ultimos(7), fam = S.familia[0];
-  const a = S.gluc.filter(g => g.m === "ayunas" && dias.includes(g.k)), ok = a.filter(g => estadoGluc(g).c === "ok").length;
+  const dias = ultimos(7), fam = S.familia[0], a = S.gluc.filter(g => g.m === "ayunas" && dias.includes(g.k));
   let tom = 0, deb = 0; dias.forEach(x => { const t = tomasDia(x); tom += t.tomadas; deb += x === KT ? t.debidas : t.total; });
-  const tib = dias.filter(x => S.pies[x] && S.pies[x].max > 2.2).length;
-  const quien = fam && /hij[oa]/.test(fam.rel || "") ? "a tu mamá" : "a Lupita";
-  return `Hola, ${fam ? fam.nombre : ""}. Así le fue ${quien} esta semana: glucosa en ayunas en su rango ${ok} de ${a.length} mañanas, ${Math.min(tom, deb)} de ${deb} pastillas y ${tib ? `${tib} ${tib === 1 ? "día" : "días"} con un pie tibio` : "pies parejos"}. ${tib ? "Ayúdale a revisar sus pies y a ir con su podólogo." : "Si puedes, márcale para felicitarla."}`;
+  return mensajeFamilia(S.compartirFam, { quien: nombreCorto(), para: fam?.nombre, gluc: { dias: new Set(a.map(g => g.k)).size, n: a.length, ok: a.filter(g => estadoGluc(g).c === "ok").length }, tomas: { tomadas: tom, debidas: deb }, pies: dias.filter(x => S.pies[x]).length });
 }
 function pintarFamilia() {
   if (!$("fam-quien")) return;
+  const c = limpiaComparte(S.compartirFam), si = c.si;
   $("fam-quien").innerHTML = S.familia.length ? `<ul class="estado-lista">${S.familia.map((p, i) => `<li><span><b style="color:var(--ink)">${esc(p.nombre)}</b>${p.rel ? ` · ${esc(p.rel)}` : ""}</span><button class="btn lite" type="button" data-quitar-fam="${i}">Quitar</button></li>`).join("")}</ul>` : "<p>Todavía no invitas a nadie.</p>";
-  $("fam-avisos").innerHTML = AVISOS_FAM.map(([id, t, d]) => `<li><span><b>${t}</b><small>${d}</small></span><button class="interruptor" type="button" role="switch" aria-checked="${!!S.avisosFam[id]}" data-fam="${id}" aria-label="${t}"><i></i></button></li>`).join("");
-  $("fam-ejemplo").innerHTML = S.familia.length ? burbuja("PasoSeguro", resumenFamilia(), "in") : "<p class=\"small\">Cuando invites a alguien, verás aquí su resumen.</p>";
+  $("fam-si").setAttribute("aria-checked", String(si));
+  $("fam-si-d").textContent = si ? "Encendido: le llega solo lo que elijas aquí abajo." : "Apagado: no le llega nada.";
+  $("fam-que-n").hidden = si;
+  // Sin tu permiso, los interruptores se ven apagados y te dicen que primero lo enciendas.
+  const fila = (dato, val, t, d, on, sub) => `<li${sub ? ' class="fam-sub"' : ""}><span><b id="fam-${sub ? "c" : "a"}-${val}-t">${t}</b><small>${d}</small></span><button class="interruptor" type="button" role="switch" aria-checked="${si && on}" ${dato}="${val}" aria-labelledby="fam-${sub ? "c" : "a"}-${val}-t"${si ? "" : ' aria-disabled="true"'}><i></i></button></li>`;
+  $("fam-avisos").innerHTML = AVISOS_FAM.map(([id, t, d]) => fila("data-fam", id, t, d, !!S.avisosFam[id])
+    + (id === "semanal" && si && S.avisosFam.semanal ? COMPARTE.map(k => fila("data-fam-comparte", k, ...COMPARTE_T[k], c[k], true)).join("") : "")).join("");
+  const txt = si && S.avisosFam.semanal ? resumenFamilia() : "";
+  $("fam-ejemplo").innerHTML = !S.familia.length ? '<p class="small">Cuando invites a alguien, verás aquí su resumen.</p>'
+    : !si ? '<p class="small">Cuando enciendas tu permiso y elijas qué compartir, verás aquí cómo le llega.</p>'
+    : !S.avisosFam.semanal ? '<p class="small">El resumen del domingo está apagado.</p>'
+    : txt ? burbuja("PasoSeguro", txt, "in") : '<p class="small">Todavía no hay nada que contar de lo que elegiste. Elige qué lleva tu resumen o anota tu semana.</p>';
 }
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-fam]");
-  if (t) { const id = t.dataset.fam; S.avisosFam[id] = !S.avisosFam[id]; pintarFamilia(); aviso(S.avisosFam[id] ? "Listo, le llegará ese aviso." : "Listo, ese aviso ya no le llega."); return; }
+  const t = e.target.closest("[data-fam],[data-fam-comparte]");
+  if (t) {
+    if (!limpiaComparte(S.compartirFam).si) { aviso("Primero enciende tu permiso para compartir, aquí arriba."); return; }
+    const id = t.dataset.fam, k = t.dataset.famComparte;
+    if (id) { S.avisosFam[id] = !S.avisosFam[id]; pintarFamilia(); aviso(S.avisosFam[id] ? "Listo, le llegará ese aviso." : "Listo, ese aviso ya no le llega."); }
+    else { const c = limpiaComparte(S.compartirFam); S.compartirFam = { ...c, [k]: !c[k] }; pintarFamilia(); aviso(S.compartirFam[k] ? "Listo, va en tu resumen." : "Listo, ya no va en tu resumen."); }
+    document.querySelector(id ? `[data-fam="${id}"]` : `[data-fam-comparte="${k}"]`)?.focus();
+    return;
+  }
   const q = e.target.closest("[data-quitar-fam]");
   if (q) { const i = +q.dataset.quitarFam, p = S.familia[i]; confirmar(`¿Quitar a ${p.nombre}?`, "Ya no le llegarán tus avisos ni tu resumen. Puedes volver a invitar a esa persona cuando quieras.", "Sí, quitar").then(ok => { if (!ok) return; S.familia.splice(i, 1); pintarFamilia(); aviso(`Quitamos a ${p.nombre}. Ya no le llega nada.`); }); }
+});
+// Tu permiso aparte para compartir con tu familia: al encenderlo eliges todo desde cero, y al apagarlo se apaga todo.
+$("fam-si").addEventListener("click", () => {
+  const si = !limpiaComparte(S.compartirFam).si;
+  S.compartirFam = limpiaComparte({ si }); S.avisosFam = Object.fromEntries(AVISOS_FAM.map(([id]) => [id, false]));
+  if (S.modo === "real") registra("Compartir con tu familia por WhatsApp", si, firmante());
+  pintarFamilia(); guardar();
+  aviso(si ? "Listo. Ahora elige qué le llega." : "Listo. Ya no le llega nada.");
 });
 $("f-fam").addEventListener("submit", e => {
   e.preventDefault();
@@ -4312,6 +4580,7 @@ function purgar(s, meses, hoy = T0) {
   let n = 0;
   ["gluc", "antojos", "presion", "mal", "citas", "notis", "tacto"].forEach(c => { if (Array.isArray(s[c])) { const a = s[c].length; s[c] = s[c].filter(x => !x.k || x.k >= corte); n += a - s[c].length; } });
   ["tomas", "chequeo", "animo", "pies", "peso", "balanceo", "camina", "menos", "plato"].forEach(c => { for (const k in s[c] || {}) if (k < corte) { delete s[c][k]; n++; } });
+  if (Array.isArray(s.motivos)) { const a = s.motivos.length; s.motivos = s.motivos.filter(x => !x?.k || x.k >= corte); n += a - s.motivos.length; }
   if (Array.isArray(s.rutina?.ses)) { const a = s.rutina.ses.length; s.rutina.ses = s.rutina.ses.filter(x => !x.k || x.k >= corte); n += a - s.rutina.ses.length; }
   if (s.zapatos) { for (const k in s.zapatos.rev || {}) if (k < corte) { delete s.zapatos.rev[k]; n++; } if (s.zapatos.fondo?.k < corte) { s.zapatos.fondo = null; n++; } }
   if (Array.isArray(s.enfermedad)) { const a = s.enfermedad.length; s.enfermedad = s.enfermedad.filter(e => !e?.k || (e.fin ?? e.k) >= corte); n += a - s.enfermedad.length; }
@@ -4320,7 +4589,7 @@ function purgar(s, meses, hoy = T0) {
 }
 function vacio() {
   const s = muestra();
-  Object.assign(s, { modo: "real", nombre: "", gluc: [], meds: [], tomas: {}, antojos: [], animo: {}, chequeo: {}, pies: {}, citas: [], peso: {}, balanceo: {}, camina: {}, menos: {}, rutina: { ok: null, niv: {}, ses: [] }, zapatos: { rev: {}, indicado: false, fondo: null }, enfermedad: [], phq: [], phqDespues: null, plato: {}, presion: [], mal: [], familia: [], notis: [], consent: [], tacto: [], recWA: { on: false, nombre: false } });
+  Object.assign(s, { modo: "real", nombre: "", gluc: [], meds: [], tomas: {}, antojos: [], animo: {}, chequeo: {}, pies: {}, citas: [], peso: {}, balanceo: {}, camina: {}, menos: {}, rutina: { ok: null, niv: {}, ses: [] }, zapatos: { rev: {}, indicado: false, fondo: null }, enfermedad: [], phq: [], phqDespues: null, plato: {}, presion: [], mal: [], familia: [], notis: [], consent: [], tacto: [], recWA: { on: false, nombre: false }, avisosFam: {}, compartirFam: {}, recordar: {}, estudios: {}, estudiosAvisados: {} });
   return s;
 }
 function pintarNombre() {
@@ -4973,6 +5242,13 @@ function normaliza() {
   S.phq = limpiaPhq(S.phq); S.phqDespues = esDia(S.phqDespues) ? S.phqDespues : null;
   // Tu plato: por día, solo las partes de la lista y sin repetir.
   S.plato = limpiaPlato(S.plato);
+  // ¿Qué pasó? con tus pastillas: un motivo por pastilla y día, y el día en que dijiste «Ahora no».
+  S.motivos = limpiaMotivos(S.motivos); S.motivosVisto = esDia(S.motivosVisto) ? S.motivosVisto : null;
+  // Tu familia: tu permiso y lo que elegiste compartir. Sin permiso, todos los avisos quedan apagados.
+  S.compartirFam = limpiaComparte(S.compartirFam); S.avisosFam = Object.fromEntries(AVISOS_FAM.map(([id]) => [id, S.compartirFam.si && S.avisosFam?.[id] === true]));
+  // Tus estudios: el mes del último (o «antes» o «nunca»), lo que pediste que te recordemos y de qué mes ya te avisamos.
+  S.estudios = limpiaEstudios(S.estudios, KT); S.estudiosAvisados = limpiaAvisados(S.estudiosAvisados);
+  S.recordar = Object.fromEntries(ESTUDIOS.map(e => [e.id, S.recordar?.[e.id] === true]));
   if (esObj(S.plan) && typeof S.plan.enf !== "string") S.plan.enf = "";
   S.tacto = Array.isArray(S.tacto) ? S.tacto.filter(t => t && /^\d{4}-\d{2}-\d{2}$/.test(t.k) && Array.isArray(t.no)).map(t => ({ k: t.k, h: String(t.h || "").slice(0, 5), no: [...new Set(t.no.filter(x => SITIOS.includes(x)))] })) : [];
   S.recWA = { on: !!S.recWA?.on, nombre: !!S.recWA?.nombre };
