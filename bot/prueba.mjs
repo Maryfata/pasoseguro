@@ -723,3 +723,17 @@ test("revisión integral: «Más tarde» antes de medianoche pregunta por la tom
     assert.equal(u.recordatorios[0].tomado, "2026-12-06", "la del 7 queda pendiente");
   } finally { await s.cierra(); }
 });
+
+test("modo de prueba: con SOLO_NUMEROS el bot no guarda ni contesta a otros números", async () => {
+  const s = await levanta({ SOLO_NUMEROS: "+52 33 1111 1111, 5213322222222" });
+  try {
+    assert.deepEqual(s.cfg.soloNumeros, ["523311111111", "5213322222222"]);
+    assert.equal(await s.escribe("5213399999999", "hola"), 200);
+    assert.equal(s.enviados.length, 0);
+    assert.equal(s.almacen.db.usuarios["5213399999999"], undefined);
+    await s.escribe("523311111111", "hola");
+    assert.ok(s.enviados.some(([to]) => to === "523311111111"));
+    assert.ok(s.almacen.db.usuarios["523311111111"]);
+  } finally { await s.cierra(); }
+  assert.deepEqual(config({ WHATSAPP_TOKEN: "t", WHATSAPP_PHONE_ID: "1", WHATSAPP_APP_SECRET: "s", WHATSAPP_VERIFY_TOKEN: "verifica-larga-123", CLAVE_DATOS: Buffer.alloc(32).toString("base64") }).soloNumeros, []);
+});

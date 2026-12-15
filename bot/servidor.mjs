@@ -29,6 +29,9 @@ export function config(e = process.env) {
     respaldos: e.CARPETA_RESPALDOS || "", respaldosDias: +e.RESPALDOS_DIAS || 7,
     // Recordatorios: fuera de las 24 horas Meta solo deja mandar una plantilla aprobada (ver README).
     plantilla: e.PLANTILLA_RECORDATORIO || "", plantillaIdioma: e.PLANTILLA_IDIOMA || "es_MX", zona: e.ZONA_HORARIA || "America/Mexico_City",
+    // Modo de prueba: si trae números, el bot solo atiende a esos (el equipo) y no guarda nada de nadie más.
+    // Se deja así hasta que estén publicados el aviso y la carta de consentimiento y llegue el dictamen del comité de ética.
+    soloNumeros: String(e.SOLO_NUMEROS || "").split(",").map(t => t.replace(/\D/g, "").slice(0, 20)).filter(Boolean),
   };
   const faltan = ["token", "telId", "secreto", "verifica"].filter(k => !c[k]);
   if (faltan.length) throw new Error(`Faltan variables de entorno: ${faltan.join(", ")}`);
@@ -353,6 +356,7 @@ export function crearServidor(cfg, { db, guarda }, enviar = enviaWA(cfg), extras
       db.vistos.push(m.id);
       const tel = String(m.from).replace(/\D/g, "").slice(0, 20);
       if (!tel) continue;
+      if (cfg.soloNumeros.length && !cfg.soloNumeros.includes(tel)) continue; // modo de prueba: de otros números no se guarda ni se contesta nada
       const texto = m.type === "text" ? String(m.text?.body || "").slice(0, 1000) : null;
       const deTutor = texto !== null && permisoTutor(tel, texto, cuando);
       if (deTutor) { salida.push(...deTutor); continue; } // al tutor no se le abre registro propio
