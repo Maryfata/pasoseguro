@@ -2,7 +2,7 @@
 // Lo usan el servidor del bot (servidor.mjs) y la app: patch_bot.py copia este archivo dentro de app.js
 // quitando la palabra "export", así la app y WhatsApp entienden lo mismo.
 
-export const VERSION_AVISO = "2026-12-06";
+export const VERSION_AVISO = "2026-12-15";
 
 export const limpia = t => String(t ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim();
 

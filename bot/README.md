@@ -141,6 +141,10 @@ Los botones de la plantilla tienen texto fijo: aunque el recordatorio sea de 2 p
 
 ## Fase 5. Antes de invitar al piloto
 
+Mientras falte algo de esta lista, deja el bot en **modo de prueba**: en `.env`, `SOLO_NUMEROS` con tu celular y el de tu equipo, separados por comas (con lada, por ejemplo `5213312345678`). Así el bot no guarda ni contesta a nadie más. Quítalo solo cuando estén publicados el aviso y la carta de consentimiento, los revisó un abogado y llegó el dictamen favorable del comité de ética.
+
+- [ ] Hay dictamen favorable del comité de ética y la carta de consentimiento final (con folio y el nombre del investigador principal) está publicada.
+
 - [ ] El aviso de privacidad ya está publicado en GitHub Pages.
 - [ ] Aceptaste los términos de tratamiento de datos de Meta y de Oracle, y agregaste Oracle a la lista de proveedores de la app.
 - [ ] Probaste el permiso de un menor con dos teléfonos, y también BAJA, BORRAR y MIS DATOS.
