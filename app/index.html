@@ -7,7 +7,7 @@
 <meta name="description" content="Tu glucosa, tus pastillas, tus pies, tus citas y tu familia en uno o dos toques. Se instala en tu teléfono y abre sin internet.">
 <meta name="referrer" content="no-referrer">
 <!-- Política de seguridad: solo corren los scripts de esta página. Si cambias el código de un script de esta página, corre «node herramientas/csp.mjs» para actualizar los sha256. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/ryQ2Sv0ORDpdAyjPM6OeScTZcDZUJ0OVUyzNBYN0mw=' 'sha256-Iqqo2eorcFSjJYyXYdBbRfFjMRU9H9ykLNqUbBJpJ5M='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/ryQ2Sv0ORDpdAyjPM6OeScTZcDZUJ0OVUyzNBYN0mw=' 'sha256-0WUndarJkSEkrdYJVZsH6A2yKT3PC2RwWb9q9y/d9m4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22 width=%22256%22 height=%22256%22%3E%3Ctitle%3EPasoSeguro%3C/title%3E%3Cg transform=%22translate%28-26.24 -27.75%29 scale%281.205%29%22%3E%3Cpath fill=%22%232B2F8F%22 fill-rule=%22evenodd%22 d=%22M164 23 C188 23 205 49 205 79 C205 111 200.67 133.51 195 165 C192.34 179.76 184.5 193 172 193 C161 193 152 179 152 163 C152 149 157 137 157 123 C157 103 139 91 139 71 C139 45 149 23 164 23Z M145 69 A17 17 0 1 0 179 69 A17 17 0 1 0 145 69Z%22/%3E%3Cpath fill=%22%232B2F8F%22 d=%22M92 57 C68 57 51 83 51 113 C51 145 55.33 167.51 61 199 C63.66 213.76 71.5 227 84 227 C95 227 104 213 104 197 C104 183 99 171 99 157 C99 137 117 125 117 105 C117 79 107 57 92 57Z%22/%3E%3Cpath fill=%22%23F26B2A%22 d=%22M145 69 A17 17 0 1 1 179 69 A17 17 0 1 1 145 69Z%22/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
 <meta name="theme-color" content="#F1EFE8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13152A" media="(prefers-color-scheme: dark)">
@@ -1046,6 +1046,32 @@ html{scroll-padding-top:76px}
  .tt-orden{font-size:20px;margin:2px 0 4px}.tt-repite{display:none}.tt-preg{margin:8px 0}
  .tt-resp{flex-wrap:nowrap}.tt-resp .btn{flex:1 1 0;min-width:0;padding:0 8px;font-size:16px}
 }
+/* Botones: fantasma, segmentado e interruptor. El estado se ve sin depender del color (WCAG 1.4.11, 3:1 o más). */
+/* Fantasma: contorno índigo para la acción que importa sin competir con el botón lleno. */
+.btn.ghost{background:transparent;color:var(--brand);box-shadow:inset 0 0 0 1.5px var(--brand)}
+.btn.ghost:hover{background:var(--soft)}
+.vhead>.btn{justify-self:start;margin-top:12px}
+/* Segmentado: la opción elegida lleva aro índigo y letra más firme (antes, blanco sobre lila: 1.1 a 1). */
+.seg button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--brand);font-weight:600}
+.seg-t{font:500 15px Lexend,sans-serif;margin:16px 0 8px}
+/* Interruptor: apagado, riel con borde y bolita gris pequeña; encendido, riel turquesa y bolita grande con palomita. */
+.interruptor{background:var(--surface);box-shadow:inset 0 0 0 2px var(--borde);transition:background .15s}
+.interruptor i{top:9px;left:9px;width:16px;height:16px;background:var(--borde);box-shadow:none;transition:left .15s,top .15s,width .15s,height .15s}
+.interruptor[aria-checked=true]{background:var(--calmring);box-shadow:none}
+.interruptor[aria-checked=true] i{top:4px;left:28px;width:26px;height:26px;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.interruptor[aria-checked=true] i::after{content:"";position:absolute;left:9.5px;top:5.5px;width:5px;height:10px;border:solid var(--calmring);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.interruptor:not([aria-checked=true]):hover{background:var(--soft)}
+@media (prefers-reduced-motion: reduce){.interruptor,.interruptor i{transition:none}}
+/* Colores forzados (alto contraste de Windows): se quitan fondos y sombras, así que el estado va con colores del sistema. */
+@media (forced-colors: active){
+ .interruptor{forced-color-adjust:none;background:Canvas;border:2px solid ButtonText;box-shadow:none}
+ .interruptor i{top:7px;left:7px;background:ButtonText}
+ .interruptor[aria-checked=true]{background:Highlight;border-color:Highlight}
+ .interruptor[aria-checked=true] i{top:2px;left:26px;background:HighlightText}
+ .interruptor[aria-checked=true] i::after{border-color:Highlight}
+ [aria-pressed=true]:not(:focus-visible){outline:3px solid Highlight;outline-offset:-3px}
+ .btn.ghost{border:2px solid ButtonText}
+}
 /* contraste alto: textos y bordes más fuertes, enlaces subrayados */
 @media(prefers-contrast:more){
  :root{--muted:light-dark(#34364C,#DCDDF2);--borde:light-dark(#3A3C55,#B9BBE6);--line:light-dark(#8E8CA6,#5A5E95);--soft2:light-dark(#B9B7CC,#4A4E85)}
@@ -1116,6 +1142,7 @@ html{scroll-padding-top:76px}
   <p class="fecha" id="hoy-fecha">Hoy</p>
   <h1 id="t-hoy" tabindex="-1"><span id="saludo">Hola</span><span id="hoy-nombre">, Lupita</span></h1>
   <p class="small" id="hoy-nota">Ejemplo con dos semanas de registros de Lupita, una persona ficticia.</p>
+  <button class="btn ghost" type="button" id="hoy-usar" data-usar hidden>Usar con mis datos</button>
   <p class="aviso-hoy" id="hoy-aviso" hidden></p>
   <img class="dibujo" id="hoy-arte" src="img/hoy-plantas.webp" width="330" height="357" alt="" decoding="async">
  </header>
@@ -1769,7 +1796,7 @@ html{scroll-padding-top:76px}
 
  <section class="view" data-view="privacidad" aria-labelledby="t-privacidad" hidden>
  <header class="vhead"><p class="fecha"><a href="#mas">Más</a></p><h1 id="t-privacidad" tabindex="-1">Tus datos</h1><p class="lede">Tú decides qué se guarda, por cuánto tiempo y quién lo ve.</p></header>
- <div class="stack una"><article class="card" aria-labelledby="pv-1"><h2 id="pv-1">Cómo usas la app</h2><p id="pv-modo"></p><div class="btns" id="pv-usar-b"><button class="btn main" type="button" data-usar>Usar con mis datos</button></div></article><article class="card" aria-labelledby="pv-2"><h2 id="pv-2">Descargar mis datos</h2><p>Un archivo con todo lo que hay de ti en este teléfono, incluidos tus permisos. Guárdalo: con él recuperas tus datos si cambias de teléfono o borras el navegador.</p><div class="btns"><button class="btn main" type="button" id="pv-bajar">Descargar mis datos</button><button class="btn" type="button" id="pv-subir-b">Recuperar desde un archivo</button><input type="file" id="pv-subir" accept=".json,application/json" hidden></div><details class="ver-datos"><summary>Verlos aquí como texto</summary><label class="sr" for="pv-txt">Tus datos en texto</label><textarea id="pv-txt" readonly rows="8"></textarea></details></article><article class="card" aria-labelledby="pv-3"><h2 id="pv-3">Cuánto tiempo los guardamos</h2><p>Lo más viejo se borra solo. El historial de permisos se queda mientras tengas cuenta.</p><label class="campo" style="max-width:320px">Borrar registros de más de<select id="pv-ret"><option value="6">6 meses</option><option value="12">12 meses</option><option value="24">24 meses</option></select></label></article><article class="card" aria-labelledby="pv-4"><h2 id="pv-4">Novedades</h2><p id="pv-mkt"></p><div class="btns"><button class="btn" type="button" id="pv-mkt-b"></button></div></article><article class="card" aria-labelledby="pv-voz"><h2 id="pv-voz">Tu voz</h2><p><b>Escuchar la pantalla</b> usa una voz que ya trae tu teléfono. El texto no sale de tu teléfono: no usamos voces por internet.</p><p id="pv-dictado"></p><div class="btns"><button class="btn" type="button" id="pv-dictado-b" hidden>Ya no usar el dictado del navegador</button></div><p class="small">Las notas de voz que mandes por WhatsApp las pasamos a texto en nuestro servidor y borramos el audio enseguida.</p></article><article class="card" aria-labelledby="pv-5"><h2 id="pv-5">Historial de permisos</h2><p class="small">Quién aceptó o rechazó, y cuándo.</p><ul class="lista-permisos" id="pv-log"></ul></article><article class="card" aria-labelledby="pv-6"><h2 id="pv-6">Borrar mi cuenta</h2><p>Borra de este teléfono tus registros, tus fotos y tus permisos. No se puede deshacer.</p><div class="btns"><button class="btn" type="button" id="pv-borrar">Borrar mi cuenta y mis datos</button></div></article><article class="card" aria-labelledby="pv-7"><h2 id="pv-7">Lo legal, en claro</h2><nav class="lista-mas" aria-label="Documentos legales"><a class="fila-mas" href="#aviso"><svg class="arco" viewBox="0 0 80 110" aria-hidden="true" focusable="false"><path class="marco" d="M8 106V40a32 32 0 0 1 64 0v66z"/><g transform="translate(0 12)"><path d="M18 28c8-3 16-2 22 3 6-5 14-6 22-3v38c-8-3-16-2-22 3-6-5-14-6-22-3z"/><path d="M40 31v38"/></g></svg><span><b>Aviso de privacidad</b><small>Qué datos usamos, para qué y tus derechos</small></span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></a><a class="fila-mas" href="#terminos"><svg class="arco" viewBox="0 0 80 110" aria-hidden="true" focusable="false"><path class="marco" d="M8 106V40a32 32 0 0 1 64 0v66z"/><g transform="translate(0 12)"><path d="M18 28c8-3 16-2 22 3 6-5 14-6 22-3v38c-8-3-16-2-22 3-6-5-14-6-22-3z"/><path d="M40 31v38"/></g></svg><span><b>Términos y condiciones</b><small>Lo que la app hace y lo que no</small></span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></a><a class="fila-mas" href="#reembolsos"><svg class="arco" viewBox="0 0 80 110" aria-hidden="true" focusable="false"><path class="marco" d="M8 106V40a32 32 0 0 1 64 0v66z"/><g transform="translate(0 12)"><path d="M18 28c8-3 16-2 22 3 6-5 14-6 22-3v38c-8-3-16-2-22 3-6-5-14-6-22-3z"/><path d="M40 31v38"/></g></svg><span><b>Reembolsos</b><small>Precio claro y cómo cancelar</small></span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></a><a class="fila-mas" href="#cookies"><svg class="arco" viewBox="0 0 80 110" aria-hidden="true" focusable="false"><path class="marco" d="M8 106V40a32 32 0 0 1 64 0v66z"/><g transform="translate(0 12)"><path d="M18 28c8-3 16-2 22 3 6-5 14-6 22-3v38c-8-3-16-2-22 3-6-5-14-6-22-3z"/><path d="M40 31v38"/></g></svg><span><b>Cookies</b><small>Qué guardamos en tu teléfono y tu elección</small></span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></a><a class="fila-mas" href="#proveedores"><svg class="arco" viewBox="0 0 80 110" aria-hidden="true" focusable="false"><path class="marco" d="M8 106V40a32 32 0 0 1 64 0v66z"/><g transform="translate(0 12)"><path d="M18 28c8-3 16-2 22 3 6-5 14-6 22-3v38c-8-3-16-2-22 3-6-5-14-6-22-3z"/><path d="M40 31v38"/></g></svg><span><b>Proveedores</b><small>Quién nos ayuda y con qué contrato</small></span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></a></nav></article></div>
+ <div class="stack una"><article class="card" aria-labelledby="pv-1"><h2 id="pv-1">Cómo usas la app</h2><p id="pv-modo"></p><div class="btns" id="pv-usar-b"><button class="btn main" type="button" data-usar>Usar con mis datos</button></div></article><article class="card" aria-labelledby="pv-2"><h2 id="pv-2">Descargar mis datos</h2><p>Un archivo con todo lo que hay de ti en este teléfono, incluidos tus permisos. Guárdalo: con él recuperas tus datos si cambias de teléfono o borras el navegador.</p><div class="btns"><button class="btn main" type="button" id="pv-bajar">Descargar mis datos</button><button class="btn" type="button" id="pv-subir-b">Recuperar desde un archivo</button><input type="file" id="pv-subir" accept=".json,application/json" hidden></div><details class="ver-datos"><summary>Verlos aquí como texto</summary><label class="sr" for="pv-txt">Tus datos en texto</label><textarea id="pv-txt" readonly rows="8"></textarea></details></article><article class="card" aria-labelledby="pv-3"><h2 id="pv-3">Cuánto tiempo los guardamos</h2><p>Lo más viejo se borra solo. El historial de permisos se queda mientras tengas cuenta.</p><p class="seg-t" id="pv-ret-t">Borrar registros de más de</p><div class="seg" role="group" aria-labelledby="pv-ret-t" id="pv-ret" style="max-width:380px"><button type="button" data-ret="6" aria-pressed="false">6 meses</button><button type="button" data-ret="12" aria-pressed="false">12 meses</button><button type="button" data-ret="24" aria-pressed="true">24 meses</button></div></article><article class="card" aria-labelledby="pv-4"><h2 id="pv-4">Novedades</h2><ul class="toggles"><li><span><b id="pv-mkt-t">Recibir novedades de PasoSeguro</b><small id="pv-mkt">Es opcional. Lo puedes apagar cuando quieras.</small></span><button class="interruptor" type="button" role="switch" aria-checked="false" id="pv-mkt-b" aria-labelledby="pv-mkt-t" aria-describedby="pv-mkt"><i></i></button></li></ul></article><article class="card" aria-labelledby="pv-voz"><h2 id="pv-voz">Tu voz</h2><p><b>Escuchar la pantalla</b> usa una voz que ya trae tu teléfono. El texto no sale de tu teléfono: no usamos voces por internet.</p><p id="pv-dictado"></p><div class="btns"><button class="btn" type="button" id="pv-dictado-b" hidden>Ya no usar el dictado del navegador</button></div><p class="small">Las notas de voz que mandes por WhatsApp las pasamos a texto en nuestro servidor y borramos el audio enseguida.</p></article><article class="card" aria-labelledby="pv-5"><h2 id="pv-5">Historial de permisos</h2><p class="small">Quién aceptó o rechazó, y cuándo.</p><ul class="lista-permisos" id="pv-log"></ul></article><article class="card" aria-labelledby="pv-6"><h2 id="pv-6">Borrar mi cuenta</h2><p>Borra de este teléfono tus registros, tus fotos y tus permisos. No se puede deshacer.</p><div class="btns"><button class="btn" type="button" id="pv-borrar">Borrar mi cuenta y mis datos</button></div></article><article class="card" aria-labelledby="pv-7"><h2 id="pv-7">Lo legal, en claro</h2><nav class="lista-mas" aria-label="Documentos legales"><a class="fila-mas" href="#aviso"><svg class="arco" viewBox="0 0 80 110" aria-hidden="true" focusable="false"><path class="marco" d="M8 106V40a32 32 0 0 1 64 0v66z"/><g transform="translate(0 12)"><path d="M18 28c8-3 16-2 22 3 6-5 14-6 22-3v38c-8-3-16-2-22 3-6-5-14-6-22-3z"/><path d="M40 31v38"/></g></svg><span><b>Aviso de privacidad</b><small>Qué datos usamos, para qué y tus derechos</small></span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></a><a class="fila-mas" href="#terminos"><svg class="arco" viewBox="0 0 80 110" aria-hidden="true" focusable="false"><path class="marco" d="M8 106V40a32 32 0 0 1 64 0v66z"/><g transform="translate(0 12)"><path d="M18 28c8-3 16-2 22 3 6-5 14-6 22-3v38c-8-3-16-2-22 3-6-5-14-6-22-3z"/><path d="M40 31v38"/></g></svg><span><b>Términos y condiciones</b><small>Lo que la app hace y lo que no</small></span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></a><a class="fila-mas" href="#reembolsos"><svg class="arco" viewBox="0 0 80 110" aria-hidden="true" focusable="false"><path class="marco" d="M8 106V40a32 32 0 0 1 64 0v66z"/><g transform="translate(0 12)"><path d="M18 28c8-3 16-2 22 3 6-5 14-6 22-3v38c-8-3-16-2-22 3-6-5-14-6-22-3z"/><path d="M40 31v38"/></g></svg><span><b>Reembolsos</b><small>Precio claro y cómo cancelar</small></span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></a><a class="fila-mas" href="#cookies"><svg class="arco" viewBox="0 0 80 110" aria-hidden="true" focusable="false"><path class="marco" d="M8 106V40a32 32 0 0 1 64 0v66z"/><g transform="translate(0 12)"><path d="M18 28c8-3 16-2 22 3 6-5 14-6 22-3v38c-8-3-16-2-22 3-6-5-14-6-22-3z"/><path d="M40 31v38"/></g></svg><span><b>Cookies</b><small>Qué guardamos en tu teléfono y tu elección</small></span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></a><a class="fila-mas" href="#proveedores"><svg class="arco" viewBox="0 0 80 110" aria-hidden="true" focusable="false"><path class="marco" d="M8 106V40a32 32 0 0 1 64 0v66z"/><g transform="translate(0 12)"><path d="M18 28c8-3 16-2 22 3 6-5 14-6 22-3v38c-8-3-16-2-22 3-6-5-14-6-22-3z"/><path d="M40 31v38"/></g></svg><span><b>Proveedores</b><small>Quién nos ayuda y con qué contrato</small></span><svg class="ic" viewBox="16.5 21.0 50.0 50.0" aria-hidden="true" focusable="false"><path d="M33 28l17 18-17 18"/></svg></a></nav></article></div>
 </section>
 <section class="view" data-view="aviso" aria-labelledby="t-aviso" hidden>
  <header class="vhead"><p class="fecha"><a href="#privacidad">Tus datos</a></p><h1 id="t-aviso" tabindex="-1">Aviso de privacidad</h1><p class="lede">Cómo cuidamos tus datos, en palabras simples.</p></header>
@@ -4713,16 +4740,17 @@ function vacio() {
 function pintarNombre() {
   const n = nombreCorto();
   $("hoy-nombre").textContent = n ? `, ${n}` : "";
-  $("hoy-nota").innerHTML = S.modo === "real" ? "Lo que anotas se guarda solo en este teléfono." : 'Ejemplo con dos semanas de registros de Lupita, una persona ficticia. <button class="enlace" type="button" data-usar>Usar con mis datos</button>';
+  $("hoy-nota").textContent = S.modo === "real" ? "Lo que anotas se guarda solo en este teléfono." : "Ejemplo con dos semanas de registros de Lupita, una persona ficticia.";
+  $("hoy-usar").hidden = S.modo === "real"; // en la demostración, el paso a tus datos se ve como botón (antes, un enlace chico)
 }
+function pintaRetencion(m) { qsa("#pv-ret [data-ret]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.ret === m))); }
 function pintarPrivacidad() {
   const real = S.modo === "real", p = S.privacidad || {};
   const desde = (S.consent || []).find(c => c.si)?.cuando;
   $("pv-modo").textContent = real ? `Usas PasoSeguro con tus datos${desde ? " desde el " + fFechaHora(desde) : ""}. Se guardan solo en este teléfono.` : "Estás viendo la demostración con datos de Lupita, una persona ficticia. No guardamos nada.";
   $("pv-usar-b").hidden = real;
-  $("pv-ret").value = String(p.retencion || 24);
-  $("pv-mkt").textContent = p.marketing ? "Recibes novedades de PasoSeguro." : "No recibes novedades de PasoSeguro.";
-  $("pv-mkt-b").textContent = p.marketing ? "Darme de baja de novedades" : "Quiero recibir novedades";
+  pintaRetencion(p.retencion || 24);
+  $("pv-mkt-b").setAttribute("aria-checked", String(!!p.marketing));
   const previo = {};
   const filas = (S.consent || []).map(c => { const t = c.si ? "aceptado" : previo[c.que] ? "retirado" : "rechazado"; previo[c.que] = c.si; return `<li><b>${esc(c.que)}:</b> ${t}<br><small class="small">${esc(fFechaHora(c.cuando))} · ${esc(c.quien)} · aviso del ${esc(c.version)}</small></li>`; });
   $("pv-log").innerHTML = filas.length ? filas.reverse().join("") : "<li>Todavía no hay permisos registrados.</li>";
@@ -4749,7 +4777,8 @@ $("bienvenida").addEventListener("close", muestraCookies);
 $("bv-demo").addEventListener("click", () => { escribirLS(CLAVE_ELECCION, "demo"); $("bienvenida").close(); });
 $("bv-mios").addEventListener("click", () => abreBienvenida(2));
 $("bv-volver").addEventListener("click", () => abreBienvenida(1));
-document.addEventListener("click", e => { if (e.target.closest("[data-usar]")) abreBienvenida(2); });
+// Con tus datos ya no se ofrece: volver a aceptar empezaría de cero y borraría tus registros.
+document.addEventListener("click", e => { if (e.target.closest("[data-usar]") && S.modo !== "real") abreBienvenida(2); });
 qsa('input[name="bv-edad"]').forEach(r => r.addEventListener("change", () => { $("bv-tutor-b").hidden = r.value !== "no" || !r.checked; }));
 const limpiaError = e => {
   const t = e.target; if (t.name === "bv-edad") { $("bv-edad-e").textContent = ""; return; }
@@ -4799,12 +4828,15 @@ $("pv-bajar").addEventListener("click", () => {
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
   aviso("Listo. Si no ves el archivo, ábrelos abajo como texto.");
 });
-$("pv-ret").addEventListener("change", () => {
-  const m = +$("pv-ret").value, antes = S.privacidad.retencion || 24, n = purgar(structuredClone(S), m);
+// Cuánto tiempo se guardan: tres opciones a la vista, un toque. Si hay registros más viejos, primero pregunta.
+$("pv-ret").addEventListener("click", e => {
+  const b = e.target.closest("[data-ret]"), antes = S.privacidad.retencion || 24; if (!b || +b.dataset.ret === antes) return;
+  const m = +b.dataset.ret, n = purgar(structuredClone(S), m);
   const aplica = () => { S.privacidad.retencion = m; purgar(S, m); guardar(); pintarTodo(); aviso(`Listo: guardamos tus registros ${m} meses.`); };
+  pintaRetencion(m);
   if (!n) return aplica();
   confirmar(`¿Borrar ${n === 1 ? "1 registro viejo" : `${n} registros viejos`}?`, `Con ${m} meses, borramos ahora lo que tenga más tiempo. No se puede deshacer.`, "Sí, borrar")
-    .then(ok => { if (ok) aplica(); else $("pv-ret").value = String(antes); });
+    .then(ok => { if (ok) aplica(); else pintaRetencion(antes); });
 });
 $("pv-dictado-b").addEventListener("click", () => {
   S.privacidad.dictado = false; dictadoSesion = false;
