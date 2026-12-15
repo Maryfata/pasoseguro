@@ -7,7 +7,7 @@
 <meta name="description" content="Tu glucosa, tus pastillas, tus pies, tus citas y tu familia en uno o dos toques. Se instala en tu teléfono y abre sin internet.">
 <meta name="referrer" content="no-referrer">
 <!-- Política de seguridad: solo corren los scripts de esta página. Si cambias el código de un script de esta página, corre «node herramientas/csp.mjs» para actualizar los sha256. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-uEA5eIMrJjgXSD0jHnzCiLc9jVp5D3EBLb5QKECZuh4=' 'sha256-f1sZpQRX6iqRSH1Vf1V7Px+WFyRv7fYv/0o8DB/FAYQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-uEA5eIMrJjgXSD0jHnzCiLc9jVp5D3EBLb5QKECZuh4=' 'sha256-7MZzjbiHbg9u9UEKjC3/cOPk2MvesEJfn2DMuQlEW0w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22 width=%22256%22 height=%22256%22%3E%3Ctitle%3EPasoSeguro%3C/title%3E%3Cg transform=%22translate%28-26.24 -27.75%29 scale%281.205%29%22%3E%3Cpath fill=%22%232B2F8F%22 fill-rule=%22evenodd%22 d=%22M164 23 C188 23 205 49 205 79 C205 111 200.67 133.51 195 165 C192.34 179.76 184.5 193 172 193 C161 193 152 179 152 163 C152 149 157 137 157 123 C157 103 139 91 139 71 C139 45 149 23 164 23Z M145 69 A17 17 0 1 0 179 69 A17 17 0 1 0 145 69Z%22/%3E%3Cpath fill=%22%232B2F8F%22 d=%22M92 57 C68 57 51 83 51 113 C51 145 55.33 167.51 61 199 C63.66 213.76 71.5 227 84 227 C95 227 104 213 104 197 C104 183 99 171 99 157 C99 137 117 125 117 105 C117 79 107 57 92 57Z%22/%3E%3Cpath fill=%22%23F26B2A%22 d=%22M145 69 A17 17 0 1 1 179 69 A17 17 0 1 1 145 69Z%22/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
 <meta name="theme-color" content="#F1EFE8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13152A" media="(prefers-color-scheme: dark)">
@@ -290,6 +290,21 @@ details.card .cuerpo{padding:0 22px 22px}
 .rejilla .c svg{width:14px;height:14px}
 .rejilla .h{text-align:center}
 .nota-calma{background:var(--soft);border-radius:18px;padding:14px 16px;font-size:16px}
+/* camino del código del piloto: 8 huellas que se pisan al escribir */
+.pl-camino{display:flex;align-items:center;gap:4px;height:44px;margin:10px 0 2px;padding:0 4px}
+.pl-camino i{display:block;width:22px;height:22px;flex:none;transform:rotate(90deg) translateX(5px)}
+.pl-camino i:nth-child(even){transform:rotate(90deg) translateX(-5px) scaleX(-1)}
+.pl-camino svg{width:100%;height:100%;overflow:visible}
+.pl-camino path{fill:transparent;stroke:var(--borde);stroke-width:7;stroke-dasharray:14 12;transition:fill .2s,stroke .2s}
+.pl-camino i.on path{fill:var(--calm);stroke:var(--calm);stroke-dasharray:none}
+.pl-camino i.on svg{animation:pisa .32s cubic-bezier(.3,1.5,.5,1)}
+.pl-camino.lleno i svg{animation:brilla .5s ease-out both;animation-delay:calc(var(--i) * 45ms)}
+.pl-camino.no{animation:tropieza .42s ease-in-out}
+.pl-camino.va i svg{animation:sevan .5s ease-in both;animation-delay:calc(var(--i) * 30ms)}
+@keyframes pisa{from{transform:scale(.55);opacity:.3}to{transform:none;opacity:1}}
+@keyframes brilla{40%{transform:translateY(-4px) scale(1.08)}to{transform:none}}
+@keyframes tropieza{20%{transform:translateX(-6px)}45%{transform:translateX(5px)}70%{transform:translateX(-3px)}to{transform:none}}
+@keyframes sevan{to{transform:translateY(-26px);opacity:0}}
 .nota-calma b{font-weight:700}
 /* citas */
 .cita summary .cita-mini{grid-column:1}
@@ -4329,7 +4344,7 @@ function pintarPiloto() {
   const caja = $("piloto-caja"); if (!caja || caja.contains(document.activeElement) && caja.querySelector("#piloto-cod")) return;
   if (S.modo !== "real") { caja.innerHTML = `<p class="nota-calma">En la demostración no se muestra: es solo para las personas del piloto, con sus datos.</p>`; return; }
   if (!esPiloto(S.piloto)) {
-    caja.innerHTML = `<form id="f-piloto" novalidate><label class="campo">Si eres parte del piloto, escribe tu código<input type="text" id="piloto-cod" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PS-XXXX-XXXX" maxlength="14"></label>
+    caja.innerHTML = `<form id="f-piloto" novalidate><label class="campo">Si eres parte del piloto, escribe tu código<input type="text" id="piloto-cod" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PS-XXXX-XXXX" maxlength="14"></label>${CAMINO_PILOTO}
      <label class="casilla"><input type="checkbox" id="piloto-si"><span>${PILOTO_PERMISO}</span></label>
      <p class="small" id="piloto-err" aria-live="polite"></p><div class="btns"><button class="btn main" type="submit">Entrar al piloto</button></div></form>`;
     return;
@@ -4338,18 +4353,41 @@ function pintarPiloto() {
   if (!pilotoActivo(S.piloto)) { caja.innerHTML = `<p>Tu código <b>${esc(S.piloto.cod)}</b> ${S.piloto.estado === "retirado" ? "ya no está en el piloto" : "está en pausa"}. Si crees que es un error, escríbenos.</p>`; return; }
   caja.innerHTML = `<p>Estás en el piloto con el código <b>${esc(S.piloto.cod)}</b>. Llevas ${n} de ${DDAS.max} cuestionarios.${pend ? ` ${pend === 1 ? "Uno todavía no llega" : `${pend} todavía no llegan`} a PasoSeguro: se manda solo cuando haya internet.` : ""}</p>${S.piloto.ocupado ? `<p class="nota-calma">Ese código ya está en otro teléfono. Pídele a quien te invitó que lo libere o que te dé otro.</p>` : ""}${KT < DDAS.ini ? `<p class="small">Empiezan el ${diaLargo(DDAS.ini)} de 2027.</p>` : KT > DDAS.fin ? `<p class="small">El piloto terminó el ${diaLargo(DDAS.fin)} de 2027.</p>` : ""}<div class="btns">${ddasBoton("apr-ddas-b")}<button class="btn lite" type="button" id="piloto-salir">Salirme del piloto</button></div>`;
 }
+// El camino del código: 8 huellas, una por cada letra o número. Se pisan al escribir, se iluminan al completarlo, tropiezan
+// si el código no es del piloto y se van caminando al entrar. Es solo adorno (aria-hidden): los mensajes dicen todo.
+// Con «reducir movimiento» las huellas solo se llenan, sin moverse.
+const HUELLA_PILOTO = `<svg viewBox="52 56 68 172" focusable="false"><path d="M93.5 57 C69.5 57 52.5 83 52.5 113 C52.5 145 56.83 167.51 62.5 199 C65.16 213.76 73 227 85.5 227 C96.5 227 105.5 213 105.5 197 C105.5 183 100.5 171 100.5 157 C100.5 137 118.5 125 118.5 105 C118.5 79 108.5 57 93.5 57Z"/></svg>`;
+const CAMINO_PILOTO = `<div class="pl-camino" id="piloto-camino" aria-hidden="true">${Array.from({ length: 8 }, (_, i) => `<i style="--i:${i}">${HUELLA_PILOTO}</i>`).join("")}</div>`;
+// Cuántas letras del código van escritas (sin «PS-» ni guiones), de 0 a 8.
+const letrasPiloto = v => { const t = String(v ?? "").toUpperCase(), n = t.replace(/[^A-Z0-9]/g, ""); return Math.min(8, (/^\s*PS\s*-/.test(t) || n.length > 8 && n.startsWith("PS") ? n.slice(2) : n).length); };
+function pisaCamino(v) {
+  const c = $("piloto-camino"); if (!c) return;
+  const n = letrasPiloto(v);
+  c.querySelectorAll("i").forEach((h, i) => h.classList.toggle("on", i < n));
+  c.classList.toggle("lleno", n === 8); c.classList.remove("no");
+}
+function tropiezaCamino() {
+  const c = $("piloto-camino"); if (!c) return;
+  c.classList.remove("no", "lleno"); void c.offsetWidth; c.classList.add("no");
+}
+const caminaCamino = () => new Promise(listo => {
+  const c = $("piloto-camino"); if (!c || quieto()) return listo();
+  c.classList.add("va"); setTimeout(listo, 700);
+});
+$("piloto-caja").addEventListener("input", e => { if (e.target.id === "piloto-cod") pisaCamino(e.target.value); });
 const PILOTO_PERMISO = "Acepto participar en el piloto 2027 y que mis respuestas de este cuestionario se manden cifradas a PasoSeguro, solo con mi código y sin mi nombre. Me puedo salir cuando quiera y entonces se borran.";
 $("piloto-caja").addEventListener("submit", async e => {
   if (e.target.id !== "f-piloto") return;
   e.preventDefault();
   const err = $("piloto-err"), cod = await codigoPiloto($("piloto-cod").value).catch(() => null);
-  if (!cod) { err.textContent = "Ese código no es del piloto. Revísalo con quien te invitó."; $("piloto-cod").focus(); return; }
+  if (!cod) { err.textContent = "Ese código no es del piloto. Revísalo con quien te invitó."; tropiezaCamino(); $("piloto-cod").focus(); return; }
   if (!$("piloto-si").checked) { err.textContent = "Para entrar al piloto, marca la casilla del permiso."; $("piloto-si").focus(); return; }
   // Con servidor, el código se aparta para este teléfono; sin internet, se aparta en cuanto haya.
   const r = await entraPiloto(cod);
-  if (r === "ocupado") { err.textContent = "Ese código ya está en otro teléfono. Pídele a quien te invitó que lo libere o que te dé otro."; return; }
-  if (r === "apagado") { err.textContent = "Ese código ya no está activo. Pregúntale a quien te invitó."; return; }
+  if (r === "ocupado") { err.textContent = "Ese código ya está en otro teléfono. Pídele a quien te invitó que lo libere o que te dé otro."; tropiezaCamino(); return; }
+  if (r === "apagado") { err.textContent = "Ese código ya no está activo. Pregúntale a quien te invitó."; tropiezaCamino(); return; }
   registra("Participar en el piloto 2027 y mandar mis respuestas del cuestionario", true, firmante());
+  err.textContent = ""; await caminaCamino();
   S.piloto = { cod, k: KT, permiso: true, enviados: [], ...(r?.token ? { token: r.token } : {}) }; document.activeElement?.blur(); pintarTodo();
   aviso("Ya estás en el piloto. Una vez al mes te ofrecemos las 8 preguntas.");
 });
