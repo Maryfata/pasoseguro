@@ -1,0 +1,15 @@
+# Siempre con saltos de línea \n, también en Windows: el hash de la política de seguridad (csp.mjs) depende de eso,
+# y los scripts de Android e iPhone se rompen con \r\n.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webp binary
+*.woff2 binary
+*.pdf binary
+*.zip binary
+*.jar binary
+*.gif binary
+*.ico binary
+*.mp4 binary
+*.bat -text
+*.cmd -text

@@ -23,18 +23,19 @@ jobs:
       run:
         working-directory: movil
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: movil/package-lock.json
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
       - name: Instalar Capacitor
         run: npm ci
       - name: Copiar la app web a la app de Android
@@ -42,7 +43,11 @@ jobs:
       - name: Compilar el APK de prueba
         working-directory: movil/android
         run: ./gradlew assembleDebug --no-daemon --stacktrace
-      - uses: actions/upload-artifact@v7
+      # La versión de tienda pasa por R8 (minifyEnabled): se compila aquí para ver que no rompe nada antes de firmarla.
+      - name: Compilar la versión de tienda (sin firmar, con R8)
+        working-directory: movil/android
+        run: ./gradlew assembleRelease --no-daemon --stacktrace
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pasoseguro-android-prueba
           path: movil/android/app/build/outputs/apk/debug/app-debug.apk
@@ -55,10 +60,10 @@ jobs:
       run:
         working-directory: movil
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
@@ -97,9 +102,13 @@ jobs:
             xcrun simctl ui "$DEV" appearance "$modo"
             xcrun simctl launch --terminate-running-process "$DEV" app.pasoseguro
             sleep 15
+            # Si la app se cerró sola, la prueba falla en vez de dejar una captura de la pantalla de inicio.
+            if ! xcrun simctl spawn "$DEV" launchctl list | grep -q "UIKitApplication:app.pasoseguro"; then
+              echo "La app se cerró al abrir en modo $modo"; exit 1
+            fi
             xcrun simctl io "$DEV" screenshot "capturas/iphone-$modo.png"
           done
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pasoseguro-iphone-capturas
           path: movil/capturas/
