@@ -11,8 +11,15 @@ async function pide(ruta, opciones = {}) {
   if (r.status === 401) { salir("Clave equivocada."); throw new Error("clave"); }
   return r;
 }
-function salir(texto = "") { clave = ""; $("panel").hidden = true; $("f-entrar").hidden = false; $("clave").value = ""; $("msj").textContent = ""; if (texto) alerta(texto); $("clave").focus(); }
+function salir(texto = "") { clave = ""; $("panel").hidden = true; $("entrada").hidden = false; $("entrada").classList.remove("sale"); $("plantas").className = "plantas"; $("clave").value = ""; $("msj").textContent = ""; if (texto) { alerta(texto); tropieza(); } $("clave").focus(); }
 function alerta(t) { let p = $("f-entrar").querySelector(".err"); if (!p) { p = document.createElement("p"); p.className = "err"; p.setAttribute("role", "alert"); $("f-entrar").after(p); } p.textContent = t; }
+// ---------- la entrada animada (solo adorno: los mensajes dicen todo) ----------
+const quieto = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const espera = ms => new Promise(r => setTimeout(r, quieto() ? 0 : ms));
+function plantas(...clases) { const p = $("plantas"); p.className = "plantas"; void p.offsetWidth; p.classList.add(...clases); }
+// Cada letra de la clave es un paso: izquierda, derecha, izquierda…
+$("clave").addEventListener("input", e => { if (e.inputType?.startsWith("insert")) plantas($("clave").value.length % 2 ? "paso-i" : "paso-d"); });
+function tropieza() { const p = $("plantas"); p.classList.remove("revisa"); void p.offsetWidth; p.classList.add("tropieza"); }
 async function carga() {
   const r = await pide("/panel/api/resumen"); const d = await r.json();
   $("cifras").innerHTML = `<div><b>${d.usados}</b>participantes de 50</div><div><b>${d.libres}</b>códigos sin usar</div><div><b>${d.aplicaciones}</b>cuestionarios de ${d.tope}</div>`;
@@ -33,7 +40,14 @@ async function haz(codigo, que, alias) {
 }
 $("f-entrar").addEventListener("submit", async e => {
   e.preventDefault(); clave = $("clave").value;
-  try { await carga(); $("f-entrar").hidden = true; $("panel").hidden = false; $("f-entrar").nextElementSibling?.classList.contains("err") && $("f-entrar").nextElementSibling.remove(); $("cod").focus(); } catch {}
+  const b = $("f-entrar").querySelector("button"); b.disabled = true; b.textContent = "Revisando…"; plantas("revisa");
+  try {
+    await carga();
+    $("f-entrar").nextElementSibling?.classList.contains("err") && $("f-entrar").nextElementSibling.remove();
+    plantas("listo"); $("entrada").classList.add("sale"); await espera(650);
+    $("entrada").hidden = true; $("panel").hidden = false; $("cod").focus();
+  } catch (err) { if (err?.message !== "clave") { alerta("No pudimos llegar al servidor. Revisa la conexión e inténtalo otra vez."); tropieza(); } }
+  finally { b.disabled = false; b.textContent = "Entrar"; }
 });
 $("f-codigo").addEventListener("submit", e => { e.preventDefault(); haz($("cod").value, "apagar"); });
 $("b-encender").addEventListener("click", () => haz($("cod").value, "encender"));
