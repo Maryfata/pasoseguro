@@ -7,7 +7,7 @@
 <meta name="description" content="Tu glucosa, tus pastillas, tus pies, tus citas y tu familia en uno o dos toques. Se instala en tu teléfono y abre sin internet.">
 <meta name="referrer" content="no-referrer">
 <!-- Política de seguridad: solo corren los scripts de esta página. Si cambias el código de un script de esta página, corre «node herramientas/csp.mjs» para actualizar los sha256. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-uEA5eIMrJjgXSD0jHnzCiLc9jVp5D3EBLb5QKECZuh4=' 'sha256-LmMJqiJdEgOWcgOhDpX7M6hz7zub7agZBAAQwDWP9+o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-uEA5eIMrJjgXSD0jHnzCiLc9jVp5D3EBLb5QKECZuh4=' 'sha256-Iqqo2eorcFSjJYyXYdBbRfFjMRU9H9ykLNqUbBJpJ5M='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22 width=%22256%22 height=%22256%22%3E%3Ctitle%3EPasoSeguro%3C/title%3E%3Cg transform=%22translate%28-26.24 -27.75%29 scale%281.205%29%22%3E%3Cpath fill=%22%232B2F8F%22 fill-rule=%22evenodd%22 d=%22M164 23 C188 23 205 49 205 79 C205 111 200.67 133.51 195 165 C192.34 179.76 184.5 193 172 193 C161 193 152 179 152 163 C152 149 157 137 157 123 C157 103 139 91 139 71 C139 45 149 23 164 23Z M145 69 A17 17 0 1 0 179 69 A17 17 0 1 0 145 69Z%22/%3E%3Cpath fill=%22%232B2F8F%22 d=%22M92 57 C68 57 51 83 51 113 C51 145 55.33 167.51 61 199 C63.66 213.76 71.5 227 84 227 C95 227 104 213 104 197 C104 183 99 171 99 157 C99 137 117 125 117 105 C117 79 107 57 92 57Z%22/%3E%3Cpath fill=%22%23F26B2A%22 d=%22M145 69 A17 17 0 1 1 179 69 A17 17 0 1 1 145 69Z%22/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
 <meta name="theme-color" content="#F1EFE8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13152A" media="(prefers-color-scheme: dark)">
@@ -102,7 +102,7 @@
 --bg:light-dark(#F1EFE8,#13152A);--surface:light-dark(#FCFBF8,#1B1E3D);--soft:light-dark(#ECEBF4,#23264B);--soft2:light-dark(#E2E1EE,#2C3058);
 --ink:light-dark(#1E2036,#F1EFE9);--muted:light-dark(#5C5E75,#B7B9D4);--line:light-dark(#E4E2EC,#2C3058);--borde:light-dark(#7D7B96,#6E72A8);
 --brand:light-dark(#2B2F8F,#A9ABF0);--brandfill:light-dark(#2B2F8F,#7C7FDE);--onbrand:light-dark(#F4F2EC,#13152A);
---calm:light-dark(#0E6F7B,#6CCAD5);--calmsoft:light-dark(#DFF0F1,#173840);--calmring:light-dark(#3EA6B3,#3EB3C1);
+--calm:light-dark(#0E6F7B,#6CCAD5);--calmsoft:light-dark(#DFF0F1,#173840);--calmring:light-dark(#1F7F8C,#3EB3C1);
 --warm:#F26B2A;--warmink:light-dark(#A8430F,#FFA273);--warmsoft:light-dark(#FCEADF,#3F2620);
 --up:light-dark(#5B4FA8,#C3BDF2);--upsoft:light-dark(#ECE9F8,#2A2856);
 --s1:light-dark(#4A4FB5,#7C7FDE);--s2:light-dark(#008FA3,#10ADC0);
@@ -128,7 +128,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .app{min-height:100vh}
 .rail{display:none}
 main{max-width:1080px;margin:0 auto;padding:22px max(18px,env(safe-area-inset-left,0px)) calc(var(--tab) + 40px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-right,0px))}
-.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px max(18px,env(safe-area-inset-left,0px)) 0}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) 0 max(18px,env(safe-area-inset-left,0px))}
 .topbar .logo,.rail .logo{height:28px;width:auto;color:var(--brand)}
 .view{animation:entra .25s ease-out}
 @keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -203,7 +203,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--calmring);outlin
 .rapido{position:relative;display:grid;justify-items:center;gap:6px;padding:12px 4px 10px;border:0;border-radius:18px;background:var(--soft);cursor:pointer;font:500 13.5px Lexend,sans-serif;color:var(--ink);transition:background .15s}
 .rapido:hover{background:var(--soft2)}
 .rapido .ic{width:26px;height:26px;color:var(--brand)}
-.rapido .ok{position:absolute;top:6px;right:6px;width:18px;height:18px;border-radius:50%;background:var(--calmring);color:#fff;display:none;place-items:center}
+.rapido .ok{position:absolute;top:6px;right:6px;width:18px;height:18px;border-radius:50%;background:var(--calmring);color:var(--onbrand);display:none;place-items:center}
 .rapido.hecho .ok{display:grid}
 .rapido .ok svg{width:12px;height:12px}
 @media(max-width:620px){.dia{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}.frase{margin-inline:auto}.rapidos{width:100%}}
@@ -213,6 +213,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--calmring);outlin
 .estado{display:inline-flex;align-items:center;gap:8px;font:500 15px Lexend,sans-serif;border-radius:999px;padding:6px 14px;background:var(--calmsoft);color:var(--calm)}
 .estado.arriba{background:var(--upsoft);color:var(--up)}
 .estado.baja{background:var(--warmsoft);color:var(--warmink)}
+.estado.abajo{background:var(--soft);color:var(--ink)}
 .estado i{width:9px;height:9px;border-radius:50%;background:currentColor}
 .rango{margin:18px 0 6px}
 .rango .pista{position:relative;display:flex;height:14px;border-radius:999px;overflow:hidden;gap:2px}
@@ -227,7 +228,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--calmring);outlin
 .toma .h{font:600 15px Lexend,sans-serif;color:var(--muted);white-space:nowrap;min-width:5.6em}
 .toma b{display:block;font-weight:700}
 .toma small{color:var(--muted);font-size:14.5px}
-.tomar{min-height:44px;min-width:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;font:500 14.5px Lexend,sans-serif;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.tomar{min-height:44px;min-width:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--borde);background:var(--surface);cursor:pointer;font:500 14.5px Lexend,sans-serif;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .tomar[aria-pressed=true]{background:var(--calmsoft);border-color:transparent;color:var(--calm)}
 .insight .n{font:500 14px Lexend,sans-serif;color:var(--muted)}
 .insight p.t{font-family:Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100;font-size:21px;line-height:1.35;margin:8px 0 14px}
@@ -240,7 +241,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--calmring);outlin
 table.mapa{border-collapse:separate;border-spacing:4px;width:100%;min-width:330px}
 .mapa th{font:500 12.5px Lexend,sans-serif;color:var(--muted);font-weight:500;text-align:center;padding:2px 0}
 .mapa th.fila{text-align:left;white-space:nowrap;padding-right:6px}
-.mapa td{height:40px;text-align:center;border-radius:12px;background:var(--soft);font:600 13.5px Lexend,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer;padding:0 2px}
+.mapa td{height:44px;text-align:center;border-radius:12px;background:var(--soft);font:600 13.5px Lexend,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer;padding:0 2px}
 .mapa td.ok{background:var(--calmsoft);color:var(--calm)}
 .mapa td.arriba{background:var(--upsoft);color:var(--up)}
 .mapa td.baja{background:var(--warmsoft);color:var(--warmink)}
@@ -332,7 +333,7 @@ pre.resumen{white-space:pre-wrap;font:15.5px/1.55 "Atkinson Hyperlegible",Arial,
 .pt text{font:600 17px Lexend,sans-serif;fill:#16182E;pointer-events:none}
 .pt{cursor:pointer}
 .pt .halo{fill:none}
-.pt.warm circle.c{fill:#F26B2A}.pt.warm text{fill:#fff}.pt.warm .halo{fill:#F26B2A;opacity:.22}
+.pt.warm circle.c{fill:#F26B2A}.pt.warm text{fill:#16182E}.pt.warm .halo{fill:#F26B2A;opacity:.22}
 .pt.sel circle.c{stroke:#1F7F8C;stroke-width:6}
 table.lect{border-collapse:collapse;width:100%}
 .lect th{font:500 13.5px Lexend,sans-serif;color:var(--muted);text-align:right;padding:6px 4px;font-weight:500}
@@ -341,7 +342,7 @@ table.lect{border-collapse:collapse;width:100%}
 .lect td:first-child{text-align:left}
 .lect .pn{display:flex;gap:8px;align-items:center;font-size:15px;line-height:1.25}
 .lect .pn b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--soft);font:600 13px Lexend,sans-serif;flex:none}
-.lect tr.warm .pn b{background:var(--warm);color:#fff}
+.lect tr.warm .pn b{background:var(--warm);color:#16182E}
 .lect tr.sel td{background:var(--soft)}
 .lect input{width:4.6em;min-height:44px;text-align:right;padding:0 8px}
 .dif{font:600 15px Lexend,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -582,7 +583,7 @@ table.t{border-collapse:collapse;width:100%;font-size:15.5px}
 .numero-grande{display:flex;align-items:baseline;gap:10px}
 .numero-grande input{font:600 46px Fraunces,serif;width:4.2em;min-height:72px;text-align:center;border-radius:20px}
 .numero-grande span{font:500 16px Lexend,sans-serif;color:var(--muted)}
-.vasos{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;max-width:460px}
+.vasos{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:5px;max-width:460px}
 .vaso{width:auto;min-width:0;height:50px;border:0;border-radius:12px;background:var(--soft);cursor:pointer;display:grid;place-items:center;color:var(--muted)}
 .vaso[aria-pressed=true]{background:var(--calmsoft);color:var(--calm)}
 .paso-num{display:flex;align-items:center;gap:14px}
@@ -729,6 +730,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .interruptor{flex:none;width:58px;height:34px;border-radius:999px;border:0;background:var(--soft2);position:relative;cursor:pointer}
 .interruptor i{position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .15s}
 .interruptor[aria-checked=true]{background:var(--calmring)}
+.interruptor::after{content:"";position:absolute;inset:-5px -2px}
 .interruptor[aria-checked=true] i{left:28px}
 .chat{display:flex;flex-direction:column;gap:10px;margin:12px 0}
 .bur{max-width:86%;padding:10px 14px;border-radius:18px 18px 18px 6px;background:var(--soft)}
@@ -950,7 +952,7 @@ html{scroll-padding-top:76px}
 #esqueleto i,#esqueleto b{display:block;border-radius:10px;background:linear-gradient(90deg,var(--soft) 30%,var(--soft2) 50%,var(--soft) 70%) 0 0/300% 100%;animation:brillo 1.3s linear infinite}
 #esqueleto .marca{background:var(--brandfill);animation:none}
 .esq-rail{display:none}
-.esq-main{max-width:1080px;margin:0 auto;padding:14px 18px 0}
+.esq-main{max-width:1080px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) 18px 0}
 .esq-top{display:flex;align-items:center;justify-content:space-between;height:44px}
 .esq-top svg,.esq-rail svg{height:28px;width:auto;color:var(--logo)}
 .esq-top span{display:flex;gap:10px;align-items:center}
@@ -1039,6 +1041,21 @@ html{scroll-padding-top:76px}
 .sin-guardar a{color:var(--brand)}
 .como-h3{font-size:18px;line-height:1.25}
 .hilo{display:inline-block;margin-top:6px}
+/* Respaldo para teléfonos sin light-dark() (iOS 16, Chrome antes de 2024): los mismos colores, claro de base y oscuro con el tema */
+@supports not (color:light-dark(#000,#fff)){
+ :root{--bg:#F1EFE8;--surface:#FCFBF8;--soft:#ECEBF4;--soft2:#E2E1EE;--ink:#1E2036;--muted:#5C5E75;--line:#E4E2EC;--borde:#7D7B96;--brand:#2B2F8F;--brandfill:#2B2F8F;--onbrand:#F4F2EC;--calm:#0E6F7B;--calmsoft:#DFF0F1;--calmring:#1F7F8C;--warmink:#A8430F;--warmsoft:#FCEADF;--up:#5B4FA8;--upsoft:#ECE9F8;--s1:#4A4FB5;--s2:#008FA3}
+ @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#13152A;--surface:#1B1E3D;--soft:#23264B;--soft2:#2C3058;--ink:#F1EFE9;--muted:#B7B9D4;--line:#2C3058;--borde:#6E72A8;--brand:#A9ABF0;--brandfill:#7C7FDE;--onbrand:#13152A;--calm:#6CCAD5;--calmsoft:#173840;--calmring:#3EB3C1;--warmink:#FFA273;--warmsoft:#3F2620;--up:#C3BDF2;--upsoft:#2A2856;--s1:#7C7FDE;--s2:#10ADC0}}
+ :root[data-theme=dark]{--bg:#13152A;--surface:#1B1E3D;--soft:#23264B;--soft2:#2C3058;--ink:#F1EFE9;--muted:#B7B9D4;--line:#2C3058;--borde:#6E72A8;--brand:#A9ABF0;--brandfill:#7C7FDE;--onbrand:#13152A;--calm:#6CCAD5;--calmsoft:#173840;--calmring:#3EB3C1;--warmink:#FFA273;--warmsoft:#3F2620;--up:#C3BDF2;--upsoft:#2A2856;--s1:#7C7FDE;--s2:#10ADC0}
+ .plato-rd .pl-plato{fill:#FBFAF6}
+ @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .plato-rd .pl-plato{fill:#1B1E3D}}
+ :root[data-theme=dark] .plato-rd .pl-plato{fill:#1B1E3D}
+ :root{--logo:#2B2F8F;--lav:#E6E6F6;--unidad:#1F7F8C;--icono:#16182E}
+ @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--logo:#FFFFFF;--lav:#262A52;--unidad:#3EA6B3;--icono:#F2F0EA}}
+ :root[data-theme=dark]{--logo:#FFFFFF;--lav:#262A52;--unidad:#3EA6B3;--icono:#F2F0EA}
+ @media(prefers-contrast:more){:root{--muted:#34364C;--borde:#3A3C55;--line:#8E8CA6;--soft2:#B9B7CC}
+ @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--muted:#DCDDF2;--borde:#B9BBE6;--line:#5A5E95;--soft2:#4A4E85}}
+ :root[data-theme=dark]{--muted:#DCDDF2;--borde:#B9BBE6;--line:#5A5E95;--soft2:#4A4E85}}
+}
 </style>
 </head>
 <body>
@@ -1209,13 +1226,13 @@ html{scroll-padding-top:76px}
   <article class="card" aria-labelledby="t-hablar">
    <div class="cab-icono"><svg class="arco" viewBox="0 0 80 110" aria-hidden="true" focusable="false"><path class="marco" d="M8 106V40a32 32 0 0 1 64 0v66z"/><g transform="translate(0 12)"><circle cx="31" cy="34" r="7"/><circle cx="51" cy="39" r="5.5"/><path d="M18 70c1-11 6-17 13-17s12 6 13 17M42 70c1-8 4-12 9-12s8 4 9 12"/></g></svg><h2 id="t-hablar">Si necesitas hablar</h2></div>
    <p>Vivir con diabetes cansa, y está bien pedir apoyo. Si te sientes sin salida o piensas en hacerte daño, llama a la Línea de la Vida. Es gratis, confidencial y contestan a cualquier hora.</p>
-   <p class="tel">800 911 2000</p>
-   <p class="small">Si hay peligro inmediato, llama al 911.</p>
+   <p class="tel"><a href="tel:8009112000">800 911 2000</a></p>
+   <p class="small">Si hay peligro inmediato, llama al <a href="tel:911">911</a>.</p>
   </article>
   <article class="card" aria-labelledby="t-priv">
    <h2 id="t-priv">Tu privacidad</h2>
    <p>Si usas la app con tus datos, se guardan solo en este teléfono y solo con tu permiso por escrito. La demostración no guarda nada.</p><p><a href="#privacidad">Ver y decidir sobre tus datos</a></p>
-   <p class="small">Los recordatorios de pastillas y citas se ven aquí. Si lo pides, los de tus pastillas también te llegan por WhatsApp.</p>
+   <p class="small">Los recordatorios de pastillas y citas se ven aquí cuando abres la app: por ahora no suenan con la app cerrada. Si lo pides, los de tus pastillas también te llegan por WhatsApp (muy pronto).</p>
   </article>
  </div>
  <img class="sticker sticker-fin" src="img/sticker-sigue-caminando.webp" width="280" height="279" alt="" loading="lazy" decoding="async">
@@ -1234,7 +1251,7 @@ html{scroll-padding-top:76px}
    </form><p class="small pie" id="m-error" aria-live="polite"></p></div></details>
   <article class="card" aria-labelledby="t-rec-wa" id="rec-wa">
    <div class="cab-icono"><svg class="arco" viewBox="0 0 80 110" aria-hidden="true" focusable="false"><path class="marco" d="M8 106V40a32 32 0 0 1 64 0v66z"/><g transform="translate(0 12)"><path d="M22 36a18 14 0 1 1 8 12l-9 4 3-8a14 14 0 0 1-2-8z"/><circle class="f" cx="32" cy="37" r="2"/><circle class="f" cx="40" cy="37" r="2"/><circle class="f" cx="48" cy="37" r="2"/></g></svg><h2 id="t-rec-wa">Recordatorios por WhatsApp</h2></div>
-   <p>Tus recordatorios se ven aquí, en la app. Si quieres, también te llegan por WhatsApp a la hora de cada pastilla, con un botón <b>Ya me la tomé</b> que la anota aquí.</p>
+   <p>Tus recordatorios se ven aquí cuando abres la app; por ahora no suenan con el teléfono bloqueado. Si quieres, también te llegan por WhatsApp a la hora de cada pastilla, con un botón <b>Ya me la tomé</b> que la anota aquí.</p>
    <ul class="toggles">
     <li><span><b id="rec-wa-on-t">Mandármelos por WhatsApp</b><small id="rec-wa-d"></small></span><button class="interruptor" type="button" role="switch" aria-checked="false" id="rec-wa-on" aria-labelledby="rec-wa-on-t" aria-describedby="rec-wa-d rec-wa-permiso"><i></i></button></li>
     <li><span><b id="rec-wa-nom-t">Decir el nombre de la medicina</b><small>Apagado, el mensaje dice «su pastilla de las 8:00», por si alguien más ve tu celular.</small></span><button class="interruptor" type="button" role="switch" aria-checked="false" id="rec-wa-nom" aria-labelledby="rec-wa-nom-t"><i></i></button></li>
@@ -1338,9 +1355,9 @@ html{scroll-padding-top:76px}
   </article>
   <article class="card" aria-labelledby="t-foto">
    <h2 id="t-foto">Foto de tus plantas</h2>
-   <p>Tómala con buena luz y con ayuda de alguien de tu casa. Sirve para comparar con otros días y para enseñársela a tu podólogo.</p>
-   <ul class="lista aclara"><li>La foto no sustituye la revisión de tu podólogo.</li><li>La app no revisa la foto ni dice si algo está bien o mal.</li><li>Si ves una herida, una ampolla, pus, piel roja e hinchada o un dedo morado, llama hoy a tu podólogo, aunque no duela.</li></ul>
-   <label class="btn main foto-btn">Tomar foto<input type="file" accept="image/*" capture="environment" id="foto-in" hidden></label>
+   <p>Tómala con buena luz y con ayuda de alguien de tu casa. Sirve para enseñársela a tu podólogo.</p>
+   <ul class="lista aclara"><li>La foto no sustituye la revisión de tu podólogo.</li><li>La app no revisa la foto ni dice si algo está bien o mal.</li><li>Si ves una herida, una ampolla, pus, piel roja e hinchada o un dedo morado, llama hoy a tu podólogo, aunque no duela.</li><li>Por ahora la foto se ve solo mientras tienes la app abierta: no la guardamos. Si quieres conservarla, tómala también con la cámara de tu teléfono.</li></ul>
+   <button class="btn main foto-btn" type="button" data-archivo="foto-in">Tomar foto</button><input type="file" accept="image/*" capture="environment" id="foto-in" hidden>
    <div class="fotos" id="fotos"></div>
   </article>
  </div>
@@ -1716,7 +1733,7 @@ html{scroll-padding-top:76px}
   <article class="card aparato"><div class="cab-icono"><svg class="arco" viewBox="0 0 80 110" aria-hidden="true" focusable="false"><path class="marco" d="M8 106V40a32 32 0 0 1 64 0v66z"/><g transform="translate(0 12)"><rect x="37" y="12" width="6" height="12" rx="1"/><rect x="26" y="24" width="28" height="50" rx="10"/><rect x="31" y="30" width="18" height="15" rx="3"/><circle cx="34" cy="60" r="3.5"/><circle cx="46" cy="60" r="3.5"/></g></svg><h2>Glucómetro</h2></div>
    <div class="seg" role="group" aria-label="Cómo registras tu glucosa" id="apa-modo"><button type="button" data-modo="yo" aria-pressed="true">Lo escribo yo</button><button type="button" data-modo="foto" aria-pressed="false">Foto de la pantalla</button><button type="button" data-modo="bt" aria-pressed="false">Con Bluetooth</button></div>
    <p class="small" id="apa-modo-n"></p>
-   <div id="apa-foto" hidden><label class="btn main foto-btn">Tomar foto de mi glucómetro<input type="file" accept="image/*" capture="environment" id="apa-foto-in" hidden></label><div class="fotos" id="apa-foto-v"></div>
+   <div id="apa-foto" hidden><button class="btn main foto-btn" type="button" data-archivo="apa-foto-in">Tomar foto de mi glucómetro</button><input type="file" accept="image/*" capture="environment" id="apa-foto-in" hidden><div class="fotos" id="apa-foto-v"></div>
     <form id="f-apa-g" class="form2" novalidate hidden style="margin-top:12px"><label class="campo">¿Qué número ves en la foto?<input type="number" id="apa-g" inputmode="numeric" min="20" max="600"></label><button class="btn main" type="submit">Confirmar y guardar</button></form>
     <p class="small" id="apa-g-msg" aria-live="polite"></p></div>
   </article>
@@ -1737,7 +1754,7 @@ html{scroll-padding-top:76px}
 </section>
 <section class="view" data-view="terminos" aria-labelledby="t-terminos" hidden>
  <header class="vhead"><p class="fecha"><a href="#privacidad">Tus datos</a></p><h1 id="t-terminos" tabindex="-1">Términos y condiciones</h1><p class="lede">Lo que puedes esperar de PasoSeguro y lo que no.</p></header>
- <div class="stack una"><article class="card" aria-labelledby="te-1"><h2 id="te-1">Qué es PasoSeguro</h2><p>Una app para anotar y ver tu glucosa, tus pastillas, tus pies y tus citas, y para que tu familia te acompañe. Hoy es un prototipo en pruebas: puede fallar o cambiar.</p></article><article class="card" aria-labelledby="te-2"><h2 id="te-2">Lo que la app no hace</h2><p>No te dice qué enfermedad tienes, no receta y no sustituye a tu médico. Los consejos son información general y tienen sus fuentes en Aprender. El plan para bajas y altas lo revisa y firma tu médico.</p><p>La prueba del tacto solo anota qué toques sentiste: no da un diagnóstico. Los recordatorios por WhatsApp pueden llegar tarde o no llegar si falla el internet o WhatsApp; no dependas solo de ellos para tomar tus medicinas.</p><p>La báscula PasoSeguro Huella está en desarrollo: todavía no se vende ni tiene registro sanitario.</p><p><b>En una emergencia, llama al 911.</b></p></article><article class="card" aria-labelledby="te-3"><h2 id="te-3">Quién puede usarla</h2><p>Personas de 18 años o más. Si tienes menos, necesitas el permiso por escrito de tu mamá, papá o tutor.</p></article><article class="card" aria-labelledby="te-4"><h2 id="te-4">Tus datos</h2><p>Son tuyos. Puedes descargarlos o borrarlos cuando quieras en <a href='#privacidad'>Tus datos</a>. Si los borras, no los podemos recuperar. Cómo los cuidamos está en el <a href='#aviso'>aviso de privacidad</a>.</p></article><article class="card" aria-labelledby="te-5"><h2 id="te-5">Precio</h2><p>Hoy la app es gratis y no te pedimos datos de pago.</p><p>Si un día hay un plan de pago, verás el precio total con IVA antes de pagar. Si se cobra cada mes, te lo diremos claro, te avisaremos al menos 5 días naturales antes de cada renovación y podrás cancelar en un clic desde la app, sin penalización, como piden los artículos 7 Bis y 76 Bis de la Ley Federal de Protección al Consumidor.</p></article><article class="card" aria-labelledby="te-6"><h2 id="te-6">Uso correcto y contenido</h2><p>No uses la app para dañar a otras personas ni intentes entrar a datos que no son tuyos.</p><p>Los textos y las ilustraciones son del equipo PasoSeguro. No publicamos reseñas ni testimonios inventados.</p></article><article class="card" aria-labelledby="te-7"><h2 id="te-7">Cambios, ley y quejas</h2><p>Si cambiamos estos términos, te avisamos en la app antes de que apliquen. Aplican las leyes de México. Responsable: José Miguel Fausto Tapia, quien opera PasoSeguro. Domicilio de referencia, provisional: Tecnológico de Monterrey, Campus Guadalajara, Jalisco. El Tec de Monterrey no es responsable de PasoSeguro ni de tus datos. Si tienes una queja, escríbenos a <a href="mailto:jmiguelft15@gmail.com">jmiguelft15@gmail.com</a> o al <a href="tel:+523757511424">+52 375 751 1424</a> (llamada o WhatsApp). También puedes acudir a la Profeco.</p><p class='small'>Última actualización: 6 de diciembre de 2026.</p></article></div>
+ <div class="stack una"><article class="card" aria-labelledby="te-1"><h2 id="te-1">Qué es PasoSeguro</h2><p>Una app para anotar y ver tu glucosa, tus pastillas, tus pies y tus citas, y para que tu familia te acompañe. Hoy es un prototipo en pruebas: puede fallar o cambiar.</p></article><article class="card" aria-labelledby="te-2"><h2 id="te-2">Lo que la app no hace</h2><p>No te dice qué enfermedad tienes, no receta y no sustituye a tu médico. Los consejos son información general y tienen sus fuentes en Aprender. El plan para bajas y altas lo revisa y firma tu médico.</p><p>La prueba del tacto solo anota qué toques sentiste: no da un diagnóstico. Los recordatorios por WhatsApp pueden llegar tarde o no llegar si falla el internet o WhatsApp; no dependas solo de ellos para tomar tus medicinas.</p><p>Algunas partes de la app comparan tus números con reglas de guías médicas y te sugieren qué hacer: la diferencia de temperatura entre tus pies (más de 2.2 °C dos días seguidos, según la guía IWGDF 2023), las dos preguntas sobre tu ánimo (PHQ-2), los pasos para los días que te enfermas, la regla de 15 gramos de azúcar para una baja y el aviso de presión muy alta. Son avisos para que actúes a tiempo y lo platiques con tu equipo de salud: no deciden por ti ni sustituyen lo que te indique tu médico o tu podólogo. Si lo que te dijo tu médico es distinto, sigue a tu médico. Si la app no te avisa algo, no quiere decir que todo esté bien: ante una herida, un dolor o algo que te preocupe, busca atención.</p><p>La báscula PasoSeguro Huella está en desarrollo: todavía no se vende ni tiene registro sanitario.</p><p><b>En una emergencia, llama al <a href="tel:911">911</a>.</b> Si piensas en hacerte daño o te sientes sin salida, llama a la Línea de la Vida, <a href="tel:8009112000">800 911 2000</a>: es gratis, confidencial y contestan a cualquier hora.</p></article><article class="card" aria-labelledby="te-3"><h2 id="te-3">Quién puede usarla</h2><p>Personas de 18 años o más. Si tienes menos, necesitas el permiso por escrito de tu mamá, papá o tutor.</p></article><article class="card" aria-labelledby="te-4"><h2 id="te-4">Tus datos</h2><p>Son tuyos. Puedes descargarlos o borrarlos cuando quieras en <a href='#privacidad'>Tus datos</a>. Si los borras, no los podemos recuperar. Cómo los cuidamos está en el <a href='#aviso'>aviso de privacidad</a>.</p></article><article class="card" aria-labelledby="te-5"><h2 id="te-5">Precio</h2><p>Hoy la app es gratis y no te pedimos datos de pago.</p><p>Si un día hay un plan de pago, verás el precio total con IVA antes de pagar. Si se cobra cada mes, te lo diremos claro, te avisaremos al menos 5 días naturales antes de cada renovación y podrás cancelar en un clic desde la app, sin penalización, como piden los artículos 7 Bis y 76 Bis de la Ley Federal de Protección al Consumidor.</p></article><article class="card" aria-labelledby="te-6"><h2 id="te-6">Uso correcto y contenido</h2><p>No uses la app para dañar a otras personas ni intentes entrar a datos que no son tuyos.</p><p>Los textos y las ilustraciones son del equipo PasoSeguro. No publicamos reseñas ni testimonios inventados.</p></article><article class="card" aria-labelledby="te-7"><h2 id="te-7">Cambios, ley y quejas</h2><p>Si cambiamos estos términos, te avisamos en la app antes de que apliquen. Aplican las leyes de México. Responsable: José Miguel Fausto Tapia, quien opera PasoSeguro. Domicilio de referencia, provisional: Tecnológico de Monterrey, Campus Guadalajara, Jalisco. El Tec de Monterrey no es responsable de PasoSeguro ni de tus datos. Si tienes una queja, escríbenos a <a href="mailto:jmiguelft15@gmail.com">jmiguelft15@gmail.com</a> o al <a href="tel:+523757511424">+52 375 751 1424</a> (llamada o WhatsApp). También puedes acudir a la Profeco.</p><p class='small'>Última actualización: 6 de diciembre de 2026.</p></article></div>
 </section>
 <section class="view" data-view="reembolsos" aria-labelledby="t-reembolsos" hidden>
  <header class="vhead"><p class="fecha"><a href="#privacidad">Tus datos</a></p><h1 id="t-reembolsos" tabindex="-1">Reembolsos</h1><p class="lede">Precio claro, sin sorpresas y fácil de cancelar.</p></header>
@@ -1813,7 +1830,8 @@ const I = (n, cls = "ic") => (ICON.g[n] || "").replace("<svg ", `<svg class="${c
 const A = (n, cls = "arco") => (ICON.a[n] || "").replace("<svg ", `<svg class="${cls}" `);
 const DAY = 864e5;
 const T0 = new Date(); T0.setHours(0, 0, 0, 0);
-const dOff = n => new Date(T0.getTime() + n * DAY);
+// Por calendario y no sumando horas: en la frontera norte hay horario de verano y un día puede tener 23 o 25 horas.
+const dOff = n => { const d = new Date(T0); d.setDate(d.getDate() + n); return d; };
 const K = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const fromK = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
 const KT = K(T0);
@@ -1827,7 +1845,7 @@ const r0 = x => Math.round(x);
 const r1 = x => (Math.round(x * 10) / 10).toFixed(1).replace(/\.0$/, "");
 const ultimos = n => Array.from({ length: n }, (_, j) => K(dOff(j - n + 1)));
 const enDias = d => { const n = Math.round((d - T0) / DAY); return n === 0 ? "hoy" : n === 1 ? "mañana" : `en ${n} días`; };
-const MOM = { ayunas: "en ayunas", antes: "antes de comer", despues: "después de comer" };
+const MOM = { ayunas: "en ayunas", antes: "antes de comer", despues: "después de comer", otra: "sin decir si comiste" };
 const TIPOS = { dulce: "Dulce", salado: "Salado", pan: "Pan o tortilla", refresco: "Refresco o jugo", frituras: "Frituras", otro: "Otra cosa" };
 const CAUSAS = { hambre: "Hambre", estres: "Estrés", cansancio: "Cansancio", aburrimiento: "Aburrimiento", vi: "Lo vi o lo olí", durmio: "Dormí poco", costumbre: "Es mi costumbre" };
 const MOMDIA = { manana: "Mañana", tarde: "Tarde", noche: "Noche" };
@@ -1886,6 +1904,8 @@ function minutosDe(s) {
 // Un número fuera de lo posible no se anota: da { tipo: "raro", de, ... } para preguntar si es correcto.
 function interpreta(txt) {
   const s = limpia(txt);
+  // Una crisis va antes que todo: pensar en hacerse daño, dolor de pecho o falta de aire. Se contesta con a quién llamar ya.
+  if (/(hacerme dano|hacerme algo|quitarme la vida|matarme|suicid|no quiero vivir|ya no quiero seguir|dolor (?:de|en el) pecho|no puedo respirar|me falta el aire)/.test(s)) return { tipo: "crisis" };
   if (/(siento mal|emergencia)/.test(s)) return { tipo: "mal" };
   // "ya me la tomé" sin decir cuál: así se contesta un recordatorio o se dice en una nota de voz
   if (((/(pastilla|medicina|medicamento|tableta|metformina|losartan|insulina)/.test(s) && /(tome|tomado)/.test(s)) || /\b(me|ya) (la|lo|las|los) (tome|he tomado)\b/.test(s))) {
@@ -1900,7 +1920,7 @@ function interpreta(txt) {
     }
   }
   if (/presion/.test(t)) {
-    const k = t.search(/presion/), par = r => r.match(/(\d{2,3})\s*(?:\/|sobre|con|y|-)?\s*(\d{2,3})(?![\d.,]*\d)/);
+    const k = t.search(/presion/), par = r => r.match(/(\d{2,3})\s*(?:\/|sobre|con|y|-|\s)\s*(\d{2,3})(?![\d.,]*\d)/);
     const p = par(t.slice(k)) || par(t);
     if (p) {
       const a = +p[1], b = +p[2];
@@ -1920,7 +1940,7 @@ function interpreta(txt) {
   return { tipo: "nada" };
 }
 // ¿Se anota? Lo que no se entendió, lo raro y lo que solo pregunta algo no se guarda.
-const seAnota = a => !["nada", "raro", "sin-toma", "camina-cuanto", "sin-camina"].includes(a?.tipo);
+const seAnota = a => !["nada", "crisis", "raro", "sin-toma", "camina-cuanto", "sin-camina"].includes(a?.tipo);
 // Una lectura rara se avisa y no se anota. Si la persona la confirma («guardar», «sí, guárdala»), se guarda marcada como rara
 // (decisión de Mary, dic 2026). Solo si cabe en lo que puede dar un aparato: con más cifras ya no es una lectura.
 const esGuardar = t => /^(si[,.!]? *)?(guardar|guardalo|guardala|guardarlo|guardarla)( asi)?[.!]*$/.test(limpia(t));
@@ -1941,13 +1961,18 @@ function queRaro(a) {
 const AYUDA = "Puede escribirme o mandarme una nota de voz, por ejemplo:\n• glucosa 130\n• ya me tomé la pastilla\n• presión 128/82\n• caminé 20 minutos\n• me siento mal\n\nOtras palabras: RECORDAR 8:00 para que le recuerde su pastilla, MIS DATOS para ver lo que guardamos, BORRAR para borrar todo y BAJA para no recibir más mensajes.";
 
 // Respuesta por WhatsApp, de usted. Registra sin interpretar la salud: eso le toca a su médico.
+// 180/120 o más es una presión muy alta (AHA 2025): se vuelve a medir y, con síntomas, 911.
+const presionMuyAlta = (s, d) => s >= 180 || d >= 120;
+const MUY_ALTA = "Es muy alta. Descanse 5 minutos sentado y vuelva a medirla. Si sigue en 180/120 o más, o tiene dolor de pecho, falta de aire, dolor de cabeza fuerte, debilidad o cambios en la vista, llame al 911 ahora.";
+const CRISIS = "Si está pensando en hacerse daño, llame ahora a la Línea de la Vida: 800 911 2000, gratis y a toda hora. Si tiene dolor de pecho, le falta el aire o su vida corre peligro, llame al 911 ahora.";
 function respuestaWA(a) {
   switch (a.tipo) {
+    case "crisis": return CRISIS;
     case "mal": return "Siga el plan para bajas y altas que revisó su médico. Si no mejora o se siente muy mal, llame al 911 ahora.";
     case "toma": return "Anoté su pastilla. La verá en su app.";
     case "sin-toma": return "Entendido, no la anoto como tomada.";
     case "glucosa": return `Anoté su glucosa: ${a.v} mg/dL${a.m ? " " + MOMENTOS[a.m] : ""}. La verá en su app.` + (a.v < 70 || a.v >= 250 ? " Si se siente mal, escriba ME SIENTO MAL." : "");
-    case "presion": return `Anoté su presión: ${a.s}/${a.d}. La verá en su app.`;
+    case "presion": return `Anoté su presión: ${a.s}/${a.d}. La verá en su app.` + (presionMuyAlta(a.s, a.d) ? " " + MUY_ALTA : "");
     case "camina": return `Anoté que caminó ${a.min} minutos. Gracias por contarnos.`;
     case "camina-cuanto": return "¿Cuántos minutos caminó? Escríbame, por ejemplo: caminé 20 minutos.";
     case "sin-camina": return "Entendido, no lo anoto. Después de comer, caminar aunque sean 5 minutos ayuda.";
@@ -2020,9 +2045,12 @@ let S = null;
 // ---------- lecturas ----------
 function estadoGluc(g) {
   const m = S.metas;
+  if (g.v < 54) return { c: "baja", t: "Muy baja" };
   if (g.v < 70) return { c: "baja", t: "Baja" };
+  // Sin saber si comiste no la marcamos alta antes de tiempo: arriba solo desde tu tope de después de comer.
+  if (g.m === "otra") return g.v < m.aMin ? { c: "abajo", t: "Un poco abajo de tu rango" } : g.v <= m.aMax ? { c: "ok", t: "En tu rango" } : g.v < m.dMax ? { c: "ok", t: "En tu rango si ya comiste" } : { c: "arriba", t: "Arriba de tu rango" };
   if (g.m === "despues") return g.v < m.dMax ? { c: "ok", t: "En tu rango" } : { c: "arriba", t: "Arriba de tu rango" };
-  if (g.v < m.aMin) return { c: "arriba", t: "Un poco abajo de tu rango" };
+  if (g.v < m.aMin) return { c: "abajo", t: "Un poco abajo de tu rango" };
   if (g.v <= m.aMax) return { c: "ok", t: "En tu rango" };
   return { c: "arriba", t: "Arriba de tu rango" };
 }
@@ -2090,8 +2118,11 @@ function pintarHoy() {
   $("hoy-arte").src = aviso ? (izq ? "img/hoy-plantas-aviso-izq.webp" : "img/hoy-plantas-aviso.webp") : "img/hoy-plantas.webp";
   $("hoy-arte").alt = aviso ? `Tus plantas, con un punto tibio en el pie ${izq ? "izquierdo" : "derecho"}` : "";
   const pendiente = !aviso && seg?.pendiente;
-  $("hoy-aviso").hidden = !(aviso || pendiente);
-  if (aviso) $("hoy-aviso").innerHTML = `Hoy un punto de tu pie ${izq ? "izquierdo" : "derecho"} salió ${fTemp(enHoy.dif)} °C más tibio. ${HOY_TIBIO[seg?.nivel] || ""} <a href="#pies">Mira qué hacer</a>`;
+  // Una herida, una ampolla o un dedo morado no esperan al termómetro: el aviso sale aunque las temperaturas salgan parejas.
+  const piel = pHoy?.piel === true;
+  $("hoy-aviso").hidden = !(aviso || pendiente || piel);
+  if (piel && !aviso) $("hoy-aviso").innerHTML = `Marcaste un cambio en la piel de tus pies. Busca atención hoy, sin esperar al termómetro, y no camines de más. <a href="#pies">Mira qué hacer</a>`;
+  else if (aviso) $("hoy-aviso").innerHTML = `Hoy un punto de tu pie ${izq ? "izquierdo" : "derecho"} salió ${fTemp(enHoy.dif)} °C más tibio. ${HOY_TIBIO[seg?.nivel] || ""} <a href="#pies">Mira qué hacer</a>`;
   else if (pendiente) $("hoy-aviso").innerHTML = `${seg.dia === K(dOff(-1)) ? "Ayer" : "Antier"} un punto de tu pie ${seg.lado || "derecho"} salió ${fTemp(seg.dif)} °C más tibio. Hoy vuelve a medirlo. <a href="#pies">Mira qué hacer</a>`;
   const map = { glucosa: "r-glucosa", animo: "r-animo", chequeo: "r-chequeo", pies: "r-pies" };
   Object.entries(map).forEach(([id, el]) => $(el).classList.toggle("hecho", items.find(i => i.id === id).hecho));
@@ -2158,10 +2189,10 @@ function pistas() {
   const aRes = S.gluc.filter(g => g.m === "ayunas" && !dif.includes(g.k) && S.animo[g.k]).map(g => g.v);
   if (aDif.length && aRes.length && prom(aDif) > prom(aRes)) out.push({ ic: "animo", c: "Si amaneces con cansancio, mide tu glucosa y anótalo. Si se repite, platícalo en tu próxima cita.", t: `Las mañanas que amaneciste con cansancio o ansiedad, tu glucosa en ayunas salió más alta: ${r0(prom(aDif))} en promedio, contra ${r0(prom(aRes))} los demás días.` });
   let tom = 0, deb = 0; ultimos(7).forEach(k => { const t = tomasDia(k); tom += t.tomadas; deb += k === KT ? t.debidas : t.total; });
-  out.push({ ic: "pastillas", c: tom >= deb ? "Vas bien con tus pastillas. Sigue tomándolas a la misma hora." : "Deja tus pastillas junto a algo que usas diario, como el cepillo de dientes o la cafetera.", t: `Esta semana registraste ${Math.min(tom, deb)} de ${deb} tomas de tus pastillas.` });
+  if (deb) out.push({ ic: "pastillas", c: tom >= deb ? "Vas bien con tus pastillas. Sigue tomándolas a la misma hora." : "Deja tus pastillas junto a algo que usas diario, como el cepillo de dientes o la cafetera.", t: `Esta semana registraste ${Math.min(tom, deb)} de ${deb} tomas de tus pastillas.` });
   const a7 = ultimos(7).map(k => S.gluc.find(g => g.k === k && g.m === "ayunas")).filter(Boolean);
   const ok = a7.filter(g => estadoGluc(g).c === "ok").length;
-  out.push({ ic: "glucometro", c: ok >= a7.length * 0.7 ? "Para que tus mañanas sigan así, cena a la misma hora y un poco más ligero." : "Prueba cenar más temprano y más ligero. Mañana mide tu glucosa en ayunas y compara.", t: `${ok} de tus últimas ${a7.length} mañanas, tu glucosa en ayunas salió en tu rango.` });
+  if (a7.length) out.push({ ic: "glucometro", c: ok >= a7.length * 0.7 ? "Para que tus mañanas sigan así, cena a la misma hora y un poco más ligero." : "Prueba cenar más temprano y más ligero. Mañana mide tu glucosa en ayunas y compara.", t: `${ok} de tus últimas ${a7.length} mañanas, tu glucosa en ayunas salió en tu rango.` });
   const sem = ultimos(7), tibio = sem.filter(k => S.pies[k] && S.pies[k].max > REGLA.tibio).at(-1), luego = tibio ? sem.filter(k => k > tibio && S.pies[k]) : [];
   if (luego.length && luego.every(k => !(S.pies[k].max > REGLA.tibio))) out.push({ ic: "plantilla", c: "Antes de ponerte los zapatos, revisa que no tengan piedritas ni costuras que lastimen.", t: `El ${fCorto(fromK(tibio))} un punto de tu pie salió tibio. ${luego[0] === diaAntes(tibio, -1) ? "Al día siguiente" : "Después"} bajó, y desde entonces tus pies van parejos.` });
   const zap = semanaZapatos(S.zapatos?.rev, KT);
@@ -2171,7 +2202,8 @@ function pistas() {
 }
 let iPista = 0;
 function pintarInsight() {
-  const p = pistas(); iPista = iPista % p.length;
+  const p = pistas(); if (!p.length) p.push({ ic: "glucometro", c: "Cuando anotes unos días, aquí verás consejos hechos con tus datos.", t: "Todavía no hay registros suficientes para un consejo." });
+  iPista = iPista % p.length;
   $("ins-t").textContent = p[iPista].c;
   $("ins-p").textContent = p[iPista].t;
   $("ins-ic").innerHTML = A(p[iPista].ic);
@@ -2189,7 +2221,7 @@ function pintarMapa() {
     diaSel = dias.reduce((best, k) => { const s = S.chequeo[k]?.sueno ?? 9; return s < (S.chequeo[best]?.sueno ?? 9) ? k : best; }, dias[0]);
   }
   const cab = dias.map(k => { const d = fromK(k); return `<th scope="col" class="${k === KT ? "hoy" : ""}">${d.toLocaleDateString("es-MX", { weekday: "short" }).replace(".", "")}<br>${d.getDate()}</th>`; }).join("");
-  const fila = (nombre, fn) => `<tr><th scope="row" class="fila">${nombre}</th>${dias.map(k => { const [html, cls, lab] = fn(k); return `<td data-k="${k}" class="${cls}${k === diaSel ? " sel" : ""}" title="${esc(lab)}" aria-label="${esc(lab)}">${html}</td>`; }).join("")}</tr>`;
+  const fila = (nombre, fn) => `<tr><th scope="row" class="fila">${nombre}</th>${dias.map(k => { const [html, cls, lab] = fn(k); return `<td data-k="${k}" tabindex="0"${k === diaSel ? ' aria-current="date"' : ""} class="${cls}${k === diaSel ? " sel" : ""}" title="${esc(lab)}" aria-label="${esc(lab)}">${html}</td>`; }).join("")}</tr>`;
   const quien = k => fCorto(fromK(k));
   let t = `<caption class="sr">Tu semana: glucosa, pastillas, antojos, energía, sueño y pies por día</caption><thead><tr><td></td>${cab}</tr></thead><tbody>`;
   t += fila("Ayunas", k => { const g = S.gluc.find(x => x.k === k && x.m === "ayunas"); if (!g) return ["·", "vacio", `${quien(k)}: sin glucosa en ayunas`]; const e = estadoGluc(g); return [g.v, e.c, `${quien(k)}: ${g.v} en ayunas, ${e.t.toLowerCase()}`]; });
@@ -2217,6 +2249,18 @@ function notaDia(k) {
   $("dia-nota").innerHTML = `<b>${esc(d.charAt(0).toUpperCase() + d.slice(1))}:</b> ${esc(partes.join("; "))}.`;
 }
 $("mapa").addEventListener("click", e => { const td = e.target.closest("td[data-k]"); if (!td) return; diaSel = td.dataset.k; pintarMapa(); });
+// También con el teclado: Enter o espacio elige el día, y el foco se queda en la misma casilla.
+$("mapa").addEventListener("keydown", e => {
+  const td = e.target.closest("td[data-k]"); if (!td || (e.key !== "Enter" && e.key !== " ")) return;
+  e.preventDefault(); const i = qsa("td[data-k]", $("mapa")).indexOf(td); diaSel = td.dataset.k; pintarMapa(); qsa("td[data-k]", $("mapa"))[i]?.focus();
+});
+// A qué hora se te pasan más las pastillas, calculado con tus 7 días; si no se repite en una toma, no decimos nada.
+function pasadas() {
+  const dias = ultimos(7), falta = {};
+  S.meds.forEach(md => dias.forEach(k => { if (k === KT && minutos(md.hora) > minutos(hm())) return; if (!(S.tomas[k] && S.tomas[k][md.id])) falta[md.hora] = (falta[md.hora] || 0) + 1; }));
+  const [h, n] = Object.entries(falta).sort((a, b) => b[1] - a[1])[0] || [];
+  return n >= 2 ? ` Las que más se te pasan son las de las ${fHora(h)}: una alarma en tu celular a esa hora puede ayudarte.` : "";
+}
 function pintarPatrones() {
   pintarMapa();
   const m = S.metas, dias = ultimos(7), ch = S.chequeo;
@@ -2248,7 +2292,7 @@ function pintarPatrones() {
   const maxB = 260;
   $("pb-ins").innerHTML = `<p>La resistencia a la insulina casi nunca da síntomas. Lo que sí podemos mirar contigo son tus hábitos y cómo responde tu glucosa después de comer.</p>
    <ul class="habitos"><li><span>Caminaste después de comer</span><span>${dots(cam)} <b>${cnt(cam)} de 7</b></span></li><li><span>Dormiste 7 horas o más</span><span>${dots(dor)} <b>${cnt(dor)} de 7</b></span></li><li><span>Tomaste 6 vasos de agua o más</span><span>${dots(agu)} <b>${cnt(agu)} de 7</b></span></li></ul>
-   ${conC.length && sinC.length ? `<h3>Tu glucosa después de comer, en promedio</h3><div class="barras"><div class="barra-f"><span>Días que caminaste</span><span class="pista"><i style="width:${(prom(conC) / maxB * 100).toFixed(1)}%"></i></span><b>${r0(prom(conC))}</b></div><div class="barra-f"><span>Días que no</span><span class="pista"><i style="width:${(prom(sinC) / maxB * 100).toFixed(1)}%"></i></span><b>${r0(prom(sinC))}</b></div></div><p>Cuando caminaste, tu glucosa subió ${r0(prom(sinC) - prom(conC))} puntos menos. Esta semana prueba caminar 5 minutos después de tu comida más grande.</p>` : ""}
+   ${conC.length && sinC.length ? `<h3>Tu glucosa después de comer, en promedio</h3><div class="barras"><div class="barra-f"><span>Días que caminaste</span><span class="pista"><i style="width:${(prom(conC) / maxB * 100).toFixed(1)}%"></i></span><b>${r0(prom(conC))}</b></div><div class="barra-f"><span>Días que no</span><span class="pista"><i style="width:${(prom(sinC) / maxB * 100).toFixed(1)}%"></i></span><b>${r0(prom(sinC))}</b></div></div><p>${r0(prom(sinC) - prom(conC)) > 0 ? `Cuando caminaste, tu glucosa subió ${r0(prom(sinC) - prom(conC))} puntos menos. ` : r0(prom(sinC) - prom(conC)) < 0 ? "Esta vez no se vio diferencia a favor de caminar: con más días lo veremos mejor. " : "Salió casi igual con y sin caminata. "}Esta semana prueba caminar 5 minutos después de tu comida más grande.</p>` : ""}
    <p><a href="#aprender">Entiende la resistencia a la insulina en 1 minuto</a></p>`;
   // antojos
   const an7 = S.antojos.filter(a => dias.includes(a.k));
@@ -2278,7 +2322,7 @@ function pintarPatrones() {
    ${pist ? `<p>${esc(pist)}</p>` : ""}
    ${triste >= 5 ? `<p class="nota-calma">Llevas varios días con tristeza. Cuéntaselo a tu médico o a alguien de confianza; también es parte de tu salud.</p>` : ""}
    ${phqPatron()}
-   <p class="small">Preocuparte por la diabetes es común: le pasa a cerca de una de cada tres personas que viven con ella. Tu equipo de salud te puede ayudar. Si necesitas hablar hoy: Línea de la Vida, 800 911 2000.</p>
+   <p class="small">Preocuparte por la diabetes es común: le pasa a cerca de una de cada tres personas que viven con ella. Tu equipo de salud te puede ayudar. Si necesitas hablar hoy: Línea de la Vida, <a href="tel:8009112000">800 911 2000</a>.</p>
    <div class="btns" style="margin-top:12px"><button class="btn main" type="button" data-abrir="animo" id="ani-reg">Registrar cómo te sientes</button>${phqBoton()}</div>`;
   // pastillas
   let tom = 0, deb = 0; dias.forEach(k => { const t = tomasDia(k); tom += t.tomadas; deb += k === KT ? t.debidas : t.total; });
@@ -2286,7 +2330,7 @@ function pintarPatrones() {
   const meds = [...S.meds].sort((a, b) => minutos(a.hora) - minutos(b.hora));
   const rej = `<div class="rejilla" role="table" aria-label="Tomas de la semana"><span></span>${dias.map(k => `<span class="h">${fromK(k).toLocaleDateString("es-MX", { weekday: "narrow" })}</span>`).join("")}
    ${meds.map(md => `<span>${esc(md.nombre)} ${fHora(md.hora).replace(":00", "")}</span>${dias.map(k => { const ok = S.tomas[k] && S.tomas[k][md.id]; const fut = k === KT && minutos(md.hora) > minutos(hm()); return `<span class="c ${ok ? "on" : ""}" aria-label="${esc(md.nombre)} ${fCorto(fromK(k))}: ${ok ? "tomada" : fut ? "más tarde" : "sin anotar"}">${ok ? I("check") : fut ? "" : "·"}</span>`; }).join("")}`).join("")}</div>`;
-  $("pb-pas").innerHTML = `${rej}<div class="leyenda"><span>${I("check", "ic s")} Tomada</span><span>· Sin anotar</span></div><p>Tomaste ${Math.min(tom, deb)} de ${deb} esta semana. Las que se te pasaron fueron en la noche: una alarma en tu celular a las 8\u00a0p.\u00a0m. puede ayudarte.</p><p><a href="#medicinas">Tus medicinas y sus horarios</a></p>`;
+  $("pb-pas").innerHTML = `${rej}<div class="leyenda"><span>${I("check", "ic s")} Tomada</span><span>· Sin anotar</span></div><p>${deb ? `Tomaste ${Math.min(tom, deb)} de ${deb} esta semana.` : "Todavía no tienes pastillas en tu lista."}${pasadas()}</p><p><a href="#medicinas">Tus medicinas y sus horarios</a></p>`;
   // chequeo
   const c7 = dias.map(k => ch[k]).filter(Boolean);
   const sintDias = dias.filter(k => ch[k] && ch[k].sint.some(s => s !== "nada"));
@@ -2490,6 +2534,8 @@ const FORMS = {
       <label class="campo">¿Dónde? <span class="small">(si quieres)</span><input type="text" id="ci-d" autocomplete="off"></label>
       <p class="small" id="ci-err" aria-live="polite"></p><button class="btn main" type="submit">Guardar cita</button></form>` })
 };
+// Con la hoja abierta, lo de atrás no se puede tocar ni leer (VoiceOver y el teclado no se escapan detrás del velo).
+const fondoInerte = si => qsa("#main, .tabbar, .rail, .topbar").forEach(el => { el.inert = si; });
 function abrir(tipo) {
   if (tipo === "pies") { cerrar(); location.hash = "#pies"; return; }
   const f = FORMS[tipo]; if (!f) return;
@@ -2497,14 +2543,14 @@ function abrir(tipo) {
   $("hoja-t").textContent = t; $("hoja-c").innerHTML = h;
   if (!hoja.classList.contains("abierto")) { antesFoco = document.activeElement; antesId = antesFoco?.id || ""; }
   hoja.classList.add("abierto"); velo.classList.add("abierto");
-  document.body.style.overflow = "hidden";
+  document.body.style.overflow = "hidden"; fondoInerte(true);
   const primero = hoja.querySelector("input:not([type=hidden]),.opcion,.chip,button.chip,.resp button,.parte") || $("hoja-x");
   setTimeout(() => primero.focus({ preventScroll: true }), 30);
   enlazar(tipo); enlazarEco(tipo);
 }
 function cerrar() {
   if (!hoja.classList.contains("abierto")) return;
-  hoja.classList.remove("abierto"); velo.classList.remove("abierto"); document.body.style.overflow = "";
+  hoja.classList.remove("abierto"); velo.classList.remove("abierto"); document.body.style.overflow = ""; fondoInerte(false);
   const f = antesFoco?.isConnected ? antesFoco : antesId ? $(antesId) : null;
   if (f && f.focus) f.focus({ preventScroll: true });
 }
@@ -2557,7 +2603,7 @@ document.addEventListener("input", e => { const f = e.target.closest?.("form[dat
 function guardaRaraDe(a, cuando) {
   if (!raraGuardable(a)) return false;
   const k = K(cuando), h = `${cuando.getHours()}:${String(cuando.getMinutes()).padStart(2, "0")}`;
-  if (a.de === "glucosa") (S.raras ||= []).push({ tipo: "glucosa", k, h, m: a.m || (cuando.getHours() < 10 ? "ayunas" : "antes"), v: a.v });
+  if (a.de === "glucosa") (S.raras ||= []).push({ tipo: "glucosa", k, h, m: a.m || (cuando.getHours() < 10 ? "ayunas" : "otra"), v: a.v });
   else if (a.de === "presion") (S.raras ||= []).push({ tipo: "presion", k, h, s: a.s, d: a.d });
   else S.camina[k] = a.min;
   pintarTodo(); pintarEstudios();
@@ -2572,17 +2618,23 @@ function resultadoRara(g) {
 function resultadoGluc(g) {
   const e = estadoGluc(g);
   let extra = "";
-  if (g.v < 70) extra = planHTML(g.v, false);
+  if (g.v < 54) extra = `<p><b>Menos de 54 es una baja seria.</b> Trátala ahora como dice tu plan y avísale hoy a tu médico. Si no puedes tragar o te sientes confundido, que alguien llame al 911.</p>` + planHTML(g.v, false);
+  else if (g.v < 70) extra = planHTML(g.v, false);
   else if (g.v >= (S.plan.desde || 250)) extra = planHTML(g.v, false);
   else if (e.c === "arriba") extra = `<p>Pasa a veces. Si se repite varios días, coméntalo con tu médico. ${g.m === "despues" ? "Caminar unos minutos después de comer ayuda a que suba menos." : ""}</p>`;
   else extra = `<p>Gracias por medirte. Cada número nos ayuda a entender tu día.</p>`;
+  // Enfermo y con 240 o más: la ADA pide revisar cetonas y hablar con el médico ese día.
+  if (enfActiva() && g.v >= 240) extra += `<p class="nota-calma">Mientras estás enfermo, con 240 o más mide cetonas si tu médico te dio tiras, y llámale hoy. Si vomitas, te cuesta respirar o tienes mucho sueño, busca atención ahora.</p>`;
   const pm = enfActiva() && proximaMedicion(S.gluc, KT, hm());
   if (pm?.sig) extra += `<p class="small">Mientras te recuperas, mídete cada ${ENF.cada} horas. La siguiente toca ${pm.sig.k === KT ? "" : "mañana "}a las ${fHora(pm.sig.h)}</p>`;
   return `<div class="resultado ${e.c === "ok" ? "" : e.c}"><div class="gluc-num"><span class="num">${g.v}<span class="u">mg/dL</span></span><span class="cuando">${MOM[g.m]}</span></div><p style="margin:10px 0 0"><span class="estado ${e.c}"><i></i>${e.t}</span></p>${barraRango(g)}</div>${extra}
    <div class="btns" style="margin-top:12px"><button class="btn main" type="button" id="g-ok">Listo</button>${g.v < 70 ? `<button class="btn" type="button" data-abrir="glucosa">Volver a medir</button>` : ""}</div>`;
 }
+// #hoja-c vive siempre: lo que se le engancha al abrir una hoja se suelta al abrir la siguiente, para no repetir clics viejos.
+let enlaceHoja = null;
 function enlazar(tipo) {
   const c = $("hoja-c");
+  enlaceHoja?.abort(); enlaceHoja = new AbortController();
   if (tipo === "glucosa") $("f-gluc").addEventListener("submit", e => {
     e.preventDefault();
     const v = numeroDe($("g-v")), no = errLectura(v, TOPE.glucosa, 130, "Escribe el número que marcó tu glucómetro.");
@@ -2641,7 +2693,7 @@ function enlazar(tipo) {
     c.addEventListener("click", e => {
       const s = e.target.closest("[data-sueno]"); if (s) { sueno = Math.max(0, Math.min(14, sueno + +s.dataset.sueno)); $("c-sueno").textContent = `${r1(sueno)} h`; }
       const v = e.target.closest("[data-vaso]"); if (v) { agua = +v.dataset.vaso === agua ? agua - 1 : +v.dataset.vaso; qsa("[data-vaso]", c).forEach(x => x.setAttribute("aria-pressed", +x.dataset.vaso <= agua ? "true" : "false")); }
-    });
+    }, { signal: enlaceHoja.signal });
     $("f-che").addEventListener("submit", e => {
       e.preventDefault();
       const sint = leerGrupo(c, "sint");
@@ -2889,7 +2941,7 @@ function limpiaRaras(lista) {
   return (Array.isArray(lista) ? lista : []).flatMap(r => {
     if (!r || typeof r !== "object" || !dia(r.k)) return [];
     const h = hora(r.h) ? r.h : "";
-    if (r.tipo === "glucosa" && guardable(r.v, TOPE.glucosa)) return [{ tipo: "glucosa", k: r.k, h, m: ["ayunas", "antes", "despues"].includes(r.m) ? r.m : "antes", v: r.v }];
+    if (r.tipo === "glucosa" && guardable(r.v, TOPE.glucosa)) return [{ tipo: "glucosa", k: r.k, h, m: ["ayunas", "antes", "despues", "otra"].includes(r.m) ? r.m : "otra", v: r.v }];
     if (r.tipo === "presion" && guardable(r.s, TOPE.presion) && guardable(r.d, TOPE.presion)) return [{ tipo: "presion", k: r.k, h, s: r.s, d: r.d }];
     return [];
   }).sort((a, b) => orden(a).localeCompare(orden(b)));
@@ -3708,7 +3760,9 @@ function agregaFoto(inp, cont, despues) {
   fig.querySelector("img").addEventListener("error", suelta, { once: true });
   cont.prepend(fig); inp.value = ""; if (despues) despues();
 }
-$("foto-in").addEventListener("change", e => agregaFoto(e.target, $("fotos"), () => { fotos.push(hm()); pintarCitas(); aviso("Guardamos tu foto para tu podólogo."); }));
+// Un botón de verdad abre la cámara: un <input hidden> dentro de una etiqueta no se alcanza con el teclado ni con el lector de pantalla.
+document.addEventListener("click", e => { const b = e.target.closest("[data-archivo]"); if (b) $(b.dataset.archivo)?.click(); });
+$("foto-in").addEventListener("change", e => agregaFoto(e.target, $("fotos"), () => { fotos.push(hm()); pintarCitas(); aviso("Lista tu foto. Enséñasela a tu podólogo: al cerrar la app se borra."); }));
 
 // ---------- después del aviso tibio: el mismo punto, día por día ----------
 const mayus = t => t.charAt(0).toUpperCase() + t.slice(1);
@@ -3801,7 +3855,11 @@ document.addEventListener("click", async e => {
 function pintarCaminar() {
   const el = $("caminar"); if (!el) return;
   const p = S.pies[KT], min = S.camina[KT];
-  if (p && p.max > REGLA.tibio && seguimientoHoy()?.nivel === "mide") {
+  if (p && p.piel === true) {
+    // Con herida, ampolla, pus o un dedo morado no sugerimos caminar: la carga sobre la piel lastimada la empeora (IWGDF 2023).
+    $("t-caminar").textContent = "Hoy no camines de más";
+    el.innerHTML = `<p>Marcaste un cambio en la piel de tus pies. Hoy camina solo lo necesario, con zapato cerrado, y busca atención hoy, aunque no duela.</p><div class="btns">${botonMenos()}<a class="btn lite" href="#pies">Mira qué hacer</a></div>`;
+  } else if (p && p.max > REGLA.tibio && seguimientoHoy()?.nivel === "mide") {
     $("t-caminar").textContent = "Hoy revisa tus pies";
     el.innerHTML = `<p>Un punto salió más tibio esta mañana. Puede ser algo pasajero: revisa tus pies con buena luz y mañana vuelve a medir ese punto.</p><div class="btns"><a class="btn" href="#pies">Mira qué hacer</a></div>`;
   } else if (p && p.max > REGLA.tibio) {
@@ -3881,7 +3939,7 @@ function enlazarEco(tipo) {
       if (no) { $("mal-err").textContent = no; $("mal-v").focus(); return; }
       const rara = glucosaRara(v);
       if (rara && !confirmaRara($("f-mal"), String(v), $("mal-err"), $("mal-v"), avisoGlucRara(v, true, "Ver mi plan así"), "Ver mi plan así")) return;
-      const g = { k: KT, h: hm(), m: new Date().getHours() < 10 ? "ayunas" : "antes", v };
+      const g = { k: KT, h: hm(), m: new Date().getHours() < 10 ? "ayunas" : "otra", v };
       if (rara) (S.raras ||= []).push({ tipo: "glucosa", ...g }); else S.gluc.push(g);
       S.mal.push({ k: KT, h: g.h, v, tipo: "numero", ...(rara && { rara: true }) }); pintarTodo();
       $("hoja-t").textContent = "Tu plan";
@@ -3919,7 +3977,7 @@ function resumenPod() {
   const tib = comp.filter(x => S.pies[x].max > REGLA.tibio);
   const pesos = dias.map(x => S.peso[x]).filter(Boolean), bal = dias.map(x => S.balanceo[x]).filter(Boolean);
   const corto = x => fDia(fromK(x), { day: "numeric", month: "long" });
-  const L = [`Resumen de pies de ${S.nombre || "Lupita"}, del ${corto(dias[0])} al ${corto(dias.at(-1))}`, ""];
+  const L = [`Resumen de pies${S.modo === "real" ? (nombreCorto() ? ` de ${nombreCorto()}` : "") : " de Lupita"}, del ${corto(dias[0])} al ${corto(dias.at(-1))}`, ""];
   // Con datos reales las lecturas se escriben a mano (la báscula aún no existe) y la talla no se ha elegido: no se inventan.
   L.push(S.modo === "real" ? `Mediciones de la temperatura de sus pies: ${con.length} de 14 días.` : `Mediciones en la báscula PasoSeguro Huella: ${con.length} de 14 días. Talla ${S.talla}.`);
   L.push(tib.length ? `Puntos con más de 2.2 °C de diferencia: ${tib.map(x => `${corto(x)}, ${NOMBRES[S.pies[x].punto].toLowerCase()}${S.pies[x].lado ? ` del pie ${S.pies[x].lado}` : ""}, ${fTemp(S.pies[x].max)} °C`).join("; ")}.` : "Puntos con más de 2.2 °C de diferencia: ninguno.");
@@ -4000,6 +4058,7 @@ function entiende(txt) {
   const a = interpreta(txt), r = aplica(a, new Date(), null, txt);
   raraChat = raraGuardable(a) ? { a, cuando: Date.now() } : null;
   switch (a.tipo) {
+    case "crisis": return "Si estás pensando en hacerte daño, llama ahora a la Línea de la Vida: 800 911 2000, gratis y a toda hora. Si tienes dolor de pecho, te falta el aire o tu vida corre peligro, llama al 911 ahora.";
     case "mal": setTimeout(() => abrir("mal"), 500); return "Vamos paso a paso. Te abro tu plan.";
     case "toma": return r.med ? fin(`Anotado: ${r.med.nombre} ${r.med.para}, a las ${fHora(r.hora)}`) : r.ya ? "Esa pastilla ya estaba anotada hoy. Gracias." : "Ya tienes todas tus pastillas de hoy. Gracias.";
     case "sin-toma": return "Entendido, no la anotamos como tomada.";
@@ -4008,7 +4067,7 @@ function entiende(txt) {
     case "camina-cuanto": return "¿Cuántos minutos caminaste? Dímelo así: «caminé 20 minutos».";
     case "sin-camina": return "Entendido, no lo anoto. Después de comer, caminar aunque sean 5 minutos ayuda.";
     case "glucosa": return `Anotado: ${a.v} mg/dL ${MOM[r.g.m]}. ${estadoGluc(r.g).t}.${a.v < 70 || a.v >= (S.plan.desde || 250) ? ' Si te sientes mal, di "me siento mal" y te muestro tu plan.' : ""}`;
-    case "presion": return `Anotamos tu presión: ${a.s}/${a.d}.`;
+    case "presion": return `Anotamos tu presión: ${a.s}/${a.d}.` + (presionMuyAlta(a.s, a.d) ? " Es muy alta. Descansa 5 minutos sentado y vuelve a medirla. Si sigue en 180/120 o más, o tienes dolor de pecho, falta de aire, dolor de cabeza fuerte, debilidad o cambios en la vista, llama al 911 ahora." : "");
     case "camina": return `Anotado: caminaste ${a.min} minutos.`;
     case "antojo": return `Anotado tu antojo de ${TIPOS[a.cual].toLowerCase()}. Gracias por contarnos.`;
     default: return 'No te entendí. Prueba con "ya me tomé la pastilla", "mi azúcar salió en 130" o "caminé 20 minutos".';
@@ -4026,7 +4085,7 @@ function aplica(a, cuando, meds, txt) {
     lista.forEach(m => { t[m.id] = h; }); S.tomas[k] = t;
     pintarTodo(); return { med: lista[0], meds: lista, hora: h };
   }
-  if (a.tipo === "glucosa") { const g = { k, h, m: a.m || (cuando.getHours() < 10 ? "ayunas" : "antes"), v: a.v }; S.gluc.push(g); pintarTodo(); return { g }; }
+  if (a.tipo === "glucosa") { const g = { k, h, m: a.m || (cuando.getHours() < 10 ? "ayunas" : "otra"), v: a.v }; S.gluc.push(g); pintarTodo(); return { g }; }
   if (a.tipo === "presion") S.presion.push({ k, s: a.s, d: a.d });
   else if (a.tipo === "camina") S.camina[k] = a.min;
   else if (a.tipo === "antojo") S.antojos.push({ k, mom: momActual(), tipo: [a.cual], f: 3, causa: [] });
@@ -4107,7 +4166,7 @@ $("f-apa-g").addEventListener("submit", e => {
   if (no) { $("apa-g-msg").textContent = no; $("apa-g").focus(); return; }
   const rara = glucosaRara(v);
   if (rara && !confirmaRara(f, String(v), $("apa-g-msg"), $("apa-g"), avisoGlucRara(v, false))) return;
-  const g = { k: KT, h: hm(), m: new Date().getHours() < 10 ? "ayunas" : "antes", v };
+  const g = { k: KT, h: hm(), m: new Date().getHours() < 10 ? "ayunas" : "otra", v };
   if (rara) (S.raras ||= []).push({ tipo: "glucosa", ...g }); else S.gluc.push(g);
   pintarTodo();
   $("apa-g-msg").textContent = rara ? `Guardamos ${v} mg/dL ${MOM[g.m]}, marcado como lectura rara: no cuenta en tus promedios.` : `Guardamos ${v} mg/dL ${MOM[g.m]}: ${estadoGluc(g).t.toLowerCase()}.`; f.hidden = true; $("apa-g").value = "";
@@ -4123,6 +4182,7 @@ $("f-pres").addEventListener("submit", e => {
   if (rara) (S.raras ||= []).push({ tipo: "presion", k: KT, h: hm(), s, d }); else S.presion.push({ k: KT, s, d });
   $("pr-s").value = ""; $("pr-d").value = ""; pintarAparatos(); pintarEstudios(); guardar();
   notifica({ titulo: rara ? "La guardamos como rara" : "Lo anotamos", texto: rara ? `Tu presión: ${s}/${d}, marcada como lectura rara. No cuenta como tu última presión.` : `Tu presión: ${s}/${d}.`, deshacer: antes });
+  if (!rara && presionMuyAlta(s, d)) $("pr-msg").textContent = `${s}/${d} es muy alta. Descansa 5 minutos sentado y vuelve a medirla. Si sigue en 180/120 o más, o tienes dolor de pecho, falta de aire, dolor de cabeza fuerte, debilidad o cambios en la vista, llama al 911 ahora.`;
 });
 // ---------- rutina de pies y tobillos ----------
 // Una sesión a la vez, un ejercicio por pantalla. Lo que marcas («fácil», «me cansó», «me cansó mucho») sube o baja el nivel.
@@ -4553,7 +4613,19 @@ $("notis").addEventListener("toggle", e => {
   $("notis-lista").innerHTML = S.notis.length ? S.notis.map(x => `<li${x.leida ? "" : ' class="nueva"'}><a href="${/^#[a-z-]{1,30}$/.test(x.ir || "") ? x.ir : "#hoy"}">${x.leida ? "" : '<b class="sr">Nuevo: </b>'}<span>${esc(x.t)}</span><small>${esc(x.cuando)}</small></a></li>`).join("") : "<li>No tienes avisos.</li>";
   S.notis.forEach(x => { x.leida = true; }); pintarCampana();
 });
-$("notis-lista").addEventListener("click", e => { if (e.target.closest("a")) $("notis").hidePopover(); });
+$("notis-lista").addEventListener("click", e => { if (e.target.closest("a")) cierraNotis(); });
+// Teléfonos sin popover (iOS 16, Chrome antes de 114): la lista se abre y se cierra a mano, para que no tape la pantalla.
+const sinPopover = !("popover" in HTMLElement.prototype);
+function cierraNotis() { if (sinPopover) { $("notis").hidden = true; qsa("[popovertarget=notis]").forEach(b => b.setAttribute("aria-expanded", "false")); } else $("notis").hidePopover(); }
+if (sinPopover) {
+  $("notis").hidden = true;
+  qsa("[popovertarget=notis]").forEach(b => { b.setAttribute("aria-expanded", "false"); b.addEventListener("click", () => {
+    const abre = $("notis").hidden; $("notis").hidden = !abre; qsa("[popovertarget=notis]").forEach(x => x.setAttribute("aria-expanded", String(abre)));
+    if (abre) $("notis").dispatchEvent(Object.assign(new Event("toggle"), { newState: "open" }));
+  }); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("notis").hidden) cierraNotis(); });
+  document.addEventListener("click", e => { if (!$("notis").hidden && !e.target.closest("#notis,[popovertarget=notis]")) cierraNotis(); });
+}
 ["load", "error"].forEach(t => document.addEventListener(t, e => { if (e.target.tagName === "IMG") e.target.classList.add("listo"); }, true));
 qsa("img").forEach(i => { if (i.complete) i.classList.add("listo"); });
 // ---------- privacidad: permiso, guardar en el teléfono, descargar, borrar y cookies ----------
@@ -4687,10 +4759,20 @@ $("bv-2").addEventListener("submit", e => {
 });
 // Tus datos
 $("pv-bajar").addEventListener("click", () => {
-  const datos = JSON.stringify({ app: "PasoSeguro", exportado: new Date().toISOString(), datos: S }, null, 2);
+  // La llave que conecta con WhatsApp no sale en tu copia: si alguien la ve, podría leer tus avances del bot.
+  const copia = structuredClone(S); if (copia.whats) delete copia.whats.token;
+  const datos = JSON.stringify({ app: "PasoSeguro", exportado: new Date().toISOString(), datos: copia }, null, 2);
   $("pv-txt").value = datos;
+  const nombre = `pasoseguro-mis-datos-${KT}.json`, P = window.Capacitor?.Plugins;
+  // En la app de Android o iPhone, el WebView no baja archivos: se escribe en su caché y se abre la hoja de compartir o guardar.
+  if (nativa && P?.Filesystem && P?.Share) {
+    P.Filesystem.writeFile({ path: `compartir/${nombre}`, data: datos, directory: "CACHE", encoding: "utf8", recursive: true })
+      .then(r => P.Share.share({ title: "Mis datos de PasoSeguro", files: [r.uri], dialogTitle: "Guardar o compartir tus datos" }))
+      .catch(() => aviso("No pudimos abrir la hoja para guardar. Abajo está el texto: cópialo y guárdalo."));
+    return;
+  }
   const url = URL.createObjectURL(new Blob([datos], { type: "application/json" }));
-  const a = Object.assign(document.createElement("a"), { href: url, download: `pasoseguro-mis-datos-${KT}.json` });
+  const a = Object.assign(document.createElement("a"), { href: url, download: nombre });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
   aviso("Listo. Si no ves el archivo, ábrelos abajo como texto.");
 });
@@ -5279,6 +5361,15 @@ function normaliza() {
   S.plato = limpiaPlato(S.plato);
   if (esObj(S.plan) && typeof S.plan.enf !== "string") S.plan.enf = "";
   S.tacto = Array.isArray(S.tacto) ? S.tacto.filter(t => t && /^\d{4}-\d{2}-\d{2}$/.test(t.k) && Array.isArray(t.no)).map(t => ({ k: t.k, h: String(t.h || "").slice(0, 5), no: [...new Set(t.no.filter(x => SITIOS.includes(x)))] })) : [];
+  // Antojos, ánimo, chequeo, metas y orden de tarjetas: campo por campo, para que una copia a medias no tumbe la app al pintar.
+  const deLista = (a, dic) => [...new Set((Array.isArray(a) ? a : []).filter(x => Object.hasOwn(dic, x)))];
+  const entre = (x, lo, hi, def) => Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : def;
+  S.antojos = (Array.isArray(S.antojos) ? S.antojos : []).filter(x => esObj(x) && esFecha(String(x.k))).map(x => ({ ...x, tipo: deLista(x.tipo, TIPOS), causa: deLista(x.causa, CAUSAS), mom: Object.hasOwn(MOMDIA, x.mom) ? x.mom : "tarde", f: Math.round(entre(x.f, 1, 5, 3)) }));
+  S.animo = Object.fromEntries(Object.entries(esObj(S.animo) ? S.animo : {}).filter(([k, v]) => esFecha(k) && esObj(v)).map(([k, v]) => [k, { ...v, tags: deLista(v.tags, ANIMOS), e: Math.round(entre(v.e, 1, 5, 3)) }]));
+  S.chequeo = Object.fromEntries(Object.entries(esObj(S.chequeo) ? S.chequeo : {}).filter(([k, v]) => esFecha(k) && esObj(v)).map(([k, v]) => [k, { ...v, sueno: entre(v.sueno, 0, 14, 7), agua: Math.round(entre(v.agua, 0, 12, 0)), mov: deLista(v.mov, MOV), sint: deLista(v.sint, SINT), nota: typeof v.nota === "string" ? v.nota : "" }]));
+  const mt = esObj(S.metas) ? S.metas : {};
+  S.metas = { aMin: entre(mt.aMin, 40, 200, 80), aMax: entre(mt.aMax, 60, 300, 130), dMax: entre(mt.dMax, 100, 400, 180) };
+  if (S.orden !== undefined && !(Array.isArray(S.orden) && S.orden.every(c => Array.isArray(c) && c.every(id => typeof id === "string")))) delete S.orden;
   S.recWA = { on: !!S.recWA?.on, nombre: !!S.recWA?.nombre };
   S.lectura = { vel: [0, 1, 2].includes(S.lectura?.vel) ? S.lectura.vel : 0 };
   if (S.privacidad) S.privacidad.dictado = !!S.privacidad.dictado;
@@ -5435,7 +5526,15 @@ function arranca(data) {
     setTimeout(() => aviso("No pudimos abrir lo que tenías guardado. Guardamos una copia aparte para no perderla."), 1500);
   }
   S = g && g.v === 5 && g.modo === "real" ? g : data && data.v === 5 && data.modo !== "real" ? data : muestra();
-  normaliza();
+  // Si lo guardado tiene algo que no podemos pintar, la app no se queda trabada en cada recarga: abre el ejemplo, deja
+  // tus datos intactos en el teléfono (el ejemplo nunca se guarda) y te lo dice.
+  try { normaliza(); pintarTodo(); }
+  catch (err) {
+    if (S?.modo !== "real") throw err;
+    try { if (!localStorage.getItem(CLAVE + ":respaldo")) localStorage.setItem(CLAVE + ":respaldo", crudo); } catch {}
+    S = muestra(); normaliza();
+    setTimeout(() => aviso("Algo de lo que tenías guardado no se pudo abrir. Tus datos siguen en este teléfono: escríbenos y te ayudamos a recuperarlos."), 1500);
+  }
   if (S.modo === "real" && purgar(S, S.privacidad.retencion)) guardar();
   // Si el aviso cambió desde tu último permiso, te avisamos en la campana una vez.
   if (S.modo === "real" && (S.consent || []).length && !S.consent.some(c => c.version === VERSION_LEGAL) && S.avisoVisto !== VERSION_LEGAL) {
@@ -5474,6 +5573,25 @@ pintaTema();
 const enMarco = (() => { try { return window.top !== window.self; } catch { return true; } })();
 // Dentro de la app de Android o iPhone (Capacitor) ya está instalada: no se ofrece instalarla ni se usa el service worker.
 const nativa = !!window.Capacitor?.isNativePlatform?.();
+// En la app de teléfono: el botón Atrás de Android cierra lo que esté abierto antes de salir, y los enlaces a otros sitios
+// (guías, avisos) abren dentro de la app, para que nadie se pierda fuera. WhatsApp y teléfonos van a su app.
+if (nativa) {
+  const P = window.Capacitor.Plugins;
+  P.App?.addListener("backButton", () => {
+    const dlg = document.querySelector("dialog[open]");
+    if (dlg) dlg.close();
+    else if (hoja.classList.contains("abierto")) cerrar();
+    else if (sinPopover ? !$("notis").hidden : $("notis").matches(":popover-open")) cierraNotis();
+    else if (location.hash && location.hash !== "#hoy") history.back();
+    else P.App.minimizeApp?.();
+  });
+  document.addEventListener("click", e => {
+    const a = e.target.closest("a[href]"); if (!a || !P.Browser) return;
+    const u = new URL(a.href, location.href);
+    if (u.protocol !== "https:" || u.origin === location.origin || /(^|\.)(wa\.me|whatsapp\.com)$/.test(u.hostname)) return;
+    e.preventDefault(); P.Browser.open({ url: u.href });
+  });
+}
 const yaInstalada = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 const esIOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 let pideInstalar = null;

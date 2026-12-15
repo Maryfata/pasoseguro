@@ -35,9 +35,15 @@
 	</dict>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Para tomar la foto de tus pies para tu podólogo o la de tu glucómetro. La foto se queda en tu teléfono.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Para elegir una foto de tus pies o de tu glucómetro que ya tengas. La foto se queda en tu teléfono.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Para guardar la copia de tus datos que descargas en Privacidad.</string>
 	<key>UIRequiredDeviceCapabilities</key>
 	<array>
-		<string>armv7</string>
+		<string>arm64</string>
 	</array>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>

@@ -4,21 +4,40 @@ After=network-online.target
 Wants=network-online.target
 
 [Service]
-User=ubuntu
-WorkingDirectory=/home/ubuntu/pasoseguro-bot
+# Un usuario solo para el bot, sin contraseña ni entrada por SSH (sudo useradd --system --no-create-home --shell /usr/sbin/nologin pasoseguro).
+# Así, aunque un audio raro engañara a ffmpeg o a whisper, no ve tus llaves de SSH ni puede cambiar el código del bot.
+User=pasoseguro
+Group=pasoseguro
+# El código vive en /opt/pasoseguro-bot y es de root: el bot lo lee pero no lo puede cambiar.
+WorkingDirectory=/opt/pasoseguro-bot
 EnvironmentFile=/etc/pasoseguro-bot.env
+# Sus datos (datos.enc y los respaldos) en /var/lib/pasoseguro-bot; el audio de paso en /run/pasoseguro-bot, que vive en memoria.
+StateDirectory=pasoseguro-bot
+StateDirectoryMode=0700
+RuntimeDirectory=pasoseguro-bot
+RuntimeDirectoryMode=0700
+Environment=ARCHIVO_DATOS=/var/lib/pasoseguro-bot/datos.enc
+Environment=CARPETA_RESPALDOS=/var/lib/pasoseguro-bot/respaldos
+Environment=AUDIO_TMP=/run/pasoseguro-bot
 ExecStart=/usr/bin/node servidor.mjs
 Restart=always
 RestartSec=3
+# Al parar o reiniciar, el bot guarda y termina la nota en curso (ver «Apagado limpio» en servidor.mjs).
+KillSignal=SIGTERM
+TimeoutStopSec=30
 
-# Encierro del bot: solo puede escribir en su carpeta (datos.enc) y en /dev/shm (el audio de paso).
-# Para ver qué tan encerrado quedó: systemd-analyze security pasoseguro-bot
+# Topes: whisper usa mucha memoria; con esto, si se pasa, se detiene el bot y no sshd ni Caddy.
+MemoryMax=1500M
+TasksMax=64
+CPUQuota=150%
+
+# Encierro del bot: solo escribe en sus dos carpetas. Para ver qué tan encerrado quedó: systemd-analyze security pasoseguro-bot
 NoNewPrivileges=true
 UMask=0077
 PrivateTmp=true
+PrivateDevices=true
 ProtectSystem=strict
-ProtectHome=read-only
-ReadWritePaths=/home/ubuntu/pasoseguro-bot
+ProtectHome=true
 ProtectProc=invisible
 ProtectKernelTunables=true
 ProtectKernelModules=true
