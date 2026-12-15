@@ -19,7 +19,7 @@ Trabaja siempre en una rama (la de la app es `app-movil`; para otra cosa crea un
 ## Autoría de los commits
 
 - Autor y committer: `Maryfata <289533210+Maryfata@users.noreply.github.com>`.
-- Sin `Co-Authored-By` ni firmas de herramientas. Solo una línea al final del mensaje, por ejemplo: `Con apoyo de Gemini en Antigravity`.
+- Sin `Co-Authored-By` ni firmas de herramientas. Solo una línea al final del mensaje que nombre la herramienta: `Con apoyo de Claude Code` o `Con apoyo de Gemini en Antigravity`.
 
 ## Cómo está organizado
 
@@ -52,8 +52,8 @@ Trabaja siempre en una rama (la de la app es `app-movil`; para otra cosa crea un
 
 ## Reglas de salud que no se cambian sin Mary
 
-- Punto tibio: avisa solo si hoy una zona salió más de 2.2 °C más tibia que la misma zona del otro pie. Se compara sin redondear (2.24 °C sí avisa). Sin aviso, no hay punto.
-- Lecturas imposibles de temperatura: avisar, dejar corregir y, si no se corrige, guardar con una nota de «raro».
+- Punto tibio: se compara una zona con la misma zona del otro pie, sin redondear (2.24 °C sí cuenta). Un día de más de 2.2 °C pide volver a medir; el aviso se confirma si el mismo punto sigue tibio dos días seguidos (IWGDF 2023). Esta regla de dos días llega con el PR #5. Sin aviso, no hay punto.
+- Lecturas imposibles (glucosa fuera de 20-600, presión fuera de 70-250/40-150, pies fuera de 15-40 °C): avisar, dejar corregir y, si la persona la deja igual, guardarla marcada como rara. Las raras no cuentan en promedios ni avisos.
 - La app nunca diagnostica, nunca dice qué medicina dejar y nunca usa la palabra «diagnóstico».
 - Urgencias: 911 y el médico. Línea de la Vida: 800 911 2000.
 - Los módulos 1 y 3 a 7 están publicados pero falta su revisión clínica. No cambies sus cortes (por ejemplo, 70 mg/dL para bajas) sin que Mary lo pida.
@@ -62,7 +62,7 @@ Trabaja siempre en una rama (la de la app es `app-movil`; para otra cosa crea un
 ## Cuestionarios con licencia
 
 - PHQ-2: ya está en la app (módulo 6).
-- T2-DDAS CORE (8 preguntas, en español): licencia gratis del Behavioral Diabetes Institute solo para el piloto 2027. Máximo 50 participantes, una vez al mes, máximo 600 aplicaciones y hasta el 31 de diciembre de 2027. No se cambia la redacción, las opciones ni el puntaje; se da crédito al BDI y no se presenta como diagnóstico. Pregúntale a Mary antes de armarlo. La app debe contar participantes y aplicaciones y dejar de ofrecerlo después del 31 de diciembre de 2027.
+- T2-DDAS CORE (8 preguntas, en español): licencia gratis del Behavioral Diabetes Institute solo para el piloto 2027. Máximo 50 participantes, una vez al mes, máximo 600 aplicaciones y hasta el 31 de diciembre de 2027. No se cambia la redacción, las opciones ni el puntaje; se da crédito al BDI y no se presenta como diagnóstico. Ya está armado en la rama `ddas-core` (solo con código de participante y solo en 2027); no lo pases a `main` sin Mary. La app debe contar participantes y aplicaciones y dejar de ofrecerlo después del 31 de diciembre de 2027.
 
 ## Privacidad
 
