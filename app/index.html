@@ -7,7 +7,7 @@
 <meta name="description" content="Tu glucosa, tus pastillas, tus pies, tus citas y tu familia en uno o dos toques. Se instala en tu teléfono y abre sin internet.">
 <meta name="referrer" content="no-referrer">
 <!-- Política de seguridad: solo corren los scripts de esta página. Si cambias el código de un script de esta página, corre «node herramientas/csp.mjs» para actualizar los sha256. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-uEA5eIMrJjgXSD0jHnzCiLc9jVp5D3EBLb5QKECZuh4=' 'sha256-Iqqo2eorcFSjJYyXYdBbRfFjMRU9H9ykLNqUbBJpJ5M='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/ryQ2Sv0ORDpdAyjPM6OeScTZcDZUJ0OVUyzNBYN0mw=' 'sha256-Iqqo2eorcFSjJYyXYdBbRfFjMRU9H9ykLNqUbBJpJ5M='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22 width=%22256%22 height=%22256%22%3E%3Ctitle%3EPasoSeguro%3C/title%3E%3Cg transform=%22translate%28-26.24 -27.75%29 scale%281.205%29%22%3E%3Cpath fill=%22%232B2F8F%22 fill-rule=%22evenodd%22 d=%22M164 23 C188 23 205 49 205 79 C205 111 200.67 133.51 195 165 C192.34 179.76 184.5 193 172 193 C161 193 152 179 152 163 C152 149 157 137 157 123 C157 103 139 91 139 71 C139 45 149 23 164 23Z M145 69 A17 17 0 1 0 179 69 A17 17 0 1 0 145 69Z%22/%3E%3Cpath fill=%22%232B2F8F%22 d=%22M92 57 C68 57 51 83 51 113 C51 145 55.33 167.51 61 199 C63.66 213.76 71.5 227 84 227 C95 227 104 213 104 197 C104 183 99 171 99 157 C99 137 117 125 117 105 C117 79 107 57 92 57Z%22/%3E%3Cpath fill=%22%23F26B2A%22 d=%22M145 69 A17 17 0 1 1 179 69 A17 17 0 1 1 145 69Z%22/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
 <meta name="theme-color" content="#F1EFE8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13152A" media="(prefers-color-scheme: dark)">
@@ -42,16 +42,20 @@
   l.onerror = function () { ps.letras = true; ps.intenta(); };
   document.head.appendChild(l);
   // Entrada al abrir: las dos plantas dan un paso, se enciende el punto tibio, sube el nombre y el logo vuela a su
-  // lugar arriba. Menos de 2 s y una vez por sesión. No frena nada: la app abre por debajo y la entrada se va cuando
-  // la app ya está lista. Un toque o una tecla la saltan. Con «reducir movimiento» se ve el logo quieto un momento.
-  var entra = true, quieto = false, lista = false, saliendo = false, espera = [];
-  try { entra = !sessionStorage.getItem("pasoseguro:entrada"); sessionStorage.setItem("pasoseguro:entrada", "1"); } catch (e) {}
+  // lugar arriba. Menos de 2 s, cada vez que se abre la app: al cargar la página y al volver a ella después de un rato
+  // fuera (el teléfono deja la app guardada y no la vuelve a cargar). No frena nada: la app abre por debajo y la
+  // entrada se va cuando la app ya está lista. Un toque o una tecla la saltan, pero no en el primer medio segundo,
+  // para que un toque sin querer no la borre antes de verla. Con «reducir movimiento» nada se mueve: el logo aparece
+  // y se desvanece despacio.
+  // Las pruebas automáticas la apagan con sessionStorage «pasoseguro:entrada» = "no" (la app nunca lo escribe).
+  var entra = false, quieto = false, lista = false, saliendo = false, espera = [], desde = 0, fuera = 0, relojes = [], molde = null;
+  var RATO = 5 * 60000, apagada = false;
+  try { apagada = sessionStorage.getItem("pasoseguro:entrada") === "no"; } catch (e) {}
   try { quieto = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
   ps.trasEntrada = function (f) { if (entra) espera.push(f); else f(); };
-  if (!entra) return;
-  raiz.classList.add("entrada");
   function fin() {
     if (!entra) return; entra = false;
+    relojes.splice(0).forEach(clearTimeout);
     raiz.classList.remove("entrada", "anda", "vuela");
     var e = document.getElementById("entrada"); if (e) e.remove();
     removeEventListener("pointerdown", salta, true); removeEventListener("keydown", salta, true); removeEventListener("animationend", termino, true);
@@ -66,28 +70,43 @@
   function sale(rapido) {
     if (saliendo || !entra) return; saliendo = true;
     var e = document.getElementById("entrada"), logo = e && e.querySelector(".ent-logo");
-    if (!logo || quieto || !logo.animate) return fin();
-    var t = !rapido && ps.fuera ? destino() : null, a;
+    if (!logo || !logo.animate) return fin();
+    var t = !rapido && !quieto && ps.fuera ? destino() : null, a;
     if (t) {
       var s = logo.getBoundingClientRect();
       raiz.classList.add("vuela");
       e.querySelector(".ent-fondo").animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, delay: 90, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" });
       a = logo.animate([{ transform: "none" }, { transform: "translate(" + (t.left - s.left) + "px," + (t.top - s.top) + "px) scale(" + t.width / s.width + ")" }], { duration: 440, easing: "cubic-bezier(.25,0,.1,1)", fill: "forwards" });
-    } else a = e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: rapido ? 160 : 320, easing: "ease-out", fill: "forwards" });
-    a.onfinish = fin; setTimeout(fin, 1200);
+    } else a = e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: rapido ? 160 : quieto ? 480 : 320, easing: "ease-out", fill: "forwards" });
+    a.onfinish = fin; relojes.push(setTimeout(fin, 1200));
   }
-  function salta() { lista = true; sale(true); }
-  function termino(ev) { if (ev.animationName !== "ent-reloj") return; lista = true; if (ps.fuera) sale(); else setTimeout(sale, 1000); }
+  function salta() { if (performance.now() - desde < 500) return; lista = true; sale(true); }
+  function termino(ev) { if (ev.animationName !== "ent-reloj") return; lista = true; if (ps.fuera) sale(); else relojes.push(setTimeout(sale, 1000)); }
   ps.salir = function () { if (lista) sale(); };
-  addEventListener("pointerdown", salta, true); addEventListener("keydown", salta, true); addEventListener("animationend", termino, true);
-  // Arranca en el primer cuadro que se pinta: así no se pierde el principio aunque el teléfono esté ocupado abriendo la app.
-  requestAnimationFrame(function cuadro() {
-    if (!entra) return;
-    if (!document.getElementById("entrada")) return requestAnimationFrame(cuadro);
-    raiz.classList.add("anda");
-    if (quieto) setTimeout(function () { lista = true; sale(); }, 600);
+  // Arranca en el primer cuadro que se pinta con la app a la vista: así no se pierde el principio aunque el teléfono
+  // esté ocupado abriendo la app, ni se gasta mientras la app abre escondida (el reloj de seguridad corre desde ahí).
+  function arranca() {
+    if (entra || apagada) return;
+    // La primera vez la pinta la página; las siguientes, una copia limpia guardada al empezar.
+    if (molde && document.body && !document.getElementById("entrada")) document.body.insertBefore(molde.cloneNode(true), document.body.firstChild);
+    entra = true; lista = false; saliendo = false;
+    raiz.classList.remove("anda", "vuela"); raiz.classList.add("entrada");
+    addEventListener("pointerdown", salta, true); addEventListener("keydown", salta, true); addEventListener("animationend", termino, true);
+    requestAnimationFrame(function cuadro() {
+      if (!entra) return;
+      if (!document.getElementById("entrada") || document.hidden) return requestAnimationFrame(cuadro);
+      if (!molde) molde = document.getElementById("entrada").cloneNode(true);
+      desde = performance.now();
+      raiz.classList.add("anda");
+      relojes.push(setTimeout(function () { lista = true; sale(); }, 4000));
+    });
+  }
+  arranca();
+  // Volver a la app después de un rato fuera también es abrirla. Si hay un diálogo abierto, no se tapa.
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) { fuera = Date.now(); return; }
+    if (fuera && Date.now() - fuera >= RATO && !entra && !document.querySelector("dialog[open]")) arranca();
   });
-  setTimeout(function () { lista = true; sale(); }, 4000);
 })();
 </script>
 <noscript><link rel="stylesheet" href="../fuentes/fuentes.css"></noscript>
@@ -1013,6 +1032,9 @@ html{scroll-padding-top:76px}
 @keyframes ent-tibio{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
 @keyframes ent-acomoda{from{transform:translate(274.17%,1.47%) scale(1.8)}to{transform:none}}
 @keyframes ent-letra{from{transform:translateY(100%)}to{transform:none}}
+@keyframes ent-aparece{from{opacity:0}to{opacity:1}}
+/* Con «reducir movimiento» nada se mueve, pero la entrada no desaparece: el logo completo se enciende despacio y luego se desvanece. */
+@media(prefers-reduced-motion:reduce){html.entrada #entrada .ent-fondo{animation:ent-reloj 1.32s linear both!important}html.entrada #entrada .ent-logo{animation:ent-aparece .5s ease-out both!important}}
 @media print{#entrada{display:none!important}}
 /* ---------- pruebas con personas, 7 dic 2026 ---------- */
 #top-fecha{white-space:nowrap}
